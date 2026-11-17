@@ -13,6 +13,7 @@ import os
 import sys
 import json
 import math
+import random
 from typing import Dict, List, Tuple, Any
 
 # Agregar directorio raíz para importar clash_core
@@ -24,6 +25,8 @@ from clash_core import (
 
 def generate_mock_ladder_battles(count: int = 50) -> List[dict]:
     """Genera un dataset representativo con escenarios competitivos y errores reales."""
+    random.seed(None)  # Cada llamada produce resultados distintos
+
     archetypes = [
         {
             "name": "2.6 Hog Cycle",
@@ -59,10 +62,11 @@ def generate_mock_ladder_battles(count: int = 50) -> List[dict]:
 
         events = []
         # Evento 1: Defensa contra condición de victoria
+        t1 = random.uniform(20, 45)
         if i % 3 == 0:
             # Placement Blunder: Coloca Cañón fuera de las 5.5 casillas del carril del Montapuercos
             events.append({
-                "time": 28.0 + (i % 5), "player": "user",
+                "time": t1, "player": "user",
                 "card": "Cannon", "tile": (12.0, 10.0), "enemy_lane_x": 3.5,
                 "hand": ["Cannon", "The Log", "Knight", "Musketeer"],
                 "target_attacker": "Hog Rider"
@@ -70,7 +74,7 @@ def generate_mock_ladder_battles(count: int = 50) -> List[dict]:
         else:
             # Buena colocación defensiva
             events.append({
-                "time": 28.0 + (i % 5), "player": "user",
+                "time": t1, "player": "user",
                 "card": "Cannon" if "Cannon" in deck_a["deck"] else "Knight",
                 "tile": (9.0, 14.0), "enemy_lane_x": 3.5,
                 "hand": deck_a["deck"][:4],
@@ -78,28 +82,40 @@ def generate_mock_ladder_battles(count: int = 50) -> List[dict]:
             })
 
         # Evento 2: Respuesta táctica (Trade blunder intencional en 35% de partidas)
+        t2 = random.uniform(55, 85)
         if i % 4 == 1:
             events.append({
-                "time": 65.0 + (i % 10), "player": "user",
+                "time": t2, "player": "user",
                 "card": "P.E.K.K.A",
                 "hand": ["P.E.K.K.A", "The Log", "Knight", "Cannon"],
                 "target_attacker": "Goblin Barrel"
             })
         else:
             events.append({
-                "time": 65.0 + (i % 10), "player": "user",
+                "time": t2, "player": "user",
                 "card": "The Log" if "The Log" in deck_a["deck"] else deck_a["deck"][1],
                 "hand": deck_a["deck"][1:5],
                 "target_attacker": "Goblin Barrel" if "Goblin Barrel" in deck_b["deck"] else deck_b["deck"][1]
             })
 
-        # Evento 3: Fuga de Elixir
+        # Evento 3: Fuga de Elixir con variación aleatoria real
+        t3 = random.uniform(105, 135)
         events.append({
-            "time": 115.0 + (i % 15), "player": "user",
+            "time": t3, "player": "user",
             "card": deck_a["deck"][2],
             "hand": deck_a["deck"][2:6],
-            "seconds_at_cap": 3.2 if i % 2 == 0 else 0.4
+            "seconds_at_cap": random.uniform(0.2, 6.5)
         })
+
+        # Resultado aleatorio realista: 50% victorias, 50% derrotas
+        is_win = random.choice([True, False])
+        if is_win:
+            player_crowns = random.randint(1, 3)
+            opponent_crowns = random.randint(0, 1)
+        else:
+            player_crowns = random.randint(0, 1)
+            opponent_crowns = random.randint(1, 3)
+        result = "WIN" if player_crowns > opponent_crowns else "LOSS"
 
         battles.append({
             "battle_id": f"battle_{i+1:04d}",
@@ -109,9 +125,9 @@ def generate_mock_ladder_battles(count: int = 50) -> List[dict]:
             "player_tower": deck_a["tower"],
             "opponent_deck": deck_b["deck"],
             "opponent_tower": deck_b["tower"],
-            "player_crowns": 2 if i % 2 == 0 else 0,
-            "opponent_crowns": 1 if i % 2 == 0 else 2,
-            "result": "WIN" if i % 2 == 0 else "LOSS",
+            "player_crowns": player_crowns,
+            "opponent_crowns": opponent_crowns,
+            "result": result,
             "events": events
         })
 
@@ -272,7 +288,7 @@ def main():
     output_report_file = os.path.join(base_dir, "ladder_tactical_audit_report.json")
     with open(output_report_file, "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2, ensure_ascii=False)
-    print(f"\n[✓] Informe técnico exportado exitosamente a '{output_report_file}'.")
+    print(f"\n[OK] Informe tecnico exportado exitosamente a '{output_report_file}'.")
 
 if __name__ == "__main__":
     main()

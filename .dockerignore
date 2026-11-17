@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.log
+.git/
+.gitignore
+.antigravity/
+.env
+.venv/
+env/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+tests/__pycache__/
+clash_core/__pycache__/
+clash_api/__pycache__/

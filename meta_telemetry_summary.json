@@ -1,0 +1,707 @@
+{
+  "total_battles_analyzed": 100,
+  "cards_telemetry": {
+    "The Log": {
+      "uses": 51,
+      "wins": 34,
+      "pick_rate": 0.425,
+      "win_rate": 0.6667
+    },
+    "Hog Rider": {
+      "uses": 42,
+      "wins": 25,
+      "pick_rate": 0.35,
+      "win_rate": 0.5952
+    },
+    "Fireball": {
+      "uses": 40,
+      "wins": 13,
+      "pick_rate": 0.3333,
+      "win_rate": 0.325
+    },
+    "Firecracker": {
+      "uses": 36,
+      "wins": 16,
+      "pick_rate": 0.3,
+      "win_rate": 0.4444
+    },
+    "Zap": {
+      "uses": 36,
+      "wins": 20,
+      "pick_rate": 0.3,
+      "win_rate": 0.5556
+    },
+    "Arrows": {
+      "uses": 36,
+      "wins": 18,
+      "pick_rate": 0.3,
+      "win_rate": 0.5
+    },
+    "Valkyrie": {
+      "uses": 33,
+      "wins": 18,
+      "pick_rate": 0.275,
+      "win_rate": 0.5455
+    },
+    "Mega Knight": {
+      "uses": 33,
+      "wins": 16,
+      "pick_rate": 0.275,
+      "win_rate": 0.4848
+    },
+    "Witch": {
+      "uses": 32,
+      "wins": 13,
+      "pick_rate": 0.2667,
+      "win_rate": 0.4062
+    },
+    "Knight": {
+      "uses": 30,
+      "wins": 14,
+      "pick_rate": 0.25,
+      "win_rate": 0.4667
+    },
+    "Skeletons": {
+      "uses": 29,
+      "wins": 13,
+      "pick_rate": 0.2417,
+      "win_rate": 0.4483
+    },
+    "Dart Goblin": {
+      "uses": 29,
+      "wins": 15,
+      "pick_rate": 0.2417,
+      "win_rate": 0.5172
+    },
+    "Tesla": {
+      "uses": 29,
+      "wins": 10,
+      "pick_rate": 0.2417,
+      "win_rate": 0.3448
+    },
+    "Skeleton Army": {
+      "uses": 28,
+      "wins": 16,
+      "pick_rate": 0.2333,
+      "win_rate": 0.5714
+    },
+    "Wizard": {
+      "uses": 27,
+      "wins": 17,
+      "pick_rate": 0.225,
+      "win_rate": 0.6296
+    },
+    "Goblin Gang": {
+      "uses": 26,
+      "wins": 14,
+      "pick_rate": 0.2167,
+      "win_rate": 0.5385
+    },
+    "Cannon": {
+      "uses": 23,
+      "wins": 13,
+      "pick_rate": 0.1917,
+      "win_rate": 0.5652
+    },
+    "Electro Wizard": {
+      "uses": 22,
+      "wins": 7,
+      "pick_rate": 0.1833,
+      "win_rate": 0.3182
+    },
+    "Ice Spirit": {
+      "uses": 21,
+      "wins": 12,
+      "pick_rate": 0.175,
+      "win_rate": 0.5714
+    },
+    "Elite Barbarians": {
+      "uses": 20,
+      "wins": 9,
+      "pick_rate": 0.1667,
+      "win_rate": 0.45
+    },
+    "Minions": {
+      "uses": 19,
+      "wins": 10,
+      "pick_rate": 0.1583,
+      "win_rate": 0.5263
+    },
+    "Mini P.E.K.K.A": {
+      "uses": 19,
+      "wins": 8,
+      "pick_rate": 0.1583,
+      "win_rate": 0.4211
+    },
+    "Skeleton Barrel": {
+      "uses": 18,
+      "wins": 10,
+      "pick_rate": 0.15,
+      "win_rate": 0.5556
+    },
+    "Royal Hogs": {
+      "uses": 18,
+      "wins": 6,
+      "pick_rate": 0.15,
+      "win_rate": 0.3333
+    },
+    "Baby Dragon": {
+      "uses": 18,
+      "wins": 7,
+      "pick_rate": 0.15,
+      "win_rate": 0.3889
+    },
+    "Tornado": {
+      "uses": 17,
+      "wins": 8,
+      "pick_rate": 0.1417,
+      "win_rate": 0.4706
+    },
+    "Freeze": {
+      "uses": 17,
+      "wins": 10,
+      "pick_rate": 0.1417,
+      "win_rate": 0.5882
+    },
+    "Princess": {
+      "uses": 15,
+      "wins": 7,
+      "pick_rate": 0.125,
+      "win_rate": 0.4667
+    },
+    "Musketeer": {
+      "uses": 15,
+      "wins": 12,
+      "pick_rate": 0.125,
+      "win_rate": 0.8
+    },
+    "Furnace": {
+      "uses": 15,
+      "wins": 6,
+      "pick_rate": 0.125,
+      "win_rate": 0.4
+    },
+    "Poison": {
+      "uses": 15,
+      "wins": 8,
+      "pick_rate": 0.125,
+      "win_rate": 0.5333
+    },
+    "Electro Spirit": {
+      "uses": 15,
+      "wins": 5,
+      "pick_rate": 0.125,
+      "win_rate": 0.3333
+    },
+    "Barbarian Barrel": {
+      "uses": 15,
+      "wins": 2,
+      "pick_rate": 0.125,
+      "win_rate": 0.1333
+    },
+    "Goblin Barrel": {
+      "uses": 14,
+      "wins": 9,
+      "pick_rate": 0.1167,
+      "win_rate": 0.6429
+    },
+    "P.E.K.K.A": {
+      "uses": 14,
+      "wins": 4,
+      "pick_rate": 0.1167,
+      "win_rate": 0.2857
+    },
+    "Graveyard": {
+      "uses": 13,
+      "wins": 7,
+      "pick_rate": 0.1083,
+      "win_rate": 0.5385
+    },
+    "Archers": {
+      "uses": 13,
+      "wins": 7,
+      "pick_rate": 0.1083,
+      "win_rate": 0.5385
+    },
+    "Elixir Golem": {
+      "uses": 12,
+      "wins": 5,
+      "pick_rate": 0.1,
+      "win_rate": 0.4167
+    },
+    "Ice Wizard": {
+      "uses": 12,
+      "wins": 7,
+      "pick_rate": 0.1,
+      "win_rate": 0.5833
+    },
+    "Ronin": {
+      "uses": 11,
+      "wins": 4,
+      "pick_rate": 0.0917,
+      "win_rate": 0.3636
+    },
+    "Bandit": {
+      "uses": 11,
+      "wins": 6,
+      "pick_rate": 0.0917,
+      "win_rate": 0.5455
+    },
+    "Electro Dragon": {
+      "uses": 11,
+      "wins": 5,
+      "pick_rate": 0.0917,
+      "win_rate": 0.4545
+    },
+    "Inferno Tower": {
+      "uses": 11,
+      "wins": 4,
+      "pick_rate": 0.0917,
+      "win_rate": 0.3636
+    },
+    "Electro Giant": {
+      "uses": 11,
+      "wins": 5,
+      "pick_rate": 0.0917,
+      "win_rate": 0.4545
+    },
+    "Prince": {
+      "uses": 10,
+      "wins": 6,
+      "pick_rate": 0.0833,
+      "win_rate": 0.6
+    },
+    "Lightning": {
+      "uses": 10,
+      "wins": 4,
+      "pick_rate": 0.0833,
+      "win_rate": 0.4
+    },
+    "Battle Ram": {
+      "uses": 10,
+      "wins": 5,
+      "pick_rate": 0.0833,
+      "win_rate": 0.5
+    },
+    "Rascals": {
+      "uses": 10,
+      "wins": 7,
+      "pick_rate": 0.0833,
+      "win_rate": 0.7
+    },
+    "Sparky": {
+      "uses": 9,
+      "wins": 4,
+      "pick_rate": 0.075,
+      "win_rate": 0.4444
+    },
+    "Royal Ghost": {
+      "uses": 9,
+      "wins": 4,
+      "pick_rate": 0.075,
+      "win_rate": 0.4444
+    },
+    "Bowler": {
+      "uses": 9,
+      "wins": 2,
+      "pick_rate": 0.075,
+      "win_rate": 0.2222
+    },
+    "X-Bow": {
+      "uses": 8,
+      "wins": 5,
+      "pick_rate": 0.0667,
+      "win_rate": 0.625
+    },
+    "Minion Horde": {
+      "uses": 8,
+      "wins": 6,
+      "pick_rate": 0.0667,
+      "win_rate": 0.75
+    },
+    "Lumberjack": {
+      "uses": 8,
+      "wins": 2,
+      "pick_rate": 0.0667,
+      "win_rate": 0.25
+    },
+    "Balloon": {
+      "uses": 7,
+      "wins": 2,
+      "pick_rate": 0.0583,
+      "win_rate": 0.2857
+    },
+    "Zappies": {
+      "uses": 7,
+      "wins": 4,
+      "pick_rate": 0.0583,
+      "win_rate": 0.5714
+    },
+    "Giant Skeleton": {
+      "uses": 7,
+      "wins": 5,
+      "pick_rate": 0.0583,
+      "win_rate": 0.7143
+    },
+    "Vines": {
+      "uses": 7,
+      "wins": 4,
+      "pick_rate": 0.0583,
+      "win_rate": 0.5714
+    },
+    "Dark Prince": {
+      "uses": 7,
+      "wins": 4,
+      "pick_rate": 0.0583,
+      "win_rate": 0.5714
+    },
+    "Goblin Cage": {
+      "uses": 7,
+      "wins": 3,
+      "pick_rate": 0.0583,
+      "win_rate": 0.4286
+    },
+    "Elixir Collector": {
+      "uses": 7,
+      "wins": 4,
+      "pick_rate": 0.0583,
+      "win_rate": 0.5714
+    },
+    "Executioner": {
+      "uses": 6,
+      "wins": 1,
+      "pick_rate": 0.05,
+      "win_rate": 0.1667
+    },
+    "Royal Giant": {
+      "uses": 6,
+      "wins": 0,
+      "pick_rate": 0.05,
+      "win_rate": 0.0
+    },
+    "Rage": {
+      "uses": 6,
+      "wins": 1,
+      "pick_rate": 0.05,
+      "win_rate": 0.1667
+    },
+    "Spear Goblins": {
+      "uses": 6,
+      "wins": 2,
+      "pick_rate": 0.05,
+      "win_rate": 0.3333
+    },
+    "Hunter": {
+      "uses": 6,
+      "wins": 2,
+      "pick_rate": 0.05,
+      "win_rate": 0.3333
+    },
+    "Golem": {
+      "uses": 6,
+      "wins": 3,
+      "pick_rate": 0.05,
+      "win_rate": 0.5
+    },
+    "Golden Knight": {
+      "uses": 6,
+      "wins": 2,
+      "pick_rate": 0.05,
+      "win_rate": 0.3333
+    },
+    "Goblin Hut": {
+      "uses": 6,
+      "wins": 4,
+      "pick_rate": 0.05,
+      "win_rate": 0.6667
+    },
+    "Inferno Dragon": {
+      "uses": 6,
+      "wins": 1,
+      "pick_rate": 0.05,
+      "win_rate": 0.1667
+    },
+    "Ram Rider": {
+      "uses": 6,
+      "wins": 4,
+      "pick_rate": 0.05,
+      "win_rate": 0.6667
+    },
+    "Tombstone": {
+      "uses": 5,
+      "wins": 3,
+      "pick_rate": 0.0417,
+      "win_rate": 0.6
+    },
+    "Bomber": {
+      "uses": 5,
+      "wins": 0,
+      "pick_rate": 0.0417,
+      "win_rate": 0.0
+    },
+    "Berserker": {
+      "uses": 5,
+      "wins": 1,
+      "pick_rate": 0.0417,
+      "win_rate": 0.2
+    },
+    "Night Witch": {
+      "uses": 5,
+      "wins": 0,
+      "pick_rate": 0.0417,
+      "win_rate": 0.0
+    },
+    "Skeleton King": {
+      "uses": 5,
+      "wins": 1,
+      "pick_rate": 0.0417,
+      "win_rate": 0.2
+    },
+    "Goblins": {
+      "uses": 5,
+      "wins": 4,
+      "pick_rate": 0.0417,
+      "win_rate": 0.8
+    },
+    "Giant Snowball": {
+      "uses": 5,
+      "wins": 3,
+      "pick_rate": 0.0417,
+      "win_rate": 0.6
+    },
+    "Bats": {
+      "uses": 5,
+      "wins": 2,
+      "pick_rate": 0.0417,
+      "win_rate": 0.4
+    },
+    "Royal Recruits": {
+      "uses": 5,
+      "wins": 2,
+      "pick_rate": 0.0417,
+      "win_rate": 0.4
+    },
+    "Cannon Cart": {
+      "uses": 5,
+      "wins": 4,
+      "pick_rate": 0.0417,
+      "win_rate": 0.8
+    },
+    "Rocket": {
+      "uses": 4,
+      "wins": 2,
+      "pick_rate": 0.0333,
+      "win_rate": 0.5
+    },
+    "Wall Breakers": {
+      "uses": 4,
+      "wins": 1,
+      "pick_rate": 0.0333,
+      "win_rate": 0.25
+    },
+    "Guards": {
+      "uses": 4,
+      "wins": 3,
+      "pick_rate": 0.0333,
+      "win_rate": 0.75
+    },
+    "Giant": {
+      "uses": 4,
+      "wins": 2,
+      "pick_rate": 0.0333,
+      "win_rate": 0.5
+    },
+    "Earthquake": {
+      "uses": 4,
+      "wins": 3,
+      "pick_rate": 0.0333,
+      "win_rate": 0.75
+    },
+    "Mortar": {
+      "uses": 4,
+      "wins": 2,
+      "pick_rate": 0.0333,
+      "win_rate": 0.5
+    },
+    "Suspicious Bush": {
+      "uses": 4,
+      "wins": 2,
+      "pick_rate": 0.0333,
+      "win_rate": 0.5
+    },
+    "Flying Machine": {
+      "uses": 4,
+      "wins": 0,
+      "pick_rate": 0.0333,
+      "win_rate": 0.0
+    },
+    "Barbarians": {
+      "uses": 4,
+      "wins": 1,
+      "pick_rate": 0.0333,
+      "win_rate": 0.25
+    },
+    "Mirror": {
+      "uses": 4,
+      "wins": 1,
+      "pick_rate": 0.0333,
+      "win_rate": 0.25
+    },
+    "Heal Spirit": {
+      "uses": 4,
+      "wins": 2,
+      "pick_rate": 0.0333,
+      "win_rate": 0.5
+    },
+    "Clone": {
+      "uses": 3,
+      "wins": 2,
+      "pick_rate": 0.025,
+      "win_rate": 0.6667
+    },
+    "Mother Witch": {
+      "uses": 3,
+      "wins": 0,
+      "pick_rate": 0.025,
+      "win_rate": 0.0
+    },
+    "Goblin Curse": {
+      "uses": 3,
+      "wins": 0,
+      "pick_rate": 0.025,
+      "win_rate": 0.0
+    },
+    "Goblin Demolisher": {
+      "uses": 3,
+      "wins": 3,
+      "pick_rate": 0.025,
+      "win_rate": 1.0
+    },
+    "Goblinstein": {
+      "uses": 3,
+      "wins": 1,
+      "pick_rate": 0.025,
+      "win_rate": 0.3333
+    },
+    "Miner": {
+      "uses": 3,
+      "wins": 0,
+      "pick_rate": 0.025,
+      "win_rate": 0.0
+    },
+    "Battle Healer": {
+      "uses": 3,
+      "wins": 2,
+      "pick_rate": 0.025,
+      "win_rate": 0.6667
+    },
+    "Ice Golem": {
+      "uses": 3,
+      "wins": 1,
+      "pick_rate": 0.025,
+      "win_rate": 0.3333
+    },
+    "Fire Spirit": {
+      "uses": 3,
+      "wins": 0,
+      "pick_rate": 0.025,
+      "win_rate": 0.0
+    },
+    "Bomb Tower": {
+      "uses": 3,
+      "wins": 2,
+      "pick_rate": 0.025,
+      "win_rate": 0.6667
+    },
+    "Skeleton Dragons": {
+      "uses": 3,
+      "wins": 1,
+      "pick_rate": 0.025,
+      "win_rate": 0.3333
+    },
+    "Royal Delivery": {
+      "uses": 2,
+      "wins": 0,
+      "pick_rate": 0.0167,
+      "win_rate": 0.0
+    },
+    "Goblin Giant": {
+      "uses": 2,
+      "wins": 0,
+      "pick_rate": 0.0167,
+      "win_rate": 0.0
+    },
+    "Magic Archer": {
+      "uses": 2,
+      "wins": 1,
+      "pick_rate": 0.0167,
+      "win_rate": 0.5
+    },
+    "Minion Giant": {
+      "uses": 2,
+      "wins": 1,
+      "pick_rate": 0.0167,
+      "win_rate": 0.5
+    },
+    "Phoenix": {
+      "uses": 2,
+      "wins": 1,
+      "pick_rate": 0.0167,
+      "win_rate": 0.5
+    },
+    "Archer Queen": {
+      "uses": 1,
+      "wins": 0,
+      "pick_rate": 0.0083,
+      "win_rate": 0.0
+    },
+    "Fisherman": {
+      "uses": 1,
+      "wins": 0,
+      "pick_rate": 0.0083,
+      "win_rate": 0.0
+    },
+    "Void": {
+      "uses": 1,
+      "wins": 1,
+      "pick_rate": 0.0083,
+      "win_rate": 1.0
+    },
+    "Boss Bandit": {
+      "uses": 1,
+      "wins": 0,
+      "pick_rate": 0.0083,
+      "win_rate": 0.0
+    },
+    "Mega Minion": {
+      "uses": 1,
+      "wins": 1,
+      "pick_rate": 0.0083,
+      "win_rate": 1.0
+    },
+    "Lava Hound": {
+      "uses": 1,
+      "wins": 0,
+      "pick_rate": 0.0083,
+      "win_rate": 0.0
+    },
+    "Goblin Machine": {
+      "uses": 1,
+      "wins": 1,
+      "pick_rate": 0.0083,
+      "win_rate": 1.0
+    },
+    "Super Magic Archer": {
+      "uses": 1,
+      "wins": 1,
+      "pick_rate": 0.0083,
+      "win_rate": 1.0
+    },
+    "Super Knight": {
+      "uses": 1,
+      "wins": 0,
+      "pick_rate": 0.0083,
+      "win_rate": 0.0
+    }
+  }
+}

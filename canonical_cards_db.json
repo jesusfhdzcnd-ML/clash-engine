@@ -1,0 +1,6171 @@
+{
+  "Knight": {
+    "id": 26000000,
+    "key": "knight",
+    "name": "Knight",
+    "elixir": 3,
+    "type": "troop",
+    "rarity": "common",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.2,
+    "load_time": 0.2,
+    "range": 1.2,
+    "speed": 60,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": true,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 1766,
+        "damage_per_hit": 202,
+        "damage": 202,
+        "dps": 168.33,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 2349,
+        "damage_per_hit": 268,
+        "damage": 268,
+        "dps": 223.33,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 2583,
+        "damage_per_hit": 294,
+        "damage": 294,
+        "dps": 245.0,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 2841,
+        "damage_per_hit": 323,
+        "damage": 323,
+        "dps": 269.17,
+        "shield_hp": 0
+      }
+    }
+  },
+  "knight": {
+    "id": 26000000,
+    "key": "knight",
+    "name": "Knight",
+    "elixir": 3,
+    "type": "troop",
+    "rarity": "common",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.2,
+    "load_time": 0.2,
+    "range": 1.2,
+    "speed": 60,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": true,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 1766,
+        "damage_per_hit": 202,
+        "damage": 202,
+        "dps": 168.33,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 2349,
+        "damage_per_hit": 268,
+        "damage": 268,
+        "dps": 223.33,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 2583,
+        "damage_per_hit": 294,
+        "damage": 294,
+        "dps": 245.0,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 2841,
+        "damage_per_hit": 323,
+        "damage": 323,
+        "dps": 269.17,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Mini P.E.K.K.A.": {
+    "id": 26000000,
+    "key": "minipekka",
+    "name": "Mini P.E.K.K.A.",
+    "elixir": 4,
+    "type": "troop",
+    "rarity": "rare",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.6,
+    "load_time": 0.3,
+    "range": 0.8,
+    "speed": 90,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 1361,
+        "damage_per_hit": 757,
+        "damage": 757,
+        "dps": 473.12,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 1810,
+        "damage_per_hit": 1006,
+        "damage": 1006,
+        "dps": 628.75,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 1991,
+        "damage_per_hit": 1106,
+        "damage": 1106,
+        "dps": 691.25,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 2190,
+        "damage_per_hit": 1216,
+        "damage": 1216,
+        "dps": 760.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "minipekka": {
+    "id": 26000000,
+    "key": "minipekka",
+    "name": "Mini P.E.K.K.A.",
+    "elixir": 4,
+    "type": "troop",
+    "rarity": "rare",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.6,
+    "load_time": 0.3,
+    "range": 0.8,
+    "speed": 90,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 1361,
+        "damage_per_hit": 757,
+        "damage": 757,
+        "dps": 473.12,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 1810,
+        "damage_per_hit": 1006,
+        "damage": 1006,
+        "dps": 628.75,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 1991,
+        "damage_per_hit": 1106,
+        "damage": 1106,
+        "dps": 691.25,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 2190,
+        "damage_per_hit": 1216,
+        "damage": 1216,
+        "dps": 760.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Mini PEKKA": {
+    "id": 26000000,
+    "key": "minipekka",
+    "name": "Mini P.E.K.K.A.",
+    "elixir": 4,
+    "type": "troop",
+    "rarity": "rare",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.6,
+    "load_time": 0.3,
+    "range": 0.8,
+    "speed": 90,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 1361,
+        "damage_per_hit": 757,
+        "damage": 757,
+        "dps": 473.12,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 1810,
+        "damage_per_hit": 1006,
+        "damage": 1006,
+        "dps": 628.75,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 1991,
+        "damage_per_hit": 1106,
+        "damage": 1106,
+        "dps": 691.25,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 2190,
+        "damage_per_hit": 1216,
+        "damage": 1216,
+        "dps": 760.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Mini P.E.K.K.A": {
+    "id": 26000000,
+    "key": "minipekka",
+    "name": "Mini P.E.K.K.A.",
+    "elixir": 4,
+    "type": "troop",
+    "rarity": "rare",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.6,
+    "load_time": 0.3,
+    "range": 0.8,
+    "speed": 90,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 1361,
+        "damage_per_hit": 757,
+        "damage": 757,
+        "dps": 473.12,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 1810,
+        "damage_per_hit": 1006,
+        "damage": 1006,
+        "dps": 628.75,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 1991,
+        "damage_per_hit": 1106,
+        "damage": 1106,
+        "dps": 691.25,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 2190,
+        "damage_per_hit": 1216,
+        "damage": 1216,
+        "dps": 760.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "P.E.K.K.A": {
+    "id": 26000000,
+    "key": "pekka",
+    "name": "P.E.K.K.A",
+    "elixir": 7,
+    "type": "troop",
+    "rarity": "epic",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.8,
+    "load_time": 0.5,
+    "range": 1.2,
+    "speed": 45,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": true,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 3760,
+        "damage_per_hit": 1081,
+        "damage": 1081,
+        "dps": 600.56,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 5003,
+        "damage_per_hit": 1437,
+        "damage": 1437,
+        "dps": 798.33,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 5503,
+        "damage_per_hit": 1580,
+        "damage": 1580,
+        "dps": 877.78,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 6053,
+        "damage_per_hit": 1738,
+        "damage": 1738,
+        "dps": 965.56,
+        "shield_hp": 0
+      }
+    }
+  },
+  "pekka": {
+    "id": 26000000,
+    "key": "pekka",
+    "name": "P.E.K.K.A",
+    "elixir": 7,
+    "type": "troop",
+    "rarity": "epic",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.8,
+    "load_time": 0.5,
+    "range": 1.2,
+    "speed": 45,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": true,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 3760,
+        "damage_per_hit": 1081,
+        "damage": 1081,
+        "dps": 600.56,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 5003,
+        "damage_per_hit": 1437,
+        "damage": 1437,
+        "dps": 798.33,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 5503,
+        "damage_per_hit": 1580,
+        "damage": 1580,
+        "dps": 877.78,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 6053,
+        "damage_per_hit": 1738,
+        "damage": 1738,
+        "dps": 965.56,
+        "shield_hp": 0
+      }
+    }
+  },
+  "PEKKA": {
+    "id": 26000000,
+    "key": "pekka",
+    "name": "P.E.K.K.A",
+    "elixir": 7,
+    "type": "troop",
+    "rarity": "epic",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.8,
+    "load_time": 0.5,
+    "range": 1.2,
+    "speed": 45,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": true,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 3760,
+        "damage_per_hit": 1081,
+        "damage": 1081,
+        "dps": 600.56,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 5003,
+        "damage_per_hit": 1437,
+        "damage": 1437,
+        "dps": 798.33,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 5503,
+        "damage_per_hit": 1580,
+        "damage": 1580,
+        "dps": 877.78,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 6053,
+        "damage_per_hit": 1738,
+        "damage": 1738,
+        "dps": 965.56,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Musketeer": {
+    "id": 26000000,
+    "key": "musketeer",
+    "name": "Musketeer",
+    "elixir": 4,
+    "type": "troop",
+    "rarity": "rare",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.1,
+    "load_time": 0.3,
+    "range": 6.0,
+    "speed": 60,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": true,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": true,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 721,
+        "damage_per_hit": 244,
+        "damage": 244,
+        "dps": 221.82,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 959,
+        "damage_per_hit": 323,
+        "damage": 323,
+        "dps": 293.64,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 1054,
+        "damage_per_hit": 355,
+        "damage": 355,
+        "dps": 322.73,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 1159,
+        "damage_per_hit": 390,
+        "damage": 390,
+        "dps": 354.55,
+        "shield_hp": 0
+      }
+    }
+  },
+  "musketeer": {
+    "id": 26000000,
+    "key": "musketeer",
+    "name": "Musketeer",
+    "elixir": 4,
+    "type": "troop",
+    "rarity": "rare",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.1,
+    "load_time": 0.3,
+    "range": 6.0,
+    "speed": 60,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": true,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": true,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 721,
+        "damage_per_hit": 244,
+        "damage": 244,
+        "dps": 221.82,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 959,
+        "damage_per_hit": 323,
+        "damage": 323,
+        "dps": 293.64,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 1054,
+        "damage_per_hit": 355,
+        "damage": 355,
+        "dps": 322.73,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 1159,
+        "damage_per_hit": 390,
+        "damage": 390,
+        "dps": 354.55,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Valkyrie": {
+    "id": 26000000,
+    "key": "valkyrie",
+    "name": "Valkyrie",
+    "elixir": 4,
+    "type": "troop",
+    "rarity": "rare",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.5,
+    "load_time": 0.2,
+    "range": 1.2,
+    "speed": 60,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 2.5,
+    "aoe_shape": "circle",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": true,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 1907,
+        "damage_per_hit": 281,
+        "damage": 281,
+        "dps": 187.33,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 2536,
+        "damage_per_hit": 372,
+        "damage": 372,
+        "dps": 248.0,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 2789,
+        "damage_per_hit": 409,
+        "damage": 409,
+        "dps": 272.67,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 3067,
+        "damage_per_hit": 449,
+        "damage": 449,
+        "dps": 299.33,
+        "shield_hp": 0
+      }
+    }
+  },
+  "valkyrie": {
+    "id": 26000000,
+    "key": "valkyrie",
+    "name": "Valkyrie",
+    "elixir": 4,
+    "type": "troop",
+    "rarity": "rare",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.5,
+    "load_time": 0.2,
+    "range": 1.2,
+    "speed": 60,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 2.5,
+    "aoe_shape": "circle",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": true,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 1907,
+        "damage_per_hit": 281,
+        "damage": 281,
+        "dps": 187.33,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 2536,
+        "damage_per_hit": 372,
+        "damage": 372,
+        "dps": 248.0,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 2789,
+        "damage_per_hit": 409,
+        "damage": 409,
+        "dps": 272.67,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 3067,
+        "damage_per_hit": 449,
+        "damage": 449,
+        "dps": 299.33,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Hog Rider": {
+    "id": 26000000,
+    "key": "hogrider",
+    "name": "Hog Rider",
+    "elixir": 4,
+    "type": "troop",
+    "rarity": "rare",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.6,
+    "load_time": 0.3,
+    "range": 1.2,
+    "speed": 120,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": true,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 1696,
+        "damage_per_hit": 342,
+        "damage": 342,
+        "dps": 213.75,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 2256,
+        "damage_per_hit": 454,
+        "damage": 454,
+        "dps": 283.75,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 2481,
+        "damage_per_hit": 499,
+        "damage": 499,
+        "dps": 311.88,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 2729,
+        "damage_per_hit": 548,
+        "damage": 548,
+        "dps": 342.5,
+        "shield_hp": 0
+      }
+    }
+  },
+  "hogrider": {
+    "id": 26000000,
+    "key": "hogrider",
+    "name": "Hog Rider",
+    "elixir": 4,
+    "type": "troop",
+    "rarity": "rare",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.6,
+    "load_time": 0.3,
+    "range": 1.2,
+    "speed": 120,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": true,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 1696,
+        "damage_per_hit": 342,
+        "damage": 342,
+        "dps": 213.75,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 2256,
+        "damage_per_hit": 454,
+        "damage": 454,
+        "dps": 283.75,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 2481,
+        "damage_per_hit": 499,
+        "damage": 499,
+        "dps": 311.88,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 2729,
+        "damage_per_hit": 548,
+        "damage": 548,
+        "dps": 342.5,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Wizard": {
+    "id": 26000000,
+    "key": "wizard",
+    "name": "Wizard",
+    "elixir": 5,
+    "type": "troop",
+    "rarity": "rare",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.4,
+    "load_time": 0.3,
+    "range": 5.5,
+    "speed": 60,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": true,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 2.0,
+    "aoe_shape": "circle",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": true,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 755,
+        "damage_per_hit": 281,
+        "damage": 281,
+        "dps": 200.71,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 1004,
+        "damage_per_hit": 372,
+        "damage": 372,
+        "dps": 265.71,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 1104,
+        "damage_per_hit": 409,
+        "damage": 409,
+        "dps": 292.14,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 1214,
+        "damage_per_hit": 449,
+        "damage": 449,
+        "dps": 320.71,
+        "shield_hp": 0
+      }
+    }
+  },
+  "wizard": {
+    "id": 26000000,
+    "key": "wizard",
+    "name": "Wizard",
+    "elixir": 5,
+    "type": "troop",
+    "rarity": "rare",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.4,
+    "load_time": 0.3,
+    "range": 5.5,
+    "speed": 60,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": true,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 2.0,
+    "aoe_shape": "circle",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": true,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 755,
+        "damage_per_hit": 281,
+        "damage": 281,
+        "dps": 200.71,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 1004,
+        "damage_per_hit": 372,
+        "damage": 372,
+        "dps": 265.71,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 1104,
+        "damage_per_hit": 409,
+        "damage": 409,
+        "dps": 292.14,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 1214,
+        "damage_per_hit": 449,
+        "damage": 449,
+        "dps": 320.71,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Cannon": {
+    "id": 26000000,
+    "key": "cannon",
+    "name": "Cannon",
+    "elixir": 3,
+    "type": "building",
+    "rarity": "common",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 0.9,
+    "load_time": 0.1,
+    "range": 5.5,
+    "speed": 0.0,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": true,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 896,
+        "damage_per_hit": 212,
+        "damage": 212,
+        "dps": 235.56,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 1191,
+        "damage_per_hit": 281,
+        "damage": 281,
+        "dps": 312.22,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 1310,
+        "damage_per_hit": 309,
+        "damage": 309,
+        "dps": 343.33,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 1441,
+        "damage_per_hit": 339,
+        "damage": 339,
+        "dps": 376.67,
+        "shield_hp": 0
+      }
+    }
+  },
+  "cannon": {
+    "id": 26000000,
+    "key": "cannon",
+    "name": "Cannon",
+    "elixir": 3,
+    "type": "building",
+    "rarity": "common",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 0.9,
+    "load_time": 0.1,
+    "range": 5.5,
+    "speed": 0.0,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": true,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 896,
+        "damage_per_hit": 212,
+        "damage": 212,
+        "dps": 235.56,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 1191,
+        "damage_per_hit": 281,
+        "damage": 281,
+        "dps": 312.22,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 1310,
+        "damage_per_hit": 309,
+        "damage": 309,
+        "dps": 343.33,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 1441,
+        "damage_per_hit": 339,
+        "damage": 339,
+        "dps": 376.67,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Tesla": {
+    "id": 26000000,
+    "key": "tesla",
+    "name": "Tesla",
+    "elixir": 4,
+    "type": "building",
+    "rarity": "common",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.0,
+    "load_time": 0.1,
+    "range": 5.5,
+    "speed": 0.0,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": true,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": true,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 1152,
+        "damage_per_hit": 230,
+        "damage": 230,
+        "dps": 230.0,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 1532,
+        "damage_per_hit": 305,
+        "damage": 305,
+        "dps": 305.0,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 1685,
+        "damage_per_hit": 335,
+        "damage": 335,
+        "dps": 335.0,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 1853,
+        "damage_per_hit": 368,
+        "damage": 368,
+        "dps": 368.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "tesla": {
+    "id": 26000000,
+    "key": "tesla",
+    "name": "Tesla",
+    "elixir": 4,
+    "type": "building",
+    "rarity": "common",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.0,
+    "load_time": 0.1,
+    "range": 5.5,
+    "speed": 0.0,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": true,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": true,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 1152,
+        "damage_per_hit": 230,
+        "damage": 230,
+        "dps": 230.0,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 1532,
+        "damage_per_hit": 305,
+        "damage": 305,
+        "dps": 305.0,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 1685,
+        "damage_per_hit": 335,
+        "damage": 335,
+        "dps": 335.0,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 1853,
+        "damage_per_hit": 368,
+        "damage": 368,
+        "dps": 368.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Skeleton Army": {
+    "id": 26000000,
+    "key": "skeletonarmy",
+    "name": "Skeleton Army",
+    "elixir": 3,
+    "type": "troop",
+    "rarity": "epic",
+    "role": "support",
+    "count": 15,
+    "hit_speed": 1.0,
+    "load_time": 0.0,
+    "range": 0.5,
+    "speed": 90,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 81,
+        "damage_per_hit": 81,
+        "damage": 81,
+        "dps": 1215.0,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 106,
+        "damage_per_hit": 106,
+        "damage": 106,
+        "dps": 1590.0,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 116,
+        "damage_per_hit": 116,
+        "damage": 116,
+        "dps": 1740.0,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 127,
+        "damage_per_hit": 127,
+        "damage": 127,
+        "dps": 1905.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "skeletonarmy": {
+    "id": 26000000,
+    "key": "skeletonarmy",
+    "name": "Skeleton Army",
+    "elixir": 3,
+    "type": "troop",
+    "rarity": "epic",
+    "role": "support",
+    "count": 15,
+    "hit_speed": 1.0,
+    "load_time": 0.0,
+    "range": 0.5,
+    "speed": 90,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 81,
+        "damage_per_hit": 81,
+        "damage": 81,
+        "dps": 1215.0,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 106,
+        "damage_per_hit": 106,
+        "damage": 106,
+        "dps": 1590.0,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 116,
+        "damage_per_hit": 116,
+        "damage": 116,
+        "dps": 1740.0,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 127,
+        "damage_per_hit": 127,
+        "damage": 127,
+        "dps": 1905.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Skeletons": {
+    "id": 26000000,
+    "key": "skeletons",
+    "name": "Skeletons",
+    "elixir": 1,
+    "type": "troop",
+    "rarity": "common",
+    "role": "support",
+    "count": 3,
+    "hit_speed": 1.0,
+    "load_time": 0.0,
+    "range": 0.5,
+    "speed": 90,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": true,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 81,
+        "damage_per_hit": 81,
+        "damage": 81,
+        "dps": 243.0,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 106,
+        "damage_per_hit": 106,
+        "damage": 106,
+        "dps": 318.0,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 116,
+        "damage_per_hit": 116,
+        "damage": 116,
+        "dps": 348.0,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 127,
+        "damage_per_hit": 127,
+        "damage": 127,
+        "dps": 381.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "skeletons": {
+    "id": 26000000,
+    "key": "skeletons",
+    "name": "Skeletons",
+    "elixir": 1,
+    "type": "troop",
+    "rarity": "common",
+    "role": "support",
+    "count": 3,
+    "hit_speed": 1.0,
+    "load_time": 0.0,
+    "range": 0.5,
+    "speed": 90,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": true,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 81,
+        "damage_per_hit": 81,
+        "damage": 81,
+        "dps": 243.0,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 106,
+        "damage_per_hit": 106,
+        "damage": 106,
+        "dps": 318.0,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 116,
+        "damage_per_hit": 116,
+        "damage": 116,
+        "dps": 348.0,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 127,
+        "damage_per_hit": 127,
+        "damage": 127,
+        "dps": 381.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Goblins": {
+    "id": 26000000,
+    "key": "goblins",
+    "name": "Goblins",
+    "elixir": 2,
+    "type": "troop",
+    "rarity": "common",
+    "role": "support",
+    "count": 4,
+    "hit_speed": 1.1,
+    "load_time": 0.0,
+    "range": 0.5,
+    "speed": 120,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 202,
+        "damage_per_hit": 120,
+        "damage": 120,
+        "dps": 436.36,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 268,
+        "damage_per_hit": 159,
+        "damage": 159,
+        "dps": 578.18,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 294,
+        "damage_per_hit": 174,
+        "damage": 174,
+        "dps": 632.73,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 323,
+        "damage_per_hit": 191,
+        "damage": 191,
+        "dps": 694.55,
+        "shield_hp": 0
+      }
+    }
+  },
+  "goblins": {
+    "id": 26000000,
+    "key": "goblins",
+    "name": "Goblins",
+    "elixir": 2,
+    "type": "troop",
+    "rarity": "common",
+    "role": "support",
+    "count": 4,
+    "hit_speed": 1.1,
+    "load_time": 0.0,
+    "range": 0.5,
+    "speed": 120,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 202,
+        "damage_per_hit": 120,
+        "damage": 120,
+        "dps": 436.36,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 268,
+        "damage_per_hit": 159,
+        "damage": 159,
+        "dps": 578.18,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 294,
+        "damage_per_hit": 174,
+        "damage": 174,
+        "dps": 632.73,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 323,
+        "damage_per_hit": 191,
+        "damage": 191,
+        "dps": 694.55,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Archers": {
+    "id": 26000000,
+    "key": "archers",
+    "name": "Archers",
+    "elixir": 3,
+    "type": "troop",
+    "rarity": "common",
+    "role": "support",
+    "count": 2,
+    "hit_speed": 0.9,
+    "load_time": 0.1,
+    "range": 5.0,
+    "speed": 60,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": true,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": true,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 304,
+        "damage_per_hit": 107,
+        "damage": 107,
+        "dps": 237.78,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 403,
+        "damage_per_hit": 140,
+        "damage": 140,
+        "dps": 311.11,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 443,
+        "damage_per_hit": 154,
+        "damage": 154,
+        "dps": 342.22,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 487,
+        "damage_per_hit": 169,
+        "damage": 169,
+        "dps": 375.56,
+        "shield_hp": 0
+      }
+    }
+  },
+  "archers": {
+    "id": 26000000,
+    "key": "archers",
+    "name": "Archers",
+    "elixir": 3,
+    "type": "troop",
+    "rarity": "common",
+    "role": "support",
+    "count": 2,
+    "hit_speed": 0.9,
+    "load_time": 0.1,
+    "range": 5.0,
+    "speed": 60,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": true,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": true,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 304,
+        "damage_per_hit": 107,
+        "damage": 107,
+        "dps": 237.78,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 403,
+        "damage_per_hit": 140,
+        "damage": 140,
+        "dps": 311.11,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 443,
+        "damage_per_hit": 154,
+        "damage": 154,
+        "dps": 342.22,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 487,
+        "damage_per_hit": 169,
+        "damage": 169,
+        "dps": 375.56,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Dart Goblin": {
+    "id": 26000000,
+    "key": "dartgoblin",
+    "name": "Dart Goblin",
+    "elixir": 3,
+    "type": "troop",
+    "rarity": "rare",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 0.7,
+    "load_time": 0.1,
+    "range": 6.5,
+    "speed": 120,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": true,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": true,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 260,
+        "damage_per_hit": 131,
+        "damage": 131,
+        "dps": 187.14,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 345,
+        "damage_per_hit": 173,
+        "damage": 173,
+        "dps": 247.14,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 379,
+        "damage_per_hit": 190,
+        "damage": 190,
+        "dps": 271.43,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 416,
+        "damage_per_hit": 209,
+        "damage": 209,
+        "dps": 298.57,
+        "shield_hp": 0
+      }
+    }
+  },
+  "dartgoblin": {
+    "id": 26000000,
+    "key": "dartgoblin",
+    "name": "Dart Goblin",
+    "elixir": 3,
+    "type": "troop",
+    "rarity": "rare",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 0.7,
+    "load_time": 0.1,
+    "range": 6.5,
+    "speed": 120,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": true,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": true,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 260,
+        "damage_per_hit": 131,
+        "damage": 131,
+        "dps": 187.14,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 345,
+        "damage_per_hit": 173,
+        "damage": 173,
+        "dps": 247.14,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 379,
+        "damage_per_hit": 190,
+        "damage": 190,
+        "dps": 271.43,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 416,
+        "damage_per_hit": 209,
+        "damage": 209,
+        "dps": 298.57,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Barbarians": {
+    "id": 26000000,
+    "key": "barbarians",
+    "name": "Barbarians",
+    "elixir": 5,
+    "type": "troop",
+    "rarity": "common",
+    "role": "support",
+    "count": 5,
+    "hit_speed": 1.3,
+    "load_time": 0.2,
+    "range": 1.2,
+    "speed": 60,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": true,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 670,
+        "damage_per_hit": 192,
+        "damage": 192,
+        "dps": 738.46,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 891,
+        "damage_per_hit": 255,
+        "damage": 255,
+        "dps": 980.77,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 980,
+        "damage_per_hit": 280,
+        "damage": 280,
+        "dps": 1076.92,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 1078,
+        "damage_per_hit": 308,
+        "damage": 308,
+        "dps": 1184.62,
+        "shield_hp": 0
+      }
+    }
+  },
+  "barbarians": {
+    "id": 26000000,
+    "key": "barbarians",
+    "name": "Barbarians",
+    "elixir": 5,
+    "type": "troop",
+    "rarity": "common",
+    "role": "support",
+    "count": 5,
+    "hit_speed": 1.3,
+    "load_time": 0.2,
+    "range": 1.2,
+    "speed": 60,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": true,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 670,
+        "damage_per_hit": 192,
+        "damage": 192,
+        "dps": 738.46,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 891,
+        "damage_per_hit": 255,
+        "damage": 255,
+        "dps": 980.77,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 980,
+        "damage_per_hit": 280,
+        "damage": 280,
+        "dps": 1076.92,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 1078,
+        "damage_per_hit": 308,
+        "damage": 308,
+        "dps": 1184.62,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Mega Knight": {
+    "id": 26000000,
+    "key": "megaknight",
+    "name": "Mega Knight",
+    "elixir": 7,
+    "type": "troop",
+    "rarity": "legendary",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.7,
+    "load_time": 0.3,
+    "range": 1.2,
+    "speed": 60,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 2.5,
+    "aoe_shape": "circle",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": true,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 3713,
+        "damage_per_hit": 268,
+        "damage": 268,
+        "dps": 157.65,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 4941,
+        "damage_per_hit": 355,
+        "damage": 355,
+        "dps": 208.82,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 5435,
+        "damage_per_hit": 390,
+        "damage": 390,
+        "dps": 229.41,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 5978,
+        "damage_per_hit": 429,
+        "damage": 429,
+        "dps": 252.35,
+        "shield_hp": 0
+      }
+    }
+  },
+  "megaknight": {
+    "id": 26000000,
+    "key": "megaknight",
+    "name": "Mega Knight",
+    "elixir": 7,
+    "type": "troop",
+    "rarity": "legendary",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.7,
+    "load_time": 0.3,
+    "range": 1.2,
+    "speed": 60,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 2.5,
+    "aoe_shape": "circle",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": true,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 3713,
+        "damage_per_hit": 268,
+        "damage": 268,
+        "dps": 157.65,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 4941,
+        "damage_per_hit": 355,
+        "damage": 355,
+        "dps": 208.82,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 5435,
+        "damage_per_hit": 390,
+        "damage": 390,
+        "dps": 229.41,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 5978,
+        "damage_per_hit": 429,
+        "damage": 429,
+        "dps": 252.35,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Golden Knight": {
+    "id": 26000000,
+    "key": "goldenknight",
+    "name": "Golden Knight",
+    "elixir": 4,
+    "type": "champion",
+    "rarity": "champion",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 0.9,
+    "load_time": 0.2,
+    "range": 1.2,
+    "speed": 60,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": true,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": {
+      "ability_name": "Dashing Dash",
+      "elixir_cost": 1,
+      "max_uses_per_deployment": 1,
+      "max_uses": 1,
+      "duration": 0.0,
+      "ability_type": "chain_dash",
+      "special_value": 360,
+      "description": "Embestida en cadena que ataca hasta 10 objetivos."
+    },
+    "stats_by_level": {
+      "11": {
+        "hp": 2000,
+        "damage_per_hit": 230,
+        "damage": 230,
+        "dps": 255.56,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 2662,
+        "damage_per_hit": 305,
+        "damage": 305,
+        "dps": 338.89,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 2928,
+        "damage_per_hit": 335,
+        "damage": 335,
+        "dps": 372.22,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 3220,
+        "damage_per_hit": 368,
+        "damage": 368,
+        "dps": 408.89,
+        "shield_hp": 0
+      }
+    }
+  },
+  "goldenknight": {
+    "id": 26000000,
+    "key": "goldenknight",
+    "name": "Golden Knight",
+    "elixir": 4,
+    "type": "champion",
+    "rarity": "champion",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 0.9,
+    "load_time": 0.2,
+    "range": 1.2,
+    "speed": 60,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": true,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": {
+      "ability_name": "Dashing Dash",
+      "elixir_cost": 1,
+      "max_uses_per_deployment": 1,
+      "max_uses": 1,
+      "duration": 0.0,
+      "ability_type": "chain_dash",
+      "special_value": 360,
+      "description": "Embestida en cadena que ataca hasta 10 objetivos."
+    },
+    "stats_by_level": {
+      "11": {
+        "hp": 2000,
+        "damage_per_hit": 230,
+        "damage": 230,
+        "dps": 255.56,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 2662,
+        "damage_per_hit": 305,
+        "damage": 305,
+        "dps": 338.89,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 2928,
+        "damage_per_hit": 335,
+        "damage": 335,
+        "dps": 372.22,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 3220,
+        "damage_per_hit": 368,
+        "damage": 368,
+        "dps": 408.89,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Goblinstein": {
+    "id": 26000000,
+    "key": "goblinstein",
+    "name": "Goblinstein",
+    "elixir": 5,
+    "type": "champion",
+    "rarity": "champion",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.0,
+    "load_time": 0.2,
+    "range": 1.2,
+    "speed": 60,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": true,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": {
+      "ability_name": "Lightning Link",
+      "elixir_cost": 2,
+      "max_uses_per_deployment": 1,
+      "max_uses": 1,
+      "duration": 3.0,
+      "ability_type": "chain_lightning_arc",
+      "special_value": 350,
+      "description": "Arco electrico continuo entre Doctor y Monstruo."
+    },
+    "stats_by_level": {
+      "11": {
+        "hp": 3200,
+        "damage_per_hit": 240,
+        "damage": 240,
+        "dps": 240.0,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 4259,
+        "damage_per_hit": 319,
+        "damage": 319,
+        "dps": 319.0,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 4684,
+        "damage_per_hit": 350,
+        "damage": 350,
+        "dps": 350.0,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 5152,
+        "damage_per_hit": 385,
+        "damage": 385,
+        "dps": 385.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "goblinstein": {
+    "id": 26000000,
+    "key": "goblinstein",
+    "name": "Goblinstein",
+    "elixir": 5,
+    "type": "champion",
+    "rarity": "champion",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.0,
+    "load_time": 0.2,
+    "range": 1.2,
+    "speed": 60,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": true,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": {
+      "ability_name": "Lightning Link",
+      "elixir_cost": 2,
+      "max_uses_per_deployment": 1,
+      "max_uses": 1,
+      "duration": 3.0,
+      "ability_type": "chain_lightning_arc",
+      "special_value": 350,
+      "description": "Arco electrico continuo entre Doctor y Monstruo."
+    },
+    "stats_by_level": {
+      "11": {
+        "hp": 3200,
+        "damage_per_hit": 240,
+        "damage": 240,
+        "dps": 240.0,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 4259,
+        "damage_per_hit": 319,
+        "damage": 319,
+        "dps": 319.0,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 4684,
+        "damage_per_hit": 350,
+        "damage": 350,
+        "dps": 350.0,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 5152,
+        "damage_per_hit": 385,
+        "damage": 385,
+        "dps": 385.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Boss Bandit": {
+    "id": 26000000,
+    "key": "bossbandit",
+    "name": "Boss Bandit",
+    "elixir": 4,
+    "type": "champion",
+    "rarity": "champion",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.0,
+    "load_time": 0.2,
+    "range": 1.2,
+    "speed": 60,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": true,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": {
+      "ability_name": "Asalto Veloz",
+      "elixir_cost": 1,
+      "max_uses_per_deployment": 2,
+      "max_uses": 2,
+      "duration": 0.0,
+      "ability_type": "invulnerable_dash",
+      "special_value": 320,
+      "description": "Embestida veloz e invulnerable con 2 usos por despliegue."
+    },
+    "stats_by_level": {
+      "11": {
+        "hp": 1350,
+        "damage_per_hit": 280,
+        "damage": 280,
+        "dps": 280.0,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 1796,
+        "damage_per_hit": 371,
+        "damage": 371,
+        "dps": 371.0,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 1975,
+        "damage_per_hit": 408,
+        "damage": 408,
+        "dps": 408.0,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 2172,
+        "damage_per_hit": 448,
+        "damage": 448,
+        "dps": 448.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "bossbandit": {
+    "id": 26000000,
+    "key": "bossbandit",
+    "name": "Boss Bandit",
+    "elixir": 4,
+    "type": "champion",
+    "rarity": "champion",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.0,
+    "load_time": 0.2,
+    "range": 1.2,
+    "speed": 60,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": true,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": {
+      "ability_name": "Asalto Veloz",
+      "elixir_cost": 1,
+      "max_uses_per_deployment": 2,
+      "max_uses": 2,
+      "duration": 0.0,
+      "ability_type": "invulnerable_dash",
+      "special_value": 320,
+      "description": "Embestida veloz e invulnerable con 2 usos por despliegue."
+    },
+    "stats_by_level": {
+      "11": {
+        "hp": 1350,
+        "damage_per_hit": 280,
+        "damage": 280,
+        "dps": 280.0,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 1796,
+        "damage_per_hit": 371,
+        "damage": 371,
+        "dps": 371.0,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 1975,
+        "damage_per_hit": 408,
+        "damage": 408,
+        "dps": 408.0,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 2172,
+        "damage_per_hit": 448,
+        "damage": 448,
+        "dps": 448.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Fireball": {
+    "id": 26000000,
+    "key": "fireball",
+    "name": "Fireball",
+    "elixir": 4,
+    "type": "spell",
+    "rarity": "rare",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.0,
+    "load_time": 0.0,
+    "range": 0.0,
+    "speed": 0.0,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 0,
+        "damage_per_hit": 689,
+        "damage": 689,
+        "dps": 689.0,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 0,
+        "damage_per_hit": 915,
+        "damage": 915,
+        "dps": 915.0,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 0,
+        "damage_per_hit": 1006,
+        "damage": 1006,
+        "dps": 1006.0,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 0,
+        "damage_per_hit": 1106,
+        "damage": 1106,
+        "dps": 1106.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "fireball": {
+    "id": 26000000,
+    "key": "fireball",
+    "name": "Fireball",
+    "elixir": 4,
+    "type": "spell",
+    "rarity": "rare",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.0,
+    "load_time": 0.0,
+    "range": 0.0,
+    "speed": 0.0,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 0,
+        "damage_per_hit": 689,
+        "damage": 689,
+        "dps": 689.0,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 0,
+        "damage_per_hit": 915,
+        "damage": 915,
+        "dps": 915.0,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 0,
+        "damage_per_hit": 1006,
+        "damage": 1006,
+        "dps": 1006.0,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 0,
+        "damage_per_hit": 1106,
+        "damage": 1106,
+        "dps": 1106.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "The Log": {
+    "id": 26000000,
+    "key": "thelog",
+    "name": "The Log",
+    "elixir": 2,
+    "type": "spell",
+    "rarity": "legendary",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.0,
+    "load_time": 0.0,
+    "range": 0.0,
+    "speed": 0.0,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 0,
+        "damage_per_hit": 290,
+        "damage": 290,
+        "dps": 290.0,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 0,
+        "damage_per_hit": 385,
+        "damage": 385,
+        "dps": 385.0,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 0,
+        "damage_per_hit": 423,
+        "damage": 423,
+        "dps": 423.0,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 0,
+        "damage_per_hit": 465,
+        "damage": 465,
+        "dps": 465.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "thelog": {
+    "id": 26000000,
+    "key": "thelog",
+    "name": "The Log",
+    "elixir": 2,
+    "type": "spell",
+    "rarity": "legendary",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.0,
+    "load_time": 0.0,
+    "range": 0.0,
+    "speed": 0.0,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 0,
+        "damage_per_hit": 290,
+        "damage": 290,
+        "dps": 290.0,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 0,
+        "damage_per_hit": 385,
+        "damage": 385,
+        "dps": 385.0,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 0,
+        "damage_per_hit": 423,
+        "damage": 423,
+        "dps": 423.0,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 0,
+        "damage_per_hit": 465,
+        "damage": 465,
+        "dps": 465.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Zap": {
+    "id": 26000000,
+    "key": "zap",
+    "name": "Zap",
+    "elixir": 2,
+    "type": "spell",
+    "rarity": "common",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.0,
+    "load_time": 0.0,
+    "range": 0.0,
+    "speed": 0.0,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": true,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 0,
+        "damage_per_hit": 192,
+        "damage": 192,
+        "dps": 192.0,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 0,
+        "damage_per_hit": 255,
+        "damage": 255,
+        "dps": 255.0,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 0,
+        "damage_per_hit": 280,
+        "damage": 280,
+        "dps": 280.0,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 0,
+        "damage_per_hit": 308,
+        "damage": 308,
+        "dps": 308.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "zap": {
+    "id": 26000000,
+    "key": "zap",
+    "name": "Zap",
+    "elixir": 2,
+    "type": "spell",
+    "rarity": "common",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.0,
+    "load_time": 0.0,
+    "range": 0.0,
+    "speed": 0.0,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": true,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 0,
+        "damage_per_hit": 192,
+        "damage": 192,
+        "dps": 192.0,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 0,
+        "damage_per_hit": 255,
+        "damage": 255,
+        "dps": 255.0,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 0,
+        "damage_per_hit": 280,
+        "damage": 280,
+        "dps": 280.0,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 0,
+        "damage_per_hit": 308,
+        "damage": 308,
+        "dps": 308.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Arrows": {
+    "id": 26000000,
+    "key": "arrows",
+    "name": "Arrows",
+    "elixir": 3,
+    "type": "spell",
+    "rarity": "common",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.0,
+    "load_time": 0.0,
+    "range": 0.0,
+    "speed": 0.0,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 0,
+        "damage_per_hit": 366,
+        "damage": 366,
+        "dps": 366.0,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 0,
+        "damage_per_hit": 486,
+        "damage": 486,
+        "dps": 486.0,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 0,
+        "damage_per_hit": 534,
+        "damage": 534,
+        "dps": 534.0,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 0,
+        "damage_per_hit": 587,
+        "damage": 587,
+        "dps": 587.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "arrows": {
+    "id": 26000000,
+    "key": "arrows",
+    "name": "Arrows",
+    "elixir": 3,
+    "type": "spell",
+    "rarity": "common",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.0,
+    "load_time": 0.0,
+    "range": 0.0,
+    "speed": 0.0,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 0,
+        "damage_per_hit": 366,
+        "damage": 366,
+        "dps": 366.0,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 0,
+        "damage_per_hit": 486,
+        "damage": 486,
+        "dps": 486.0,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 0,
+        "damage_per_hit": 534,
+        "damage": 534,
+        "dps": 534.0,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 0,
+        "damage_per_hit": 587,
+        "damage": 587,
+        "dps": 587.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Rocket": {
+    "id": 26000000,
+    "key": "rocket",
+    "name": "Rocket",
+    "elixir": 6,
+    "type": "spell",
+    "rarity": "rare",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.0,
+    "load_time": 0.0,
+    "range": 0.0,
+    "speed": 0.0,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 0,
+        "damage_per_hit": 1484,
+        "damage": 1484,
+        "dps": 1484.0,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 0,
+        "damage_per_hit": 1974,
+        "damage": 1974,
+        "dps": 1974.0,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 0,
+        "damage_per_hit": 2171,
+        "damage": 2171,
+        "dps": 2171.0,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 0,
+        "damage_per_hit": 2388,
+        "damage": 2388,
+        "dps": 2388.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "rocket": {
+    "id": 26000000,
+    "key": "rocket",
+    "name": "Rocket",
+    "elixir": 6,
+    "type": "spell",
+    "rarity": "rare",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.0,
+    "load_time": 0.0,
+    "range": 0.0,
+    "speed": 0.0,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 0,
+        "damage_per_hit": 1484,
+        "damage": 1484,
+        "dps": 1484.0,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 0,
+        "damage_per_hit": 1974,
+        "damage": 1974,
+        "dps": 1974.0,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 0,
+        "damage_per_hit": 2171,
+        "damage": 2171,
+        "dps": 2171.0,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 0,
+        "damage_per_hit": 2388,
+        "damage": 2388,
+        "dps": 2388.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Poison": {
+    "id": 26000000,
+    "key": "poison",
+    "name": "Poison",
+    "elixir": 4,
+    "type": "spell",
+    "rarity": "epic",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.0,
+    "load_time": 0.0,
+    "range": 0.0,
+    "speed": 0.0,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 0,
+        "damage_per_hit": 728,
+        "damage": 728,
+        "dps": 728.0,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 0,
+        "damage_per_hit": 968,
+        "damage": 968,
+        "dps": 968.0,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 0,
+        "damage_per_hit": 1064,
+        "damage": 1064,
+        "dps": 1064.0,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 0,
+        "damage_per_hit": 1170,
+        "damage": 1170,
+        "dps": 1170.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "poison": {
+    "id": 26000000,
+    "key": "poison",
+    "name": "Poison",
+    "elixir": 4,
+    "type": "spell",
+    "rarity": "epic",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.0,
+    "load_time": 0.0,
+    "range": 0.0,
+    "speed": 0.0,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 0,
+        "damage_per_hit": 728,
+        "damage": 728,
+        "dps": 728.0,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 0,
+        "damage_per_hit": 968,
+        "damage": 968,
+        "dps": 968.0,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 0,
+        "damage_per_hit": 1064,
+        "damage": 1064,
+        "dps": 1064.0,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 0,
+        "damage_per_hit": 1170,
+        "damage": 1170,
+        "dps": 1170.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Earthquake": {
+    "id": 26000000,
+    "key": "earthquake",
+    "name": "Earthquake",
+    "elixir": 3,
+    "type": "spell",
+    "rarity": "rare",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.0,
+    "load_time": 0.0,
+    "range": 0.0,
+    "speed": 0.0,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 0,
+        "damage_per_hit": 273,
+        "damage": 273,
+        "dps": 273.0,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 0,
+        "damage_per_hit": 363,
+        "damage": 363,
+        "dps": 363.0,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 0,
+        "damage_per_hit": 399,
+        "damage": 399,
+        "dps": 399.0,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 0,
+        "damage_per_hit": 438,
+        "damage": 438,
+        "dps": 438.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "earthquake": {
+    "id": 26000000,
+    "key": "earthquake",
+    "name": "Earthquake",
+    "elixir": 3,
+    "type": "spell",
+    "rarity": "rare",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.0,
+    "load_time": 0.0,
+    "range": 0.0,
+    "speed": 0.0,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 0,
+        "damage_per_hit": 273,
+        "damage": 273,
+        "dps": 273.0,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 0,
+        "damage_per_hit": 363,
+        "damage": 363,
+        "dps": 363.0,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 0,
+        "damage_per_hit": 399,
+        "damage": 399,
+        "dps": 399.0,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 0,
+        "damage_per_hit": 438,
+        "damage": 438,
+        "dps": 438.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Firecracker": {
+    "id": 26000000,
+    "key": "firecracker",
+    "name": "Firecracker",
+    "elixir": 3,
+    "type": "troop",
+    "rarity": "common",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 3.0,
+    "load_time": 0.5,
+    "range": 6.0,
+    "speed": 60,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": true,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 2.5,
+    "aoe_shape": "cone",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": true,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 304,
+        "damage_per_hit": 353,
+        "damage": 353,
+        "dps": 117.67,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 403,
+        "damage_per_hit": 468,
+        "damage": 468,
+        "dps": 156.0,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 443,
+        "damage_per_hit": 514,
+        "damage": 514,
+        "dps": 171.33,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 487,
+        "damage_per_hit": 565,
+        "damage": 565,
+        "dps": 188.33,
+        "shield_hp": 0
+      }
+    }
+  },
+  "firecracker": {
+    "id": 26000000,
+    "key": "firecracker",
+    "name": "Firecracker",
+    "elixir": 3,
+    "type": "troop",
+    "rarity": "common",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 3.0,
+    "load_time": 0.5,
+    "range": 6.0,
+    "speed": 60,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": true,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 2.5,
+    "aoe_shape": "cone",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": true,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 304,
+        "damage_per_hit": 353,
+        "damage": 353,
+        "dps": 117.67,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 403,
+        "damage_per_hit": 468,
+        "damage": 468,
+        "dps": 156.0,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 443,
+        "damage_per_hit": 514,
+        "damage": 514,
+        "dps": 171.33,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 487,
+        "damage_per_hit": 565,
+        "damage": 565,
+        "dps": 188.33,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Golem": {
+    "id": 26000000,
+    "key": "golem",
+    "name": "Golem",
+    "elixir": 8,
+    "type": "troop",
+    "rarity": "epic",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 2.5,
+    "load_time": 0.6,
+    "range": 1.2,
+    "speed": 45,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": true,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 5120,
+        "damage_per_hit": 312,
+        "damage": 312,
+        "dps": 124.8,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 6814,
+        "damage_per_hit": 414,
+        "damage": 414,
+        "dps": 165.6,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 7495,
+        "damage_per_hit": 455,
+        "damage": 455,
+        "dps": 182.0,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 8244,
+        "damage_per_hit": 500,
+        "damage": 500,
+        "dps": 200.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "golem": {
+    "id": 26000000,
+    "key": "golem",
+    "name": "Golem",
+    "elixir": 8,
+    "type": "troop",
+    "rarity": "epic",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 2.5,
+    "load_time": 0.6,
+    "range": 1.2,
+    "speed": 45,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": true,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 5120,
+        "damage_per_hit": 312,
+        "damage": 312,
+        "dps": 124.8,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 6814,
+        "damage_per_hit": 414,
+        "damage": 414,
+        "dps": 165.6,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 7495,
+        "damage_per_hit": 455,
+        "damage": 455,
+        "dps": 182.0,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 8244,
+        "damage_per_hit": 500,
+        "damage": 500,
+        "dps": 200.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Electro Dragon": {
+    "id": 26000000,
+    "key": "electrodragon",
+    "name": "Electro Dragon",
+    "elixir": 5,
+    "type": "troop",
+    "rarity": "epic",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 2.1,
+    "load_time": 0.4,
+    "range": 3.5,
+    "speed": 60,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": true,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": true,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 952,
+        "damage_per_hit": 192,
+        "damage": 192,
+        "dps": 91.43,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 1266,
+        "damage_per_hit": 255,
+        "damage": 255,
+        "dps": 121.43,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 1392,
+        "damage_per_hit": 280,
+        "damage": 280,
+        "dps": 133.33,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 1531,
+        "damage_per_hit": 308,
+        "damage": 308,
+        "dps": 146.67,
+        "shield_hp": 0
+      }
+    }
+  },
+  "electrodragon": {
+    "id": 26000000,
+    "key": "electrodragon",
+    "name": "Electro Dragon",
+    "elixir": 5,
+    "type": "troop",
+    "rarity": "epic",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 2.1,
+    "load_time": 0.4,
+    "range": 3.5,
+    "speed": 60,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": true,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": true,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 952,
+        "damage_per_hit": 192,
+        "damage": 192,
+        "dps": 91.43,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 1266,
+        "damage_per_hit": 255,
+        "damage": 255,
+        "dps": 121.43,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 1392,
+        "damage_per_hit": 280,
+        "damage": 280,
+        "dps": 133.33,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 1531,
+        "damage_per_hit": 308,
+        "damage": 308,
+        "dps": 146.67,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Skeleton Dragons": {
+    "id": 26000000,
+    "key": "skeletondragons",
+    "name": "Skeleton Dragons",
+    "elixir": 4,
+    "type": "troop",
+    "rarity": "common",
+    "role": "support",
+    "count": 2,
+    "hit_speed": 1.9,
+    "load_time": 0.3,
+    "range": 3.5,
+    "speed": 60,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": true,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 1.5,
+    "aoe_shape": "circle",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 532,
+        "damage_per_hit": 163,
+        "damage": 163,
+        "dps": 171.58,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 707,
+        "damage_per_hit": 215,
+        "damage": 215,
+        "dps": 226.32,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 777,
+        "damage_per_hit": 236,
+        "damage": 236,
+        "dps": 248.42,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 854,
+        "damage_per_hit": 259,
+        "damage": 259,
+        "dps": 272.63,
+        "shield_hp": 0
+      }
+    }
+  },
+  "skeletondragons": {
+    "id": 26000000,
+    "key": "skeletondragons",
+    "name": "Skeleton Dragons",
+    "elixir": 4,
+    "type": "troop",
+    "rarity": "common",
+    "role": "support",
+    "count": 2,
+    "hit_speed": 1.9,
+    "load_time": 0.3,
+    "range": 3.5,
+    "speed": 60,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": true,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 1.5,
+    "aoe_shape": "circle",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 532,
+        "damage_per_hit": 163,
+        "damage": 163,
+        "dps": 171.58,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 707,
+        "damage_per_hit": 215,
+        "damage": 215,
+        "dps": 226.32,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 777,
+        "damage_per_hit": 236,
+        "damage": 236,
+        "dps": 248.42,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 854,
+        "damage_per_hit": 259,
+        "damage": 259,
+        "dps": 272.63,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Elite Barbarians": {
+    "id": 26000000,
+    "key": "elitebarbarians",
+    "name": "Elite Barbarians",
+    "elixir": 6,
+    "type": "troop",
+    "rarity": "common",
+    "role": "support",
+    "count": 2,
+    "hit_speed": 1.4,
+    "load_time": 0.2,
+    "range": 1.2,
+    "speed": 120,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 1341,
+        "damage_per_hit": 384,
+        "damage": 384,
+        "dps": 548.57,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 1784,
+        "damage_per_hit": 510,
+        "damage": 510,
+        "dps": 728.57,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 1962,
+        "damage_per_hit": 561,
+        "damage": 561,
+        "dps": 801.43,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 2158,
+        "damage_per_hit": 617,
+        "damage": 617,
+        "dps": 881.43,
+        "shield_hp": 0
+      }
+    }
+  },
+  "elitebarbarians": {
+    "id": 26000000,
+    "key": "elitebarbarians",
+    "name": "Elite Barbarians",
+    "elixir": 6,
+    "type": "troop",
+    "rarity": "common",
+    "role": "support",
+    "count": 2,
+    "hit_speed": 1.4,
+    "load_time": 0.2,
+    "range": 1.2,
+    "speed": 120,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 1341,
+        "damage_per_hit": 384,
+        "damage": 384,
+        "dps": 548.57,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 1784,
+        "damage_per_hit": 510,
+        "damage": 510,
+        "dps": 728.57,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 1962,
+        "damage_per_hit": 561,
+        "damage": 561,
+        "dps": 801.43,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 2158,
+        "damage_per_hit": 617,
+        "damage": 617,
+        "dps": 881.43,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Goblin Barrel": {
+    "id": 26000000,
+    "key": "goblinbarrel",
+    "name": "Goblin Barrel",
+    "elixir": 3,
+    "type": "troop",
+    "rarity": "epic",
+    "role": "support",
+    "count": 3,
+    "hit_speed": 1.1,
+    "load_time": 0.0,
+    "range": 0.5,
+    "speed": 90,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": true,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 202,
+        "damage_per_hit": 120,
+        "damage": 120,
+        "dps": 327.27,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 268,
+        "damage_per_hit": 159,
+        "damage": 159,
+        "dps": 433.64,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 294,
+        "damage_per_hit": 174,
+        "damage": 174,
+        "dps": 474.55,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 323,
+        "damage_per_hit": 191,
+        "damage": 191,
+        "dps": 520.91,
+        "shield_hp": 0
+      }
+    }
+  },
+  "goblinbarrel": {
+    "id": 26000000,
+    "key": "goblinbarrel",
+    "name": "Goblin Barrel",
+    "elixir": 3,
+    "type": "troop",
+    "rarity": "epic",
+    "role": "support",
+    "count": 3,
+    "hit_speed": 1.1,
+    "load_time": 0.0,
+    "range": 0.5,
+    "speed": 90,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": true,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 202,
+        "damage_per_hit": 120,
+        "damage": 120,
+        "dps": 327.27,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 268,
+        "damage_per_hit": 159,
+        "damage": 159,
+        "dps": 433.64,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 294,
+        "damage_per_hit": 174,
+        "damage": 174,
+        "dps": 474.55,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 323,
+        "damage_per_hit": 191,
+        "damage": 191,
+        "dps": 520.91,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Hunter": {
+    "id": 26000000,
+    "key": "hunter",
+    "name": "Hunter",
+    "elixir": 4,
+    "type": "troop",
+    "rarity": "epic",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 2.2,
+    "load_time": 0.3,
+    "range": 4.0,
+    "speed": 60,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": true,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 3.0,
+    "aoe_shape": "cone",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": true,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 857,
+        "damage_per_hit": 700,
+        "damage": 700,
+        "dps": 318.18,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 1139,
+        "damage_per_hit": 931,
+        "damage": 931,
+        "dps": 423.18,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 1252,
+        "damage_per_hit": 1024,
+        "damage": 1024,
+        "dps": 465.45,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 1377,
+        "damage_per_hit": 1126,
+        "damage": 1126,
+        "dps": 511.82,
+        "shield_hp": 0
+      }
+    }
+  },
+  "hunter": {
+    "id": 26000000,
+    "key": "hunter",
+    "name": "Hunter",
+    "elixir": 4,
+    "type": "troop",
+    "rarity": "epic",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 2.2,
+    "load_time": 0.3,
+    "range": 4.0,
+    "speed": 60,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": true,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 3.0,
+    "aoe_shape": "cone",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": true,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 857,
+        "damage_per_hit": 700,
+        "damage": 700,
+        "dps": 318.18,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 1139,
+        "damage_per_hit": 931,
+        "damage": 931,
+        "dps": 423.18,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 1252,
+        "damage_per_hit": 1024,
+        "damage": 1024,
+        "dps": 465.45,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 1377,
+        "damage_per_hit": 1126,
+        "damage": 1126,
+        "dps": 511.82,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Princess": {
+    "id": 26000000,
+    "key": "princess",
+    "name": "Princess",
+    "elixir": 3,
+    "type": "troop",
+    "rarity": "legendary",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 3.0,
+    "load_time": 0.5,
+    "range": 9.0,
+    "speed": 60,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": true,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 2.5,
+    "aoe_shape": "circle",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": true,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 260,
+        "damage_per_hit": 169,
+        "damage": 169,
+        "dps": 56.33,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 345,
+        "damage_per_hit": 223,
+        "damage": 223,
+        "dps": 74.33,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 379,
+        "damage_per_hit": 245,
+        "damage": 245,
+        "dps": 81.67,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 416,
+        "damage_per_hit": 269,
+        "damage": 269,
+        "dps": 89.67,
+        "shield_hp": 0
+      }
+    }
+  },
+  "princess": {
+    "id": 26000000,
+    "key": "princess",
+    "name": "Princess",
+    "elixir": 3,
+    "type": "troop",
+    "rarity": "legendary",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 3.0,
+    "load_time": 0.5,
+    "range": 9.0,
+    "speed": 60,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": true,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 2.5,
+    "aoe_shape": "circle",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": true,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 260,
+        "damage_per_hit": 169,
+        "damage": 169,
+        "dps": 56.33,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 345,
+        "damage_per_hit": 223,
+        "damage": 223,
+        "dps": 74.33,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 379,
+        "damage_per_hit": 245,
+        "damage": 245,
+        "dps": 81.67,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 416,
+        "damage_per_hit": 269,
+        "damage": 269,
+        "dps": 89.67,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Ice Spirit": {
+    "id": 26000000,
+    "key": "icespirit",
+    "name": "Ice Spirit",
+    "elixir": 1,
+    "type": "troop",
+    "rarity": "common",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.0,
+    "load_time": 0.0,
+    "range": 2.5,
+    "speed": 120,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": true,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 1.5,
+    "aoe_shape": "circle",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": true,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 230,
+        "damage_per_hit": 110,
+        "damage": 110,
+        "dps": 110.0,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 305,
+        "damage_per_hit": 146,
+        "damage": 146,
+        "dps": 146.0,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 335,
+        "damage_per_hit": 160,
+        "damage": 160,
+        "dps": 160.0,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 368,
+        "damage_per_hit": 176,
+        "damage": 176,
+        "dps": 176.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "icespirit": {
+    "id": 26000000,
+    "key": "icespirit",
+    "name": "Ice Spirit",
+    "elixir": 1,
+    "type": "troop",
+    "rarity": "common",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.0,
+    "load_time": 0.0,
+    "range": 2.5,
+    "speed": 120,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": true,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 1.5,
+    "aoe_shape": "circle",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": true,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 230,
+        "damage_per_hit": 110,
+        "damage": 110,
+        "dps": 110.0,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 305,
+        "damage_per_hit": 146,
+        "damage": 146,
+        "dps": 146.0,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 335,
+        "damage_per_hit": 160,
+        "damage": 160,
+        "dps": 160.0,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 368,
+        "damage_per_hit": 176,
+        "damage": 176,
+        "dps": 176.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Giant": {
+    "id": 26000000,
+    "key": "giant",
+    "name": "Giant",
+    "elixir": 5,
+    "type": "troop",
+    "rarity": "rare",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.5,
+    "load_time": 0.4,
+    "range": 1.2,
+    "speed": 45,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": true,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 3927,
+        "damage_per_hit": 254,
+        "damage": 254,
+        "dps": 169.33,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 5225,
+        "damage_per_hit": 336,
+        "damage": 336,
+        "dps": 224.0,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 5747,
+        "damage_per_hit": 369,
+        "damage": 369,
+        "dps": 246.0,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 6321,
+        "damage_per_hit": 405,
+        "damage": 405,
+        "dps": 270.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "giant": {
+    "id": 26000000,
+    "key": "giant",
+    "name": "Giant",
+    "elixir": 5,
+    "type": "troop",
+    "rarity": "rare",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.5,
+    "load_time": 0.4,
+    "range": 1.2,
+    "speed": 45,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": true,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 3927,
+        "damage_per_hit": 254,
+        "damage": 254,
+        "dps": 169.33,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 5225,
+        "damage_per_hit": 336,
+        "damage": 336,
+        "dps": 224.0,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 5747,
+        "damage_per_hit": 369,
+        "damage": 369,
+        "dps": 246.0,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 6321,
+        "damage_per_hit": 405,
+        "damage": 405,
+        "dps": 270.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Barbarian Barrel": {
+    "id": 26000000,
+    "key": "barbarianbarrel",
+    "name": "Barbarian Barrel",
+    "elixir": 2,
+    "type": "spell",
+    "rarity": "epic",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.0,
+    "load_time": 0.0,
+    "range": 0.0,
+    "speed": 0.0,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 0,
+        "damage_per_hit": 241,
+        "damage": 241,
+        "dps": 241.0,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 0,
+        "damage_per_hit": 320,
+        "damage": 320,
+        "dps": 320.0,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 0,
+        "damage_per_hit": 352,
+        "damage": 352,
+        "dps": 352.0,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 0,
+        "damage_per_hit": 387,
+        "damage": 387,
+        "dps": 387.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "barbarianbarrel": {
+    "id": 26000000,
+    "key": "barbarianbarrel",
+    "name": "Barbarian Barrel",
+    "elixir": 2,
+    "type": "spell",
+    "rarity": "epic",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.0,
+    "load_time": 0.0,
+    "range": 0.0,
+    "speed": 0.0,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 0,
+        "damage_per_hit": 241,
+        "damage": 241,
+        "dps": 241.0,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 0,
+        "damage_per_hit": 320,
+        "damage": 320,
+        "dps": 320.0,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 0,
+        "damage_per_hit": 352,
+        "damage": 352,
+        "dps": 352.0,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 0,
+        "damage_per_hit": 387,
+        "damage": 387,
+        "dps": 387.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Bats": {
+    "id": 26000000,
+    "key": "bats",
+    "name": "Bats",
+    "elixir": 2,
+    "type": "troop",
+    "rarity": "common",
+    "role": "support",
+    "count": 5,
+    "hit_speed": 1.0,
+    "load_time": 0.0,
+    "range": 0.5,
+    "speed": 120,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": true,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": true,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 81,
+        "damage_per_hit": 81,
+        "damage": 81,
+        "dps": 405.0,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 106,
+        "damage_per_hit": 106,
+        "damage": 106,
+        "dps": 530.0,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 116,
+        "damage_per_hit": 116,
+        "damage": 116,
+        "dps": 580.0,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 127,
+        "damage_per_hit": 127,
+        "damage": 127,
+        "dps": 635.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "bats": {
+    "id": 26000000,
+    "key": "bats",
+    "name": "Bats",
+    "elixir": 2,
+    "type": "troop",
+    "rarity": "common",
+    "role": "support",
+    "count": 5,
+    "hit_speed": 1.0,
+    "load_time": 0.0,
+    "range": 0.5,
+    "speed": 120,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": true,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": true,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 81,
+        "damage_per_hit": 81,
+        "damage": 81,
+        "dps": 405.0,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 106,
+        "damage_per_hit": 106,
+        "damage": 106,
+        "dps": 530.0,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 116,
+        "damage_per_hit": 116,
+        "damage": 116,
+        "dps": 580.0,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 127,
+        "damage_per_hit": 127,
+        "damage": 127,
+        "dps": 635.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Bowler": {
+    "id": 26000000,
+    "key": "bowler",
+    "name": "Bowler",
+    "elixir": 5,
+    "type": "troop",
+    "rarity": "epic",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 2.5,
+    "load_time": 0.4,
+    "range": 5.0,
+    "speed": 45,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 2.0,
+    "aoe_shape": "linear",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 2080,
+        "damage_per_hit": 289,
+        "damage": 289,
+        "dps": 115.6,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 2767,
+        "damage_per_hit": 382,
+        "damage": 382,
+        "dps": 152.8,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 3043,
+        "damage_per_hit": 420,
+        "damage": 420,
+        "dps": 168.0,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 3347,
+        "damage_per_hit": 462,
+        "damage": 462,
+        "dps": 184.8,
+        "shield_hp": 0
+      }
+    }
+  },
+  "bowler": {
+    "id": 26000000,
+    "key": "bowler",
+    "name": "Bowler",
+    "elixir": 5,
+    "type": "troop",
+    "rarity": "epic",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 2.5,
+    "load_time": 0.4,
+    "range": 5.0,
+    "speed": 45,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 2.0,
+    "aoe_shape": "linear",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 2080,
+        "damage_per_hit": 289,
+        "damage": 289,
+        "dps": 115.6,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 2767,
+        "damage_per_hit": 382,
+        "damage": 382,
+        "dps": 152.8,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 3043,
+        "damage_per_hit": 420,
+        "damage": 420,
+        "dps": 168.0,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 3347,
+        "damage_per_hit": 462,
+        "damage": 462,
+        "dps": 184.8,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Royal Delivery": {
+    "id": 26000000,
+    "key": "royaldelivery",
+    "name": "Royal Delivery",
+    "elixir": 3,
+    "type": "spell",
+    "rarity": "common",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.0,
+    "load_time": 0.0,
+    "range": 0.0,
+    "speed": 0.0,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 0,
+        "damage_per_hit": 422,
+        "damage": 422,
+        "dps": 422.0,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 0,
+        "damage_per_hit": 561,
+        "damage": 561,
+        "dps": 561.0,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 0,
+        "damage_per_hit": 617,
+        "damage": 617,
+        "dps": 617.0,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 0,
+        "damage_per_hit": 678,
+        "damage": 678,
+        "dps": 678.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "royaldelivery": {
+    "id": 26000000,
+    "key": "royaldelivery",
+    "name": "Royal Delivery",
+    "elixir": 3,
+    "type": "spell",
+    "rarity": "common",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.0,
+    "load_time": 0.0,
+    "range": 0.0,
+    "speed": 0.0,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 0,
+        "damage_per_hit": 422,
+        "damage": 422,
+        "dps": 422.0,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 0,
+        "damage_per_hit": 561,
+        "damage": 561,
+        "dps": 561.0,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 0,
+        "damage_per_hit": 617,
+        "damage": 617,
+        "dps": 617.0,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 0,
+        "damage_per_hit": 678,
+        "damage": 678,
+        "dps": 678.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Bomber": {
+    "id": 26000000,
+    "key": "bomber",
+    "name": "Bomber",
+    "elixir": 2,
+    "type": "troop",
+    "rarity": "common",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.5,
+    "load_time": 0.3,
+    "range": 4.5,
+    "speed": 60,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 1.5,
+    "aoe_shape": "circle",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": true,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 332,
+        "damage_per_hit": 225,
+        "damage": 225,
+        "dps": 150.0,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 441,
+        "damage_per_hit": 298,
+        "damage": 298,
+        "dps": 198.67,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 485,
+        "damage_per_hit": 327,
+        "damage": 327,
+        "dps": 218.0,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 533,
+        "damage_per_hit": 359,
+        "damage": 359,
+        "dps": 239.33,
+        "shield_hp": 0
+      }
+    }
+  },
+  "bomber": {
+    "id": 26000000,
+    "key": "bomber",
+    "name": "Bomber",
+    "elixir": 2,
+    "type": "troop",
+    "rarity": "common",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.5,
+    "load_time": 0.3,
+    "range": 4.5,
+    "speed": 60,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 1.5,
+    "aoe_shape": "circle",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": true,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 332,
+        "damage_per_hit": 225,
+        "damage": 225,
+        "dps": 150.0,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 441,
+        "damage_per_hit": 298,
+        "damage": 298,
+        "dps": 198.67,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 485,
+        "damage_per_hit": 327,
+        "damage": 327,
+        "dps": 218.0,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 533,
+        "damage_per_hit": 359,
+        "damage": 359,
+        "dps": 239.33,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Goblin Demolisher": {
+    "id": 26000000,
+    "key": "goblindemolisher",
+    "name": "Goblin Demolisher",
+    "elixir": 4,
+    "type": "troop",
+    "rarity": "rare",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.0,
+    "load_time": 0.2,
+    "range": 4.0,
+    "speed": 60,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 1.2,
+    "aoe_shape": "circle",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 1250,
+        "damage_per_hit": 215,
+        "damage": 215,
+        "dps": 215.0,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 1663,
+        "damage_per_hit": 284,
+        "damage": 284,
+        "dps": 284.0,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 1829,
+        "damage_per_hit": 312,
+        "damage": 312,
+        "dps": 312.0,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 2011,
+        "damage_per_hit": 343,
+        "damage": 343,
+        "dps": 343.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "goblindemolisher": {
+    "id": 26000000,
+    "key": "goblindemolisher",
+    "name": "Goblin Demolisher",
+    "elixir": 4,
+    "type": "troop",
+    "rarity": "rare",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.0,
+    "load_time": 0.2,
+    "range": 4.0,
+    "speed": 60,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 1.2,
+    "aoe_shape": "circle",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 1250,
+        "damage_per_hit": 215,
+        "damage": 215,
+        "dps": 215.0,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 1663,
+        "damage_per_hit": 284,
+        "damage": 284,
+        "dps": 284.0,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 1829,
+        "damage_per_hit": 312,
+        "damage": 312,
+        "dps": 312.0,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 2011,
+        "damage_per_hit": 343,
+        "damage": 343,
+        "dps": 343.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Void": {
+    "id": 26000000,
+    "key": "void",
+    "name": "Void",
+    "elixir": 3,
+    "type": "spell",
+    "rarity": "epic",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.0,
+    "load_time": 0.0,
+    "range": 0.0,
+    "speed": 0.0,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 0,
+        "damage_per_hit": 504,
+        "damage": 504,
+        "dps": 504.0,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 0,
+        "damage_per_hit": 669,
+        "damage": 669,
+        "dps": 669.0,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 0,
+        "damage_per_hit": 735,
+        "damage": 735,
+        "dps": 735.0,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 0,
+        "damage_per_hit": 808,
+        "damage": 808,
+        "dps": 808.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "void": {
+    "id": 26000000,
+    "key": "void",
+    "name": "Void",
+    "elixir": 3,
+    "type": "spell",
+    "rarity": "epic",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.0,
+    "load_time": 0.0,
+    "range": 0.0,
+    "speed": 0.0,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 0,
+        "damage_per_hit": 504,
+        "damage": 504,
+        "dps": 504.0,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 0,
+        "damage_per_hit": 669,
+        "damage": 669,
+        "dps": 669.0,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 0,
+        "damage_per_hit": 735,
+        "damage": 735,
+        "dps": 735.0,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 0,
+        "damage_per_hit": 808,
+        "damage": 808,
+        "dps": 808.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Cannon Cart": {
+    "id": 26000000,
+    "key": "cannoncart",
+    "name": "Cannon Cart",
+    "elixir": 5,
+    "type": "troop",
+    "rarity": "epic",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 0.9,
+    "load_time": 0.2,
+    "range": 5.5,
+    "speed": 60,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 896,
+        "damage_per_hit": 212,
+        "damage": 212,
+        "dps": 235.56,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 1191,
+        "damage_per_hit": 281,
+        "damage": 281,
+        "dps": 312.22,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 1310,
+        "damage_per_hit": 309,
+        "damage": 309,
+        "dps": 343.33,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 1441,
+        "damage_per_hit": 339,
+        "damage": 339,
+        "dps": 376.67,
+        "shield_hp": 0
+      }
+    }
+  },
+  "cannoncart": {
+    "id": 26000000,
+    "key": "cannoncart",
+    "name": "Cannon Cart",
+    "elixir": 5,
+    "type": "troop",
+    "rarity": "epic",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 0.9,
+    "load_time": 0.2,
+    "range": 5.5,
+    "speed": 60,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": false,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": null,
+    "stats_by_level": {
+      "11": {
+        "hp": 896,
+        "damage_per_hit": 212,
+        "damage": 212,
+        "dps": 235.56,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 1191,
+        "damage_per_hit": 281,
+        "damage": 281,
+        "dps": 312.22,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 1310,
+        "damage_per_hit": 309,
+        "damage": 309,
+        "dps": 343.33,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 1441,
+        "damage_per_hit": 339,
+        "damage": 339,
+        "dps": 376.67,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Bandida Líder": {
+    "id": 26000000,
+    "key": "bossbandit",
+    "name": "Boss Bandit",
+    "elixir": 4,
+    "type": "champion",
+    "rarity": "champion",
+    "role": "support",
+    "count": 1,
+    "hit_speed": 1.0,
+    "load_time": 0.2,
+    "range": 1.2,
+    "speed": 60,
+    "sight_range": 5.5,
+    "attacks_ground": true,
+    "attacks_air": false,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "is_champion": true,
+    "is_hero": false,
+    "has_evolution": false,
+    "active_ability": {
+      "ability_name": "Asalto Veloz",
+      "elixir_cost": 1,
+      "max_uses_per_deployment": 2,
+      "max_uses": 2,
+      "duration": 0.0,
+      "ability_type": "invulnerable_dash",
+      "special_value": 320,
+      "description": "Embestida veloz e invulnerable con 2 usos por despliegue."
+    },
+    "stats_by_level": {
+      "11": {
+        "hp": 1350,
+        "damage_per_hit": 280,
+        "damage": 280,
+        "dps": 280.0,
+        "shield_hp": 0
+      },
+      "14": {
+        "hp": 1796,
+        "damage_per_hit": 371,
+        "damage": 371,
+        "dps": 371.0,
+        "shield_hp": 0
+      },
+      "15": {
+        "hp": 1975,
+        "damage_per_hit": 408,
+        "damage": 408,
+        "dps": 408.0,
+        "shield_hp": 0
+      },
+      "16": {
+        "hp": 2172,
+        "damage_per_hit": 448,
+        "damage": 448,
+        "dps": 448.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Hero Balloon": {
+    "id": 26000000,
+    "key": "heroballoon",
+    "name": "Hero Balloon",
+    "elixir": 4,
+    "type": "hero",
+    "rarity": "hero",
+    "is_hero": true,
+    "active_ability": {
+      "ability_name": "Habilidad Hero Balloon",
+      "elixir_cost": 2,
+      "max_uses_per_deployment": 1
+    },
+    "stats_by_level": {
+      "11": {
+        "hp": 1800,
+        "damage_per_hit": 220,
+        "dps": 180.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Hero Valkyrie": {
+    "id": 26000000,
+    "key": "herovalkyrie",
+    "name": "Hero Valkyrie",
+    "elixir": 4,
+    "type": "hero",
+    "rarity": "hero",
+    "is_hero": true,
+    "active_ability": {
+      "ability_name": "Habilidad Hero Valkyrie",
+      "elixir_cost": 2,
+      "max_uses_per_deployment": 1
+    },
+    "stats_by_level": {
+      "11": {
+        "hp": 1800,
+        "damage_per_hit": 220,
+        "dps": 180.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Hero Dark Prince": {
+    "id": 26000000,
+    "key": "herodarkprince",
+    "name": "Hero Dark Prince",
+    "elixir": 4,
+    "type": "hero",
+    "rarity": "hero",
+    "is_hero": true,
+    "active_ability": {
+      "ability_name": "Habilidad Hero Dark Prince",
+      "elixir_cost": 2,
+      "max_uses_per_deployment": 1
+    },
+    "stats_by_level": {
+      "11": {
+        "hp": 1800,
+        "damage_per_hit": 220,
+        "dps": 180.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Hero Bowler": {
+    "id": 26000000,
+    "key": "herobowler",
+    "name": "Hero Bowler",
+    "elixir": 4,
+    "type": "hero",
+    "rarity": "hero",
+    "is_hero": true,
+    "active_ability": {
+      "ability_name": "Habilidad Hero Bowler",
+      "elixir_cost": 2,
+      "max_uses_per_deployment": 1
+    },
+    "stats_by_level": {
+      "11": {
+        "hp": 1800,
+        "damage_per_hit": 220,
+        "dps": 180.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Hero Berserker": {
+    "id": 26000000,
+    "key": "heroberserker",
+    "name": "Hero Berserker",
+    "elixir": 4,
+    "type": "hero",
+    "rarity": "hero",
+    "is_hero": true,
+    "active_ability": {
+      "ability_name": "Habilidad Hero Berserker",
+      "elixir_cost": 2,
+      "max_uses_per_deployment": 1
+    },
+    "stats_by_level": {
+      "11": {
+        "hp": 1800,
+        "damage_per_hit": 220,
+        "dps": 180.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Hero Mega Minion": {
+    "id": 26000000,
+    "key": "heromegaminion",
+    "name": "Hero Mega Minion",
+    "elixir": 4,
+    "type": "hero",
+    "rarity": "hero",
+    "is_hero": true,
+    "active_ability": {
+      "ability_name": "Habilidad Hero Mega Minion",
+      "elixir_cost": 2,
+      "max_uses_per_deployment": 1
+    },
+    "stats_by_level": {
+      "11": {
+        "hp": 1800,
+        "damage_per_hit": 220,
+        "dps": 180.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Hero Mini PEKKA": {
+    "id": 26000000,
+    "key": "herominipekka",
+    "name": "Hero Mini PEKKA",
+    "elixir": 4,
+    "type": "hero",
+    "rarity": "hero",
+    "is_hero": true,
+    "active_ability": {
+      "ability_name": "Habilidad Hero Mini PEKKA",
+      "elixir_cost": 2,
+      "max_uses_per_deployment": 1
+    },
+    "stats_by_level": {
+      "11": {
+        "hp": 1800,
+        "damage_per_hit": 220,
+        "dps": 180.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Hero Musketeer": {
+    "id": 26000000,
+    "key": "heromusketeer",
+    "name": "Hero Musketeer",
+    "elixir": 4,
+    "type": "hero",
+    "rarity": "hero",
+    "is_hero": true,
+    "active_ability": {
+      "ability_name": "Habilidad Hero Musketeer",
+      "elixir_cost": 2,
+      "max_uses_per_deployment": 1
+    },
+    "stats_by_level": {
+      "11": {
+        "hp": 1800,
+        "damage_per_hit": 220,
+        "dps": 180.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Hero Goblins": {
+    "id": 26000000,
+    "key": "herogoblins",
+    "name": "Hero Goblins",
+    "elixir": 4,
+    "type": "hero",
+    "rarity": "hero",
+    "is_hero": true,
+    "active_ability": {
+      "ability_name": "Habilidad Hero Goblins",
+      "elixir_cost": 2,
+      "max_uses_per_deployment": 1
+    },
+    "stats_by_level": {
+      "11": {
+        "hp": 1800,
+        "damage_per_hit": 220,
+        "dps": 180.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Hero Giant": {
+    "id": 26000000,
+    "key": "herogiant",
+    "name": "Hero Giant",
+    "elixir": 4,
+    "type": "hero",
+    "rarity": "hero",
+    "is_hero": true,
+    "active_ability": {
+      "ability_name": "Habilidad Hero Giant",
+      "elixir_cost": 2,
+      "max_uses_per_deployment": 1
+    },
+    "stats_by_level": {
+      "11": {
+        "hp": 1800,
+        "damage_per_hit": 220,
+        "dps": 180.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Hero Ice Wizard": {
+    "id": 26000000,
+    "key": "heroicewizard",
+    "name": "Hero Ice Wizard",
+    "elixir": 4,
+    "type": "hero",
+    "rarity": "hero",
+    "is_hero": true,
+    "active_ability": {
+      "ability_name": "Habilidad Hero Ice Wizard",
+      "elixir_cost": 2,
+      "max_uses_per_deployment": 1
+    },
+    "stats_by_level": {
+      "11": {
+        "hp": 1800,
+        "damage_per_hit": 220,
+        "dps": 180.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Hero Magic Archer": {
+    "id": 26000000,
+    "key": "heromagicarcher",
+    "name": "Hero Magic Archer",
+    "elixir": 4,
+    "type": "hero",
+    "rarity": "hero",
+    "is_hero": true,
+    "active_ability": {
+      "ability_name": "Habilidad Hero Magic Archer",
+      "elixir_cost": 2,
+      "max_uses_per_deployment": 1
+    },
+    "stats_by_level": {
+      "11": {
+        "hp": 1800,
+        "damage_per_hit": 220,
+        "dps": 180.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Hero Tombstone": {
+    "id": 26000000,
+    "key": "herotombstone",
+    "name": "Hero Tombstone",
+    "elixir": 4,
+    "type": "hero",
+    "rarity": "hero",
+    "is_hero": true,
+    "active_ability": {
+      "ability_name": "Habilidad Hero Tombstone",
+      "elixir_cost": 2,
+      "max_uses_per_deployment": 1
+    },
+    "stats_by_level": {
+      "11": {
+        "hp": 1800,
+        "damage_per_hit": 220,
+        "dps": 180.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Hero Ice Golem": {
+    "id": 26000000,
+    "key": "heroicegolem",
+    "name": "Hero Ice Golem",
+    "elixir": 4,
+    "type": "hero",
+    "rarity": "hero",
+    "is_hero": true,
+    "active_ability": {
+      "ability_name": "Habilidad Hero Ice Golem",
+      "elixir_cost": 2,
+      "max_uses_per_deployment": 1
+    },
+    "stats_by_level": {
+      "11": {
+        "hp": 1800,
+        "damage_per_hit": 220,
+        "dps": 180.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Hero Wizard": {
+    "id": 26000000,
+    "key": "herowizard",
+    "name": "Hero Wizard",
+    "elixir": 4,
+    "type": "hero",
+    "rarity": "hero",
+    "is_hero": true,
+    "active_ability": {
+      "ability_name": "Habilidad Hero Wizard",
+      "elixir_cost": 2,
+      "max_uses_per_deployment": 1
+    },
+    "stats_by_level": {
+      "11": {
+        "hp": 1800,
+        "damage_per_hit": 220,
+        "dps": 180.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Hero Knight": {
+    "id": 26000000,
+    "key": "heroknight",
+    "name": "Hero Knight",
+    "elixir": 4,
+    "type": "hero",
+    "rarity": "hero",
+    "is_hero": true,
+    "active_ability": {
+      "ability_name": "Habilidad Hero Knight",
+      "elixir_cost": 2,
+      "max_uses_per_deployment": 1
+    },
+    "stats_by_level": {
+      "11": {
+        "hp": 1800,
+        "damage_per_hit": 220,
+        "dps": 180.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Hero Barbarian Barrel": {
+    "id": 26000000,
+    "key": "herobarbarianbarrel",
+    "name": "Hero Barbarian Barrel",
+    "elixir": 4,
+    "type": "hero",
+    "rarity": "hero",
+    "is_hero": true,
+    "active_ability": {
+      "ability_name": "Habilidad Hero Barbarian Barrel",
+      "elixir_cost": 2,
+      "max_uses_per_deployment": 1
+    },
+    "stats_by_level": {
+      "11": {
+        "hp": 1800,
+        "damage_per_hit": 220,
+        "dps": 180.0,
+        "shield_hp": 0
+      }
+    }
+  },
+  "Princess Tower": {
+    "id": 10000000,
+    "key": "princess-tower",
+    "name": "Princess Tower",
+    "elixir": 0,
+    "type": "tower_troop",
+    "count": 1,
+    "hit_speed": 0.8,
+    "load_time": 0.0,
+    "range": 7.5,
+    "speed": 0.0,
+    "attacks_ground": true,
+    "attacks_air": true,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "stats_by_level": {
+      "11": {
+        "hp": 3052,
+        "damage_per_hit": 109,
+        "damage": 109,
+        "dps": 136.25,
+        "shield_hp": 0,
+        "death_damage": 0,
+        "crown_tower_damage": 109
+      },
+      "14": {
+        "hp": 4032,
+        "damage_per_hit": 144,
+        "damage": 144,
+        "dps": 180.0,
+        "shield_hp": 0,
+        "death_damage": 0,
+        "crown_tower_damage": 144
+      },
+      "15": {
+        "hp": 4446,
+        "damage_per_hit": 159,
+        "damage": 159,
+        "dps": 198.75,
+        "shield_hp": 0,
+        "death_damage": 0,
+        "crown_tower_damage": 159
+      },
+      "16": {
+        "hp": 4890,
+        "damage_per_hit": 175,
+        "damage": 175,
+        "dps": 218.75,
+        "shield_hp": 0,
+        "death_damage": 0,
+        "crown_tower_damage": 175
+      }
+    }
+  },
+  "princess-tower": {
+    "id": 10000000,
+    "key": "princess-tower",
+    "name": "Princess Tower",
+    "elixir": 0,
+    "type": "tower_troop",
+    "count": 1,
+    "hit_speed": 0.8,
+    "load_time": 0.0,
+    "range": 7.5,
+    "speed": 0.0,
+    "attacks_ground": true,
+    "attacks_air": true,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "stats_by_level": {
+      "11": {
+        "hp": 3052,
+        "damage_per_hit": 109,
+        "damage": 109,
+        "dps": 136.25,
+        "shield_hp": 0,
+        "death_damage": 0,
+        "crown_tower_damage": 109
+      },
+      "14": {
+        "hp": 4032,
+        "damage_per_hit": 144,
+        "damage": 144,
+        "dps": 180.0,
+        "shield_hp": 0,
+        "death_damage": 0,
+        "crown_tower_damage": 144
+      },
+      "15": {
+        "hp": 4446,
+        "damage_per_hit": 159,
+        "damage": 159,
+        "dps": 198.75,
+        "shield_hp": 0,
+        "death_damage": 0,
+        "crown_tower_damage": 159
+      },
+      "16": {
+        "hp": 4890,
+        "damage_per_hit": 175,
+        "damage": 175,
+        "dps": 218.75,
+        "shield_hp": 0,
+        "death_damage": 0,
+        "crown_tower_damage": 175
+      }
+    }
+  },
+  "Cannoneer": {
+    "id": 10000001,
+    "key": "cannoneer",
+    "name": "Cannoneer",
+    "elixir": 0,
+    "type": "tower_troop",
+    "count": 1,
+    "hit_speed": 2.4,
+    "load_time": 0.0,
+    "range": 7.5,
+    "speed": 0.0,
+    "attacks_ground": true,
+    "attacks_air": true,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "stats_by_level": {
+      "11": {
+        "hp": 2616,
+        "damage_per_hit": 422,
+        "damage": 422,
+        "dps": 175.83,
+        "shield_hp": 0,
+        "death_damage": 0,
+        "crown_tower_damage": 422
+      },
+      "14": {
+        "hp": 3456,
+        "damage_per_hit": 557,
+        "damage": 557,
+        "dps": 232.08,
+        "shield_hp": 0,
+        "death_damage": 0,
+        "crown_tower_damage": 557
+      },
+      "15": {
+        "hp": 3811,
+        "damage_per_hit": 615,
+        "damage": 615,
+        "dps": 256.25,
+        "shield_hp": 0,
+        "death_damage": 0,
+        "crown_tower_damage": 615
+      },
+      "16": {
+        "hp": 4192,
+        "damage_per_hit": 676,
+        "damage": 676,
+        "dps": 281.67,
+        "shield_hp": 0,
+        "death_damage": 0,
+        "crown_tower_damage": 676
+      }
+    }
+  },
+  "cannoneer": {
+    "id": 10000001,
+    "key": "cannoneer",
+    "name": "Cannoneer",
+    "elixir": 0,
+    "type": "tower_troop",
+    "count": 1,
+    "hit_speed": 2.4,
+    "load_time": 0.0,
+    "range": 7.5,
+    "speed": 0.0,
+    "attacks_ground": true,
+    "attacks_air": true,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "stats_by_level": {
+      "11": {
+        "hp": 2616,
+        "damage_per_hit": 422,
+        "damage": 422,
+        "dps": 175.83,
+        "shield_hp": 0,
+        "death_damage": 0,
+        "crown_tower_damage": 422
+      },
+      "14": {
+        "hp": 3456,
+        "damage_per_hit": 557,
+        "damage": 557,
+        "dps": 232.08,
+        "shield_hp": 0,
+        "death_damage": 0,
+        "crown_tower_damage": 557
+      },
+      "15": {
+        "hp": 3811,
+        "damage_per_hit": 615,
+        "damage": 615,
+        "dps": 256.25,
+        "shield_hp": 0,
+        "death_damage": 0,
+        "crown_tower_damage": 615
+      },
+      "16": {
+        "hp": 4192,
+        "damage_per_hit": 676,
+        "damage": 676,
+        "dps": 281.67,
+        "shield_hp": 0,
+        "death_damage": 0,
+        "crown_tower_damage": 676
+      }
+    }
+  },
+  "Dagger Duchess": {
+    "id": 10000002,
+    "key": "dagger-duchess",
+    "name": "Dagger Duchess",
+    "elixir": 0,
+    "type": "tower_troop",
+    "count": 1,
+    "hit_speed": 0.35,
+    "load_time": 0.0,
+    "range": 7.0,
+    "speed": 0.0,
+    "attacks_ground": true,
+    "attacks_air": true,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "stats_by_level": {
+      "11": {
+        "hp": 3150,
+        "damage_per_hit": 119,
+        "damage": 119,
+        "dps": 340.0,
+        "shield_hp": 0,
+        "death_damage": 0,
+        "crown_tower_damage": 119
+      },
+      "14": {
+        "hp": 4160,
+        "damage_per_hit": 157,
+        "damage": 157,
+        "dps": 448.57,
+        "shield_hp": 0,
+        "death_damage": 0,
+        "crown_tower_damage": 157
+      },
+      "15": {
+        "hp": 4589,
+        "damage_per_hit": 173,
+        "damage": 173,
+        "dps": 494.29,
+        "shield_hp": 0,
+        "death_damage": 0,
+        "crown_tower_damage": 173
+      },
+      "16": {
+        "hp": 5047,
+        "damage_per_hit": 190,
+        "damage": 190,
+        "dps": 542.86,
+        "shield_hp": 0,
+        "death_damage": 0,
+        "crown_tower_damage": 190
+      }
+    }
+  },
+  "dagger-duchess": {
+    "id": 10000002,
+    "key": "dagger-duchess",
+    "name": "Dagger Duchess",
+    "elixir": 0,
+    "type": "tower_troop",
+    "count": 1,
+    "hit_speed": 0.35,
+    "load_time": 0.0,
+    "range": 7.0,
+    "speed": 0.0,
+    "attacks_ground": true,
+    "attacks_air": true,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "stats_by_level": {
+      "11": {
+        "hp": 3150,
+        "damage_per_hit": 119,
+        "damage": 119,
+        "dps": 340.0,
+        "shield_hp": 0,
+        "death_damage": 0,
+        "crown_tower_damage": 119
+      },
+      "14": {
+        "hp": 4160,
+        "damage_per_hit": 157,
+        "damage": 157,
+        "dps": 448.57,
+        "shield_hp": 0,
+        "death_damage": 0,
+        "crown_tower_damage": 157
+      },
+      "15": {
+        "hp": 4589,
+        "damage_per_hit": 173,
+        "damage": 173,
+        "dps": 494.29,
+        "shield_hp": 0,
+        "death_damage": 0,
+        "crown_tower_damage": 173
+      },
+      "16": {
+        "hp": 5047,
+        "damage_per_hit": 190,
+        "damage": 190,
+        "dps": 542.86,
+        "shield_hp": 0,
+        "death_damage": 0,
+        "crown_tower_damage": 190
+      }
+    }
+  },
+  "Royal Chef": {
+    "id": 10000003,
+    "key": "royal-chef",
+    "name": "Royal Chef",
+    "elixir": 0,
+    "type": "tower_troop",
+    "count": 1,
+    "hit_speed": 1.0,
+    "load_time": 0.0,
+    "range": 7.5,
+    "speed": 0.0,
+    "attacks_ground": true,
+    "attacks_air": true,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "stats_by_level": {
+      "11": {
+        "hp": 3052,
+        "damage_per_hit": 95,
+        "damage": 95,
+        "dps": 95.0,
+        "shield_hp": 0,
+        "death_damage": 0,
+        "crown_tower_damage": 95
+      },
+      "14": {
+        "hp": 4032,
+        "damage_per_hit": 126,
+        "damage": 126,
+        "dps": 126.0,
+        "shield_hp": 0,
+        "death_damage": 0,
+        "crown_tower_damage": 126
+      },
+      "15": {
+        "hp": 4446,
+        "damage_per_hit": 139,
+        "damage": 139,
+        "dps": 139.0,
+        "shield_hp": 0,
+        "death_damage": 0,
+        "crown_tower_damage": 139
+      },
+      "16": {
+        "hp": 4890,
+        "damage_per_hit": 153,
+        "damage": 153,
+        "dps": 153.0,
+        "shield_hp": 0,
+        "death_damage": 0,
+        "crown_tower_damage": 153
+      }
+    }
+  },
+  "royal-chef": {
+    "id": 10000003,
+    "key": "royal-chef",
+    "name": "Royal Chef",
+    "elixir": 0,
+    "type": "tower_troop",
+    "count": 1,
+    "hit_speed": 1.0,
+    "load_time": 0.0,
+    "range": 7.5,
+    "speed": 0.0,
+    "attacks_ground": true,
+    "attacks_air": true,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "stats_by_level": {
+      "11": {
+        "hp": 3052,
+        "damage_per_hit": 95,
+        "damage": 95,
+        "dps": 95.0,
+        "shield_hp": 0,
+        "death_damage": 0,
+        "crown_tower_damage": 95
+      },
+      "14": {
+        "hp": 4032,
+        "damage_per_hit": 126,
+        "damage": 126,
+        "dps": 126.0,
+        "shield_hp": 0,
+        "death_damage": 0,
+        "crown_tower_damage": 126
+      },
+      "15": {
+        "hp": 4446,
+        "damage_per_hit": 139,
+        "damage": 139,
+        "dps": 139.0,
+        "shield_hp": 0,
+        "death_damage": 0,
+        "crown_tower_damage": 139
+      },
+      "16": {
+        "hp": 4890,
+        "damage_per_hit": 153,
+        "damage": 153,
+        "dps": 153.0,
+        "shield_hp": 0,
+        "death_damage": 0,
+        "crown_tower_damage": 153
+      }
+    }
+  },
+  "King Tower": {
+    "id": 10000005,
+    "key": "king-tower",
+    "name": "King Tower",
+    "elixir": 0,
+    "type": "tower_troop",
+    "count": 1,
+    "hit_speed": 1.0,
+    "load_time": 0.0,
+    "range": 7.0,
+    "speed": 0.0,
+    "attacks_ground": true,
+    "attacks_air": true,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "stats_by_level": {
+      "11": {
+        "hp": 4824,
+        "damage_per_hit": 109,
+        "damage": 109,
+        "dps": 109.0,
+        "shield_hp": 0,
+        "death_damage": 0,
+        "crown_tower_damage": 109
+      },
+      "14": {
+        "hp": 6408,
+        "damage_per_hit": 144,
+        "damage": 144,
+        "dps": 144.0,
+        "shield_hp": 0,
+        "death_damage": 0,
+        "crown_tower_damage": 144
+      },
+      "15": {
+        "hp": 7048,
+        "damage_per_hit": 159,
+        "damage": 159,
+        "dps": 159.0,
+        "shield_hp": 0,
+        "death_damage": 0,
+        "crown_tower_damage": 159
+      },
+      "16": {
+        "hp": 7752,
+        "damage_per_hit": 175,
+        "damage": 175,
+        "dps": 175.0,
+        "shield_hp": 0,
+        "death_damage": 0,
+        "crown_tower_damage": 175
+      }
+    }
+  },
+  "king-tower": {
+    "id": 10000005,
+    "key": "king-tower",
+    "name": "King Tower",
+    "elixir": 0,
+    "type": "tower_troop",
+    "count": 1,
+    "hit_speed": 1.0,
+    "load_time": 0.0,
+    "range": 7.0,
+    "speed": 0.0,
+    "attacks_ground": true,
+    "attacks_air": true,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "stats_by_level": {
+      "11": {
+        "hp": 4824,
+        "damage_per_hit": 109,
+        "damage": 109,
+        "dps": 109.0,
+        "shield_hp": 0,
+        "death_damage": 0,
+        "crown_tower_damage": 109
+      },
+      "14": {
+        "hp": 6408,
+        "damage_per_hit": 144,
+        "damage": 144,
+        "dps": 144.0,
+        "shield_hp": 0,
+        "death_damage": 0,
+        "crown_tower_damage": 144
+      },
+      "15": {
+        "hp": 7048,
+        "damage_per_hit": 159,
+        "damage": 159,
+        "dps": 159.0,
+        "shield_hp": 0,
+        "death_damage": 0,
+        "crown_tower_damage": 159
+      },
+      "16": {
+        "hp": 7752,
+        "damage_per_hit": 175,
+        "damage": 175,
+        "dps": 175.0,
+        "shield_hp": 0,
+        "death_damage": 0,
+        "crown_tower_damage": 175
+      }
+    }
+  },
+  "Cocinero Real": {
+    "id": 10000003,
+    "key": "royal-chef",
+    "name": "Royal Chef",
+    "elixir": 0,
+    "type": "tower_troop",
+    "count": 1,
+    "hit_speed": 1.0,
+    "load_time": 0.0,
+    "range": 7.5,
+    "speed": 0.0,
+    "attacks_ground": true,
+    "attacks_air": true,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "stats_by_level": {
+      "11": {
+        "hp": 3052,
+        "damage_per_hit": 95,
+        "damage": 95,
+        "dps": 95.0,
+        "shield_hp": 0,
+        "death_damage": 0,
+        "crown_tower_damage": 95
+      },
+      "14": {
+        "hp": 4032,
+        "damage_per_hit": 126,
+        "damage": 126,
+        "dps": 126.0,
+        "shield_hp": 0,
+        "death_damage": 0,
+        "crown_tower_damage": 126
+      },
+      "15": {
+        "hp": 4446,
+        "damage_per_hit": 139,
+        "damage": 139,
+        "dps": 139.0,
+        "shield_hp": 0,
+        "death_damage": 0,
+        "crown_tower_damage": 139
+      },
+      "16": {
+        "hp": 4890,
+        "damage_per_hit": 153,
+        "damage": 153,
+        "dps": 153.0,
+        "shield_hp": 0,
+        "death_damage": 0,
+        "crown_tower_damage": 153
+      }
+    }
+  },
+  "Cocinero": {
+    "id": 10000003,
+    "key": "royal-chef",
+    "name": "Royal Chef",
+    "elixir": 0,
+    "type": "tower_troop",
+    "count": 1,
+    "hit_speed": 1.0,
+    "load_time": 0.0,
+    "range": 7.5,
+    "speed": 0.0,
+    "attacks_ground": true,
+    "attacks_air": true,
+    "target_only_buildings": false,
+    "is_flying": false,
+    "splash_radius": 0.0,
+    "aoe_shape": "single_target",
+    "stats_by_level": {
+      "11": {
+        "hp": 3052,
+        "damage_per_hit": 95,
+        "damage": 95,
+        "dps": 95.0,
+        "shield_hp": 0,
+        "death_damage": 0,
+        "crown_tower_damage": 95
+      },
+      "14": {
+        "hp": 4032,
+        "damage_per_hit": 126,
+        "damage": 126,
+        "dps": 126.0,
+        "shield_hp": 0,
+        "death_damage": 0,
+        "crown_tower_damage": 126
+      },
+      "15": {
+        "hp": 4446,
+        "damage_per_hit": 139,
+        "damage": 139,
+        "dps": 139.0,
+        "shield_hp": 0,
+        "death_damage": 0,
+        "crown_tower_damage": 139
+      },
+      "16": {
+        "hp": 4890,
+        "damage_per_hit": 153,
+        "damage": 153,
+        "dps": 153.0,
+        "shield_hp": 0,
+        "death_damage": 0,
+        "crown_tower_damage": 153
+      }
+    }
+  }
+}

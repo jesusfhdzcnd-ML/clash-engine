@@ -1,0 +1,42 @@
+{
+  "total_matches_analyzed": 25,
+  "average_tactical_accuracy": 63.21,
+  "total_blunders_detected": 48,
+  "total_mistakes_detected": 10,
+  "total_elixir_leaks": 22,
+  "total_elixir_wasted_in_leaks": 86.1,
+  "average_leaks_per_match": 0.88,
+  "blunders_by_category": {
+    "LANE_BLUNDER": 22,
+    "DEFENSIVE_FAILURE": 1,
+    "ELIXIR_LEAK_BLUNDER": 16,
+    "DEFENSIVE_COLLAPSE": 7,
+    "TRADE_BLUNDER": 2
+  },
+  "top_blunder_cards": [
+    [
+      "Barra de Elixir",
+      16
+    ],
+    [
+      "Torre del Rey",
+      7
+    ],
+    [
+      "Firecracker",
+      6
+    ],
+    [
+      "Mega Knight",
+      5
+    ],
+    [
+      "Goblin Barrel",
+      5
+    ]
+  ],
+  "execution_blunders_count": 0,
+  "outplay_wins_count": 0,
+  "sample_execution_blunders": [],
+  "sample_outplays": []
+}

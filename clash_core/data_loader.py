@@ -152,7 +152,7 @@ def build_or_load_canonical_db(cache_path: str = "canonical_cards_db.json", targ
         {"name": "Hog Rider", "type": "troop", "rarity": "rare", "elixir": 4, "hp": 1696, "dmg": 342, "hit_speed": 1.6, "load": 0.3, "range": 1.2, "speed": 120, "count": 1, "buildings_only": True, "aoe": "single_target"},
         {"name": "Wizard", "type": "troop", "rarity": "rare", "elixir": 5, "hp": 755, "dmg": 281, "hit_speed": 1.4, "load": 0.3, "range": 5.5, "speed": 60, "attacks_air": True, "count": 1, "aoe": "circle", "splash": 2.0},
         {"name": "Cannon", "type": "building", "rarity": "common", "elixir": 3, "hp": 896, "dmg": 212, "hit_speed": 0.9, "load": 0.1, "range": 5.5, "count": 1, "aoe": "single_target"},
-        {"name": "Tesla", "type": "building", "rarity": "common", "elixir": 4, "hp": 1152, "dmg": 230, "hit_speed": 1.1, "load": 0.1, "range": 5.5, "attacks_air": True, "count": 1, "aoe": "single_target"},
+        {"name": "Tesla", "type": "building", "rarity": "common", "elixir": 4, "hp": 1152, "dmg": 230, "hit_speed": 1.0, "load": 0.1, "range": 5.5, "attacks_air": True, "count": 1, "aoe": "single_target"},
         {"name": "Skeleton Army", "type": "troop", "rarity": "epic", "elixir": 3, "hp": 81, "dmg": 81, "hit_speed": 1.0, "load": 0.0, "range": 0.5, "speed": 90, "count": 15, "aoe": "single_target"},
         {"name": "Skeletons", "type": "troop", "rarity": "common", "elixir": 1, "hp": 81, "dmg": 81, "hit_speed": 1.0, "load": 0.0, "range": 0.5, "speed": 90, "count": 3, "aoe": "single_target"},
         {"name": "Goblins", "type": "troop", "rarity": "common", "elixir": 2, "hp": 202, "dmg": 120, "hit_speed": 1.1, "load": 0.0, "range": 0.5, "speed": 120, "count": 4, "aoe": "single_target"},
@@ -169,7 +169,25 @@ def build_or_load_canonical_db(cache_path: str = "canonical_cards_db.json", targ
         {"name": "Arrows", "type": "spell", "rarity": "common", "elixir": 3, "hp": 0, "dmg": 366},
         {"name": "Rocket", "type": "spell", "rarity": "rare", "elixir": 6, "hp": 0, "dmg": 1484},
         {"name": "Poison", "type": "spell", "rarity": "epic", "elixir": 4, "hp": 0, "dmg": 728},
-        {"name": "Goblin Barrel", "type": "troop", "rarity": "epic", "elixir": 3, "hp": 202, "dmg": 120, "hit_speed": 1.1, "load": 0.0, "range": 0.5, "speed": 90, "count": 3, "aoe": "single_target"}
+        {"name": "Earthquake", "type": "spell", "rarity": "rare", "elixir": 3, "hp": 0, "dmg": 273},
+        {"name": "Firecracker", "type": "troop", "rarity": "common", "elixir": 3, "hp": 304, "dmg": 353, "hit_speed": 3.0, "load": 0.5, "range": 6.0, "speed": 60, "attacks_air": True, "count": 1, "aoe": "cone", "splash": 2.5},
+        {"name": "Golem", "type": "troop", "rarity": "epic", "elixir": 8, "hp": 5120, "dmg": 312, "hit_speed": 2.5, "load": 0.6, "range": 1.2, "speed": 45, "count": 1, "buildings_only": True, "aoe": "single_target"},
+        {"name": "Electro Dragon", "type": "troop", "rarity": "epic", "elixir": 5, "hp": 952, "dmg": 192, "hit_speed": 2.1, "load": 0.4, "range": 3.5, "speed": 60, "attacks_air": True, "count": 1, "aoe": "single_target"},
+        {"name": "Skeleton Dragons", "type": "troop", "rarity": "common", "elixir": 4, "hp": 532, "dmg": 163, "hit_speed": 1.9, "load": 0.3, "range": 3.5, "speed": 60, "attacks_air": True, "count": 2, "aoe": "circle", "splash": 1.5},
+        {"name": "Elite Barbarians", "type": "troop", "rarity": "common", "elixir": 6, "hp": 1341, "dmg": 384, "hit_speed": 1.4, "load": 0.2, "range": 1.2, "speed": 120, "count": 2, "aoe": "single_target"},
+        {"name": "Goblin Barrel", "type": "troop", "rarity": "epic", "elixir": 3, "hp": 202, "dmg": 120, "hit_speed": 1.1, "load": 0.0, "range": 0.5, "speed": 90, "count": 3, "aoe": "single_target"},
+        {"name": "Hunter", "type": "troop", "rarity": "epic", "elixir": 4, "hp": 857, "dmg": 700, "hit_speed": 2.2, "load": 0.3, "range": 4.0, "speed": 60, "attacks_air": True, "count": 1, "aoe": "cone", "splash": 3.0},
+        {"name": "Princess", "type": "troop", "rarity": "legendary", "elixir": 3, "hp": 260, "dmg": 169, "hit_speed": 3.0, "load": 0.5, "range": 9.0, "speed": 60, "attacks_air": True, "count": 1, "aoe": "circle", "splash": 2.5},
+        {"name": "Ice Spirit", "type": "troop", "rarity": "common", "elixir": 1, "hp": 230, "dmg": 110, "hit_speed": 1.0, "load": 0.0, "range": 2.5, "speed": 120, "attacks_air": True, "count": 1, "aoe": "circle", "splash": 1.5},
+        {"name": "Giant", "type": "troop", "rarity": "rare", "elixir": 5, "hp": 3927, "dmg": 254, "hit_speed": 1.5, "load": 0.4, "range": 1.2, "speed": 45, "count": 1, "buildings_only": True, "aoe": "single_target"},
+        {"name": "Barbarian Barrel", "type": "spell", "rarity": "epic", "elixir": 2, "hp": 0, "dmg": 241},
+        {"name": "Bats", "type": "troop", "rarity": "common", "elixir": 2, "hp": 81, "dmg": 81, "hit_speed": 1.0, "load": 0.0, "range": 0.5, "speed": 120, "count": 5, "is_flying": True, "attacks_air": True, "aoe": "single_target"},
+        {"name": "Bowler", "type": "troop", "rarity": "epic", "elixir": 5, "hp": 2080, "dmg": 289, "hit_speed": 2.5, "load": 0.4, "range": 5.0, "speed": 45, "count": 1, "aoe": "linear", "splash": 2.0},
+        {"name": "Royal Delivery", "type": "spell", "rarity": "common", "elixir": 3, "hp": 0, "dmg": 422},
+        {"name": "Bomber", "type": "troop", "rarity": "common", "elixir": 2, "hp": 332, "dmg": 225, "hit_speed": 1.5, "load": 0.3, "range": 4.5, "speed": 60, "count": 1, "aoe": "circle", "splash": 1.5},
+        {"name": "Goblin Demolisher", "type": "troop", "rarity": "rare", "elixir": 4, "hp": 1250, "dmg": 215, "hit_speed": 1.0, "load": 0.2, "range": 4.0, "speed": 60, "count": 1, "aoe": "circle", "splash": 1.2},
+        {"name": "Void", "type": "spell", "rarity": "epic", "elixir": 3, "hp": 0, "dmg": 504},
+        {"name": "Cannon Cart", "type": "troop", "rarity": "epic", "elixir": 5, "hp": 896, "dmg": 212, "hit_speed": 0.9, "load": 0.2, "range": 5.5, "speed": 60, "count": 1, "aoe": "single_target"}
     ]
 
     for u in standard_units:
