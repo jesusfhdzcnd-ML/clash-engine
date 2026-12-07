@@ -49,6 +49,11 @@ except ImportError:
     GlobalLeaderboardAIScanner = None
 
 try:
+    from clash_core.season_tracker import SeasonLongAITracker
+except ImportError:
+    SeasonLongAITracker = None
+
+try:
     from clash_core.balance import (
         MultiTowerThreatAnalyzer, MetagameRetentionAdvisor,
         SharedEntityDependencyGraph, GameBalanceAuditSuite,
@@ -2919,7 +2924,8 @@ with tab_anticheat:
             [
                 "Auditoría Completa de Perfil e Historial (6 Vectores + battleTime)",
                 "Auditoría Forense de Una Sola Partida (Aislada)",
-                "Rastreo Masivo Top Mundial (Top 1000+ para Supercell Fair Play)"
+                "Rastreo Masivo Top Mundial (Top 1000+ para Supercell Fair Play)",
+                "Seguimiento Continuo de Temporada (Top 10,000 Sin Duplicados)"
             ],
             horizontal=True,
             key="ac_audit_scope_radio"
@@ -3184,6 +3190,126 @@ with tab_anticheat:
                         st.info("Ningún jugador coincide con el filtro seleccionado. Ajusta el puntaje mínimo para ver toda la cohorte.")
                 else:
                     st.info("Aún no hay un archivo `global_ai_scan_report.json` generado en este directorio. Pulsa el botón de arriba o ejecuta `python scan_top_global_ai.py --max-players 1000`.")
+
+        elif "Top 10,000" in ac_scope_mode:
+            st.markdown("#### Seguimiento Longitudinal de Temporada Completa (Top 10,000 Sin Duplicados)")
+            st.caption("Acumula partidas únicas de Path of Legends en SQLite WAL durante toda la temporada (llave compuesta al segundo UTC) para detectar IAs sostenidas, maratones de 48h, scripts Auto-Derank y Win-Trading antes del cierre.")
+
+            if SeasonLongAITracker is None:
+                st.info("Módulo SeasonLongAITracker no disponible.")
+            else:
+                ws_dir = os.path.dirname(os.path.abspath(__file__))
+                db_10k_path = os.path.join(ws_dir, "season_ai_tracker.db")
+                st_tracker = SeasonLongAITracker(api_key=active_token, db_path=db_10k_path, requests_per_sec=18.0)
+                avail_seasons = st_tracker.list_available_seasons()
+                sel_sid_10k = st.selectbox(
+                    "Temporada registrada en BD:",
+                    avail_seasons,
+                    index=0,
+                    key="season_10k_selector"
+                )
+                ov_10k = st_tracker.get_db_overview(season_id=sel_sid_10k)
+                cur_sid = ov_10k["season_id"]
+
+                sk1, sk2, sk3, sk4 = st.columns(4)
+                sk1.metric("Temporada Seleccionada", cur_sid)
+                sk2.metric("Cuentas Rastreadas", f"{ov_10k['players_tracked']:,}")
+                sk3.metric("Partidas PoL Únicas", f"{ov_10k['unique_matches_stored']:,}")
+                sk4.metric("Duplicados Bloqueados", f"{ov_10k['total_duplicates_blocked']:,}")
+
+                act_c1, act_c2, act_c3 = st.columns(3)
+                with act_c1:
+                    run_prio_btn = st.button("Barrido Prioritario (Top 1000 + Watchlist)", use_container_width=True, key="btn_10k_prio")
+                with act_c2:
+                    run_eval_btn = st.button("Recalibrar y Exportar Paquete Supercell", use_container_width=True, key="btn_10k_export")
+                with act_c3:
+                    st.caption("Para barridos automáticos de 10,000 jugadores usa `python -u track_season_top10k.py --daemon` en segundo plano.")
+
+                if run_prio_btn:
+                    if not active_token:
+                        st.error("Se requiere un token válido de Supercell con IP autorizada.")
+                    else:
+                        pbar_10k = st.progress(0.0, text="Iniciando barrido prioritario sin duplicados...")
+                        def _cb_10k(dn, tot, nw, dp):
+                            pbar_10k.progress(min(1.0, dn / max(1, tot)), text=f"Polleando {dn}/{tot} | Nuevas={nw} | Duplicadas bloqueadas={dp}")
+                        rep_10k = st_tracker.run_sweep(max_players=1000, workers=8, priority_only=True, progress_callback=_cb_10k)
+                        if rep_10k.get("error"):
+                            st.error(rep_10k["error"])
+                        else:
+                            active_sid = str(rep_10k.get("season_id") or cur_sid)
+                            out_10k = os.path.join(ws_dir, "season_reports", active_sid)
+                            st_tracker.export_end_of_season_package(season_id=active_sid, output_dir=out_10k, report=rep_10k)
+                            st.session_state["season_10k_report"] = rep_10k
+                            st.session_state["season_10k_report_sid"] = active_sid
+                            st.success(f"Barrido prioritario completado ({active_sid}): {rep_10k.get('last_sweep_new_matches', 0)} partidas nuevas, {rep_10k.get('last_sweep_duplicates_blocked', 0)} duplicados bloqueados.")
+
+                rep_10k = st.session_state.get("season_10k_report") if st.session_state.get("season_10k_report_sid") == cur_sid else None
+                if run_eval_btn or (rep_10k is None and ov_10k["unique_matches_stored"] > 0):
+                    rep_10k = st_tracker.evaluate_season_cohort(season_id=cur_sid)
+                    out_10k = os.path.join(ws_dir, "season_reports", str(cur_sid))
+                    st_tracker.export_end_of_season_package(season_id=cur_sid, output_dir=out_10k, report=rep_10k)
+                    st.session_state["season_10k_report"] = rep_10k
+                    st.session_state["season_10k_report_sid"] = cur_sid
+                    if run_eval_btn:
+                        st.success(f"Paquete de cierre de temporada generado en `season_reports/{cur_sid}/`.")
+
+                if rep_10k and rep_10k.get("players"):
+                    tc10 = rep_10k.get("tier_counts", {})
+                    cc10 = rep_10k.get("category_counts", {})
+                    st.caption(
+                        f"**CRITICO:** `{tc10.get('CRITICO', 0)}` | **SOSPECHOSO:** `{tc10.get('SOSPECHOSO', 0)}` | "
+                        f"**AI_BOT:** `{cc10.get('AI_BOT_CANDIDATE', 0)}` | **AUTO_DERANK:** `{cc10.get('AUTO_DERANK_OR_SCRIPT', 0)}` | "
+                        f"**WINTRADE:** `{cc10.get('PAIRWISE_WINTRADING', 0)}`"
+                    )
+
+                    pkg_dir = os.path.join(ws_dir, "season_reports", str(cur_sid))
+                    csv_10k = os.path.join(pkg_dir, f"supercell_season_{cur_sid}_escalation.csv")
+                    md_10k = os.path.join(pkg_dir, f"supercell_season_{cur_sid}_report.md")
+                    json_10k = os.path.join(pkg_dir, f"supercell_season_{cur_sid}_full.json")
+                    d10_1, d10_2, d10_3 = st.columns(3)
+                    if os.path.exists(csv_10k):
+                        with d10_1:
+                            with open(csv_10k, "rb") as fc10:
+                                st.download_button("Descargar CSV Temporada (.csv)", fc10.read(), file_name=os.path.basename(csv_10k), mime="text/csv", use_container_width=True, key="dl_10k_csv")
+                    if os.path.exists(md_10k):
+                        with d10_2:
+                            with open(md_10k, "rb") as fm10:
+                                st.download_button("Descargar Informe Temporada (.md)", fm10.read(), file_name=os.path.basename(md_10k), mime="text/markdown", use_container_width=True, key="dl_10k_md")
+                    if os.path.exists(json_10k):
+                        with d10_3:
+                            with open(json_10k, "rb") as fj10:
+                                st.download_button("Descargar JSON Completo (.json)", fj10.read(), file_name=os.path.basename(json_10k), mime="application/json", use_container_width=True, key="dl_10k_json")
+
+                    tier_10k_filter = st.multiselect(
+                        "Filtrar Nivel (Temporada 10k):",
+                        ["CRITICO", "SOSPECHOSO", "MONITOREO", "LIMPIO"],
+                        default=["CRITICO", "SOSPECHOSO"],
+                        key="season_10k_tier_filter"
+                    )
+                    shown_10k = [p for p in rep_10k["players"] if not tier_10k_filter or p.get("risk_tier") in tier_10k_filter]
+                    st.write(f"**Cuentas detectadas ({len(shown_10k)} sin truncar):**")
+                    st.dataframe(
+                        [
+                            {
+                                "Rank": p.get("rank"),
+                                "Tag": p.get("tag"),
+                                "Jugador": p.get("name"),
+                                "Elo Pico": p.get("peak_elo", p.get("elo_rating")),
+                                "Nivel": p.get("risk_tier"),
+                                "Categoría": p.get("detection_category"),
+                                "Disparador": p.get("hard_violation_tag") or "-",
+                                "Riesgo IA": p.get("final_ai_risk_score"),
+                                "PoL Únicas": p.get("unique_matches_tracked"),
+                                "Fuga Media": p.get("mean_elixir_leaked"),
+                                "24h / 48h": f"{p.get('active_hours_24h', 0)}h / {p.get('active_hours_48h', 0)}h",
+                                "Evidencia": " | ".join(p.get("evidence_flags", [])[:2])
+                            }
+                            for p in shown_10k
+                        ],
+                        use_container_width=True
+                    )
+                else:
+                    st.info("El repositorio longitudinal `season_ai_tracker.db` aún no tiene partidas registradas. Ejecuta un barrido o inicia `track_season_top10k.py --daemon`.")
 
         elif "Una Sola Partida" in ac_scope_mode:
             st.markdown("#### Auditoría Aislada de Una Sola Partida (Sin Sesgo Social de Cuenta)")

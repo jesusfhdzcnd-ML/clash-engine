@@ -24,6 +24,7 @@ from .anti_cheat import AICheatIntegrityDetector
 from .snipe_engine import TacticalSnipeRecommender
 from .dossier import ExecutiveDossierBuilder
 from .global_scanner import GlobalLeaderboardAIScanner
+from .season_tracker import SeasonLongAITracker
 
 __all__ = [
     "CompleteCard", "LevelStats", "AbilityData", "EvolutionData",
@@ -38,7 +39,7 @@ __all__ = [
     "ClashMatchReviewer", "CardCycleTracker", "ClashPlayerTracker", "ServerConstrainedMatchSimulator", "resolve_api_key",
     "ClashStorageManager", "WinProbabilityEngine", "SkillRadarEngine", "Card2VecEngine",
     "AICheatIntegrityDetector", "TacticalSnipeRecommender", "ExecutiveDossierBuilder",
-    "GlobalLeaderboardAIScanner"
+    "GlobalLeaderboardAIScanner", "SeasonLongAITracker"
 ]
 
 

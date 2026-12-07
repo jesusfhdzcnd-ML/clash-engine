@@ -845,6 +845,155 @@ class TestClashCore(unittest.TestCase):
                 md_text = fm.read()
             self.assertIn("#SOSP_59", md_text)
 
+    def test_season_long_top10k_tracker_deduplication_and_longitudinal_ai(self):
+        """Verifica cero duplicados entre barridos, deteccion IA longitudinal (45+ PoL), maraton 48h y cierre de temporada."""
+        import csv
+        import tempfile
+        from datetime import datetime, timedelta, timezone
+        from clash_core.global_scanner import GlobalLeaderboardAIScanner
+        from clash_core.season_tracker import SeasonLongAITracker
+
+        season_id, s_start_ts = GlobalLeaderboardAIScanner._get_current_season_start_utc()
+        base_dt = datetime.fromtimestamp(s_start_ts + 86400.0, tz=timezone.utc)
+        deck_a = [{"name": c} for c in ["Knight", "Musketeer", "Hog Rider", "Cannon", "Fireball", "The Log", "Skeletons", "Ice Spirit"]]
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            db_path = os.path.join(tmpdir, "test_season_10k.db")
+            tracker = SeasonLongAITracker(api_key="DUMMY_TOKEN", db_path=db_path)
+
+            # 1. Ingestion duplicada + aislamiento temporal/clanMate
+            batch_bl = [
+                {
+                    "type": "pathOfLegend",
+                    "leagueNumber": 7,
+                    "battleTime": (base_dt + timedelta(minutes=i * 5)).strftime("%Y%m%dT%H%M%S.000Z"),
+                    "team": [{"crowns": 1, "elixirLeaked": 2.4, "startingTrophies": 3100 + i * 15, "cards": deck_a}],
+                    "opponent": [{"tag": f"#DUP_OPP_{i}", "globalRank": 500 + i, "crowns": 0, "elixirLeaked": 2.7}]
+                }
+                for i in range(10)
+            ] + [
+                # Antes de temporada -> debe ignorarse
+                {
+                    "type": "pathOfLegend",
+                    "leagueNumber": 7,
+                    "battleTime": datetime.fromtimestamp(s_start_ts - 7200.0, tz=timezone.utc).strftime("%Y%m%dT%H%M%S.000Z"),
+                    "team": [{"crowns": 3, "elixirLeaked": 0.0, "cards": deck_a}],
+                    "opponent": [{"tag": "#PRIOR_OPP", "crowns": 0, "elixirLeaked": 16.0}]
+                },
+                # Amistosa clanMate -> debe ignorarse
+                {
+                    "type": "clanMate",
+                    "gameMode": {"name": "Friendly"},
+                    "battleTime": (base_dt + timedelta(hours=3)).strftime("%Y%m%dT%H%M%S.000Z"),
+                    "team": [{"crowns": 3, "elixirLeaked": 0.5, "cards": deck_a}],
+                    "opponent": [{"tag": "#CLAN_MATE", "crowns": 0, "elixirLeaked": 15.0}]
+                }
+            ]
+
+            ins1, skip1, l7_opps = tracker.ingest_player_battlelog(season_id, s_start_ts, "#TEST_HUM", batch_bl)
+            self.assertEqual(ins1, 10)
+            self.assertEqual(skip1, 0)
+            self.assertEqual(len(l7_opps), 10)
+
+            # Re-ingestar exactamente lo mismo con milisegundos distintos en mismo segundo -> 0 nuevas, 10 bloqueadas
+            batch_bl_dup_ms = [
+                {**m, "battleTime": m["battleTime"].replace(".000Z", ".789Z")}
+                for m in batch_bl
+            ]
+            ins2, skip2, _ = tracker.ingest_player_battlelog(season_id, s_start_ts, "#TEST_HUM", batch_bl_dup_ms)
+            self.assertEqual(ins2, 0)
+            self.assertEqual(skip2, 10)
+
+            # 2. Maraton multidia 48h (60 partidas cubriendo >=38 horas en 48h, pausa <=2h) + IA sostenida 45 partidas
+            marathon_bl = [
+                {
+                    "type": "pathOfLegend",
+                    "leagueNumber": 7,
+                    "battleTime": (base_dt + timedelta(minutes=i * 45)).strftime("%Y%m%dT%H%M%S.000Z"),
+                    "team": [{"crowns": 1, "elixirLeaked": 2.1, "startingTrophies": 3400, "cards": deck_a}],
+                    "opponent": [{"tag": f"#MAR_{i}", "crowns": 0, "elixirLeaked": 3.0}]
+                }
+                for i in range(60)
+            ]
+            sustained_ai_bl = [
+                {
+                    "type": "pathOfLegend",
+                    "leagueNumber": 7,
+                    "battleTime": (base_dt + timedelta(minutes=i * 5)).strftime("%Y%m%dT%H%M%S.000Z"),
+                    "team": [{"crowns": 1, "elixirLeaked": 0.45 if i % 2 == 0 else 0.65, "startingTrophies": 3350, "cards": deck_a}],
+                    "opponent": [{"tag": f"#SAI_{i}", "crowns": 0, "elixirLeaked": 3.4}]
+                }
+                for i in range(45)
+            ]
+            tracker.ingest_player_battlelog(season_id, s_start_ts, "#BOT_48H", marathon_bl)
+            tracker.ingest_player_battlelog(season_id, s_start_ts, "#BOT_SUSTAIN", sustained_ai_bl)
+
+            with tracker._connect() as conn:
+                for idx_p, (ptg, pnm, prk, pelo) in enumerate([
+                    ("#TEST_HUM", "NormalHuman", 50, 3400),
+                    ("#BOT_48H", "Marathon48h", 210, 3450),
+                    ("#BOT_SUSTAIN", "SustainedAI", 145, 3550),
+                ]):
+                    conn.execute(
+                        """
+                        INSERT INTO season_players (
+                            season_id, tag, name, clan_name, current_rank, current_elo, peak_elo,
+                            first_seen_elo, last_season_elo, best_season_elo
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        """,
+                        (season_id, ptg, pnm, "Clan", prk, pelo, pelo, pelo, 3300 if ptg == "#TEST_HUM" else 0, 3300 if ptg == "#TEST_HUM" else 0)
+                    )
+                conn.commit()
+
+            rep = tracker.evaluate_season_cohort(season_id=season_id)
+            by_tag = {p["tag"]: p for p in rep["players"]}
+            self.assertEqual(by_tag["#TEST_HUM"]["unique_matches_tracked"], 10)
+            self.assertEqual(by_tag["#BOT_48H"]["hard_violation_tag"], "MULTI_DAY_CIRCADIAN_BOT")
+            self.assertEqual(by_tag["#BOT_48H"]["risk_tier"], "CRITICO")
+            self.assertEqual(by_tag["#BOT_SUSTAIN"]["hard_violation_tag"], "SUSTAINED_ROBOTIC_LEAK_AI")
+            self.assertEqual(by_tag["#BOT_SUSTAIN"]["detection_category"], "AI_BOT_CANDIDATE")
+            self.assertEqual(by_tag["#BOT_SUSTAIN"]["risk_tier"], "CRITICO")
+
+            pkg = tracker.export_end_of_season_package(season_id=season_id, output_dir=tmpdir, report=rep)
+            for fp in pkg.values():
+                self.assertTrue(os.path.exists(fp))
+            with open(pkg["csv_path"], "r", encoding="utf-8-sig") as fcsv:
+                rows_exp = list(csv.DictReader(fcsv))
+            self.assertGreaterEqual(len(rows_exp), 2)
+
+            # 3. Dia 1 tras reset: Liga 7 en +50s debe rechazarse (rezagada), Liga 2 en +50s aceptarse,
+            # y discover_top_10k_players con rankings vacios debe sembrar desde temporada previa con elo=0 y rank=0
+            next_start_ts = s_start_ts + 28 * 86400.0
+            rollover_bl = [
+                {
+                    "type": "pathOfLegend",
+                    "leagueNumber": 7,
+                    "battleTime": datetime.fromtimestamp(next_start_ts + 50.0, tz=timezone.utc).strftime("%Y%m%dT%H%M%SZ"),
+                    "team": [{"crowns": 1, "elixirLeaked": 2.0, "cards": deck_a}],
+                    "opponent": [{"tag": "#CARRYOVER_L7", "crowns": 0, "elixirLeaked": 2.5}]
+                },
+                {
+                    "type": "pathOfLegend",
+                    "leagueNumber": 2,
+                    "battleTime": datetime.fromtimestamp(next_start_ts + 50.0, tz=timezone.utc).strftime("%Y%m%dT%H%M%SZ"),
+                    "team": [{"crowns": 3, "elixirLeaked": 1.1, "cards": deck_a}],
+                    "opponent": [{"tag": "#NEWSEASON_L2", "crowns": 0, "elixirLeaked": 3.0}]
+                }
+            ]
+            ins_roll, _, _ = tracker.ingest_player_battlelog("2099-01", next_start_ts, "#TEST_HUM", rollover_bl)
+            self.assertEqual(ins_roll, 1)
+
+            orig_api_get = tracker._api_get_json
+            try:
+                tracker._api_get_json = lambda ep, **kw: {"items": []}
+                day1_seeds = tracker.discover_top_10k_players(max_players=10, workers=2, active_season_id="2099-01")
+                self.assertEqual(len(day1_seeds), 3)
+                self.assertTrue(all(s["elo_rating"] == 0 and s["rank"] == 0 for s in day1_seeds))
+                avail = tracker.list_available_seasons()
+                self.assertIn(season_id, avail)
+            finally:
+                tracker._api_get_json = orig_api_get
+
 
 if __name__ == "__main__":
     unittest.main()
