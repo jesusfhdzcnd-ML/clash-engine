@@ -78,3 +78,50 @@ class CardStatsResponse(BaseModel):
     is_hero: bool
     has_evolution: bool
     spell_interactions: Optional[Dict[str, str]] = None
+
+
+class NashEquilibriumRequest(BaseModel):
+    target_card: str = Field(..., description="Nombre de la carta ajustada. Ej: Giant")
+    stat_to_tune: str = Field("hp", description="Atributo ajustado: hp, damage_per_hit, hit_speed")
+    pct_adjustment: float = Field(..., description="Ajuste porcentual propuesto (-10.0 a +10.0)")
+    elasticity: float = Field(2.14, description="Elasticidad empirica del metajuego")
+    days: int = Field(14, description="Horizonte de proyeccion en dias")
+
+
+class NashEquilibriumResponse(BaseModel):
+    target_card: str
+    stat_to_tune: str
+    pct_adjustment: float
+    days_projected: int
+    entropy_pre: float
+    entropy_post: float
+    delta_entropy: float
+    biggest_winner: Dict[str, Any]
+    biggest_loser: Dict[str, Any]
+    butterfly_warning: Optional[str] = None
+    archetype_shifts: List[Dict[str, Any]]
+    trajectory_by_day: List[Dict[str, Any]]
+
+
+class AntiCheatAuditRequest(BaseModel):
+    profile: Dict[str, Any] = Field(..., description="Diccionario de perfil del jugador")
+    battles: List[Dict[str, Any]] = Field(default_factory=list, description="Historial de partidas con eventos y battle_time")
+    audit_target: str = Field("user", description="Sujeto a auditar: 'user' u 'opponent'")
+
+
+class SingleMatchAntiCheatRequest(BaseModel):
+    battle: Dict[str, Any] = Field(..., description="Objeto de partida individual con eventos cronologicos")
+    audit_target: str = Field("both", description="'user', 'opponent' o 'both'")
+    player_name: Optional[str] = Field(None, description="Nombre opcional del jugador principal")
+
+
+class SnipeRecommendRequest(BaseModel):
+    target_profile: Dict[str, Any] = Field(..., description="Perfil del jugador objetivo incluyendo currentDeck")
+    target_battles: List[Dict[str, Any]] = Field(default_factory=list, description="Historial opcional para indice One-Trick")
+    user_current_deck: List[str] = Field(default_factory=list, description="Mazo actual del usuario para sugerir Tech Swaps")
+
+
+class WpaRadarRequest(BaseModel):
+    match_data: Dict[str, Any] = Field(..., description="Datos de la partida a evaluar")
+    player_trophies: int = Field(9000, description="Trofeos para calibrar benchmark de Skill Radar")
+    deck: List[str] = Field(default_factory=list, description="Mazo de 8 cartas para clasificacion Card2Vec")

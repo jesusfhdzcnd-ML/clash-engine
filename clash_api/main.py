@@ -2,16 +2,17 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from typing import Dict
 
-from .routers import review, balance, cards
+from .routers import review, balance, cards, intelligence
 
 app = FastAPI(
     title="Clash Royale Analytics & Tactical Engine API",
     description="""
     API REST de alto rendimiento para analitica cuantitativa de Clash Royale:
     1. **Game Review & Blunder Detection**: Auditoria tactica de partidas jugada a jugada estilo Chess.com.
-    2. **Game Balance & Patch Simulator**: Simulacion predictiva de parches de balance multi-carta y deteccion de dano colateral.
+    2. **Game Balance, Nash Equilibrium & Patch Simulator**: Simulacion predictiva de parches multi-carta y dinamica evolutiva del metajuego.
     3. **Autonomous Meta Radar**: Escaneo de salud del meta, Z-scores y watchlist de balance acotada por hard breakpoints.
     4. **Breakpoints & Card Stats**: Fichas tecnicas canonicas oficiales e interacciones de supervivencia frente a hechizos.
+    5. **Anti-Cheat Forensics & Snipe Intelligence**: Deteccion de bots/IA (perfil completo y partida individual), CRL Bans y Snipe Bo3.
     """,
     version="2.0.0",
     docs_url="/docs",
@@ -31,6 +32,7 @@ app.add_middleware(
 app.include_router(review.router)
 app.include_router(balance.router)
 app.include_router(cards.router)
+app.include_router(intelligence.router)
 
 @app.get("/", tags=["Health"])
 def health_check() -> Dict[str, str]:

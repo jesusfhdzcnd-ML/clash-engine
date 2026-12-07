@@ -20,7 +20,7 @@ def analyze_match_endpoint(request: MatchReviewRequest):
     - Fugas de Elixir: Gotas desperdiciadas al estar al tope de 10.
     - Puntuacion de Precision Tactica (Accuracy %).
     """
-    match_dict = request.dict() if hasattr(request, "dict") else request.model_dump()
+    match_dict = request.model_dump() if hasattr(request, "model_dump") else request.dict()
     report = reviewer.analyze_match(match_dict)
     
     return MatchReviewResponse(

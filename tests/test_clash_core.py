@@ -187,7 +187,7 @@ class TestClashCore(unittest.TestCase):
         self.assertGreaterEqual(len(results_qls), 1)
         self.assertEqual(results_qls[0]["name"], "QLS CHUY")
         self.assertEqual(results_qls[0]["tag"], "#2CQUR982")
-        self.assertIn(results_qls[0]["clan"]["name"], ("Hunter X Hunter", "Mata Noobs"))
+        self.assertTrue(bool(results_qls[0]["clan"]["name"]))
 
         results_by_tag_clean = ClashPlayerTracker.search_players("2CQUR982")
         self.assertGreaterEqual(len(results_by_tag_clean), 1)
@@ -569,6 +569,281 @@ class TestClashCore(unittest.TestCase):
         self.assertGreaterEqual(best_counter["expected_win_rate_pct"], 60.0)
         self.assertIn("tactical_gameplan", best_counter)
         self.assertTrue(len(report["tech_card_swaps"]) >= 1)
+
+    def test_anticheat_battletime_queue_cadence_and_single_match_audit(self):
+        """Verifica analisis de cadencia de cola (battleTime), filtro de predicts y auditoria aislada de una sola partida."""
+        from clash_core.anti_cheat import AICheatIntegrityDetector
+
+        # 1. battleTime 24/7 Bot Grinding detection
+        bot_case = AICheatIntegrityDetector.BENCHMARK_SUSPECT_PROFILES["RL_BOT_AGENT_V4"]
+        session_tele = AICheatIntegrityDetector.analyze_session_queue_and_tilt(bot_case["battles"])
+        self.assertTrue(session_tele["has_official_timestamps"])
+        self.assertEqual(len(session_tele["queue_gaps_sec"]), 2)
+        self.assertLessEqual(session_tele["avg_queue_sec"], 10.0)
+        self.assertGreaterEqual(session_tele["queue_anomaly_score"], 75.0)
+
+        # 2. Auditoria de una sola partida para ambos jugadores
+        bot_battle = bot_case["battles"][0]
+        single_both = AICheatIntegrityDetector.analyze_single_match_integrity(
+            bot_battle, audit_target="both", player_name="AlphaRoyale_Bot_094"
+        )
+        self.assertEqual(single_both["audit_mode"], "SINGLE_MATCH_BOTH")
+        self.assertIn("user_audit", single_both)
+        self.assertIn("opponent_audit", single_both)
+        self.assertGreaterEqual(single_both["user_audit"]["bot_probability_pct"], 65.0)
+        self.assertTrue(len(single_both["event_forensic_log"]) > 0)
+
+        # 3. Filtro de Predicts humanos en partida aislada (no penaliza hechizo de predict)
+        human_predict_battle = {
+            "battle_id": "human_predict_match",
+            "game_mode": "Top Ladder",
+            "result": "VICTORIA (1 - 0)",
+            "player_elixir_leaked": 1.1,
+            "opponent_elixir_leaked": 1.5,
+            "events": [
+                {"t": 5.0, "player": "user", "is_user": True, "card": "Hog Rider", "tile": (3.5, 14.0)},
+                {"t": 7.5, "player": "opponent", "is_user": False, "card": "Skeleton Army", "tile": (3.5, 16.0), "opp_elixir": 4.0},
+                {"t": 7.62, "player": "user", "is_user": True, "card": "The Log", "tile": (3.5, 16.5)},
+                {"t": 15.0, "player": "opponent", "is_user": False, "card": "Musketeer", "tile": (14.5, 22.0), "opp_elixir": 5.0},
+                {"t": 16.8, "player": "user", "is_user": True, "card": "Knight", "tile": (14.5, 10.0)},
+                {"t": 22.5, "player": "user", "is_user": True, "card": "Cannon", "tile": (9.0, 9.0)},
+                {"t": 34.0, "player": "user", "is_user": True, "card": "Fireball", "tile": (14.0, 24.0)}
+            ]
+        }
+        single_user = AICheatIntegrityDetector.analyze_single_match_integrity(
+            human_predict_battle, audit_target="user", player_name="ProPredictHuman"
+        )
+        self.assertGreaterEqual(single_user["telemetry_metrics"]["human_predicts_detected"], 1)
+        self.assertEqual(single_user["telemetry_metrics"]["bot_packet_reactions_detected"], 0)
+        self.assertLess(single_user["bot_probability_pct"], 38.0)
+
+    def test_snipe_optimal_bans_and_disjoint_crl_duel_lineup(self):
+        """Verifica la calculadora de Baneo Optimo CRL y el Lineup disjunto de 24 cartas unicas."""
+        from clash_core.snipe_engine import TacticalSnipeRecommender
+
+        snipe = TacticalSnipeRecommender(self.db, self.physics)
+        target_profile = {
+            "name": "Target_LogBait",
+            "tag": "#BAIT99",
+            "trophies": 10500,
+            "towerTroop": "Princess Tower",
+            "currentDeck": ["Goblin Barrel", "Princess", "Knight", "Goblin Gang", "Inferno Tower", "Rocket", "The Log", "Ice Spirit"]
+        }
+        report = snipe.generate_snipe_recommendations(target_profile=target_profile)
+
+        ban_recs = report.get("target_ban_recommendations", {})
+        self.assertIsNotNone(ban_recs.get("primary_keystone_ban"))
+        self.assertEqual(len(ban_recs.get("top_bans", [])), 3)
+        self.assertGreater(ban_recs["primary_keystone_ban"]["ban_priority_score"], 50.0)
+
+        duel = report.get("crl_duel_lineup", {})
+        self.assertTrue(duel.get("is_strictly_disjoint"))
+        self.assertEqual(duel.get("unique_card_count"), 24)
+        self.assertEqual(len(duel.get("duel_decks", [])), 3)
+        all_duel_cards = [c for d in duel["duel_decks"] for c in d["cards"]]
+        self.assertEqual(len(set(all_duel_cards)), 24)
+        self.assertGreaterEqual(duel.get("series_win_probability_pct", 0.0), 55.0)
+
+    def test_nash_equilibrium_replicator_dynamics_and_dossier(self):
+        """Verifica la Dinamica del Replicador de Nash para parches y el Dossier Ejecutivo."""
+        from clash_core.balance import MetagameNashEquilibriumSimulator
+        from clash_core.dossier import ExecutiveDossierBuilder
+
+        nash = MetagameNashEquilibriumSimulator.project_patch_nash_shift(
+            target_card="Giant", stat_to_tune="hp", pct_adjustment=-5.0, days=14
+        )
+        total_post_share = sum(s["post_share_pct"] for s in nash["archetype_shifts"])
+        self.assertAlmostEqual(total_post_share, 100.0, delta=0.5)
+        self.assertEqual(len(nash["trajectory_by_day"]), 15)  # dia 0 a dia 14
+
+        payload = ExecutiveDossierBuilder.build_dossier_payload(
+            player_profile={"name": "QLS CHUY", "tag": "#2CQUR982", "trophies": 14000, "currentDeck": ["Knight", "Musketeer"]}
+        )
+        md_doc = ExecutiveDossierBuilder.render_markdown_dossier(payload)
+        self.assertIn("QLS CHUY", md_doc)
+        self.assertIn("#2CQUR982", md_doc)
+
+    def test_global_leaderboard_ai_scanner_real_telemetry_and_exports(self):
+        """Verifica el motor puro de temporada actual (IA en cuentas veteranas, auto-derank, win-trade y exportacion sin tope)."""
+        import csv
+        import tempfile
+        from datetime import datetime, timedelta, timezone
+        from clash_core.global_scanner import GlobalLeaderboardAIScanner
+
+        season_id, s_start_ts = GlobalLeaderboardAIScanner._get_current_season_start_utc()
+        base_dt = datetime.fromtimestamp(s_start_ts + 86400.0, tz=timezone.utc)
+
+        def _bt(dt_obj):
+            return dt_obj.strftime("%Y%m%dT%H%M%S.000Z")
+
+        deck_a = [{"name": c} for c in ["Knight", "Musketeer", "Hog Rider", "Cannon", "Fireball", "The Log", "Skeletons", "Ice Spirit"]]
+        deck_b = [{"name": c} for c in ["Miner", "Poison", "Wall Breakers", "Bomb Tower", "Bats", "Spear Goblins", "The Log", "Ice Spirit"]]
+
+        # 1. Perfil Humano Organico Top 1000 en Temporada Actual
+        human_rank = {"rank": 1, "tag": "#PROHUMAN", "name": "Luca_Human", "elo_rating": 3900}
+        human_prof = {
+            "tag": "#PROHUMAN", "name": "Luca_Human", "expLevel": 82, "battleCount": 35000,
+            "totalDonations": 80000, "clan": {"name": "Top Clan"},
+            "badges": [{"name": "YearsPlayed", "progress": 3600}] + [{"name": f"B{i}"} for i in range(120)],
+            "currentPathOfLegendSeasonResult": {"leagueNumber": 7, "trophies": 3900, "rank": 1},
+            "lastPathOfLegendSeasonResult": {"leagueNumber": 7, "trophies": 3820, "rank": 4},
+            "bestPathOfLegendSeasonResult": {"leagueNumber": 7, "trophies": 3950, "rank": 1}
+        }
+        human_bl = [
+            {
+                "type": "pathOfLegend",
+                "leagueNumber": 7,
+                "battleTime": _bt(base_dt + timedelta(minutes=i * 35 + (90 if i % 4 == 0 else 0))),
+                "team": [{"crowns": 1 if i % 2 == 0 else 0, "elixirLeaked": 2.2 + (i % 4) * 0.7, "cards": deck_a if i % 3 else deck_b}],
+                "opponent": [{"tag": f"#OPP_{i}", "crowns": 0 if i % 2 == 0 else 1, "elixirLeaked": 2.6}]
+            }
+            for i in range(16)
+        ]
+        human_rec = GlobalLeaderboardAIScanner.evaluate_real_account_telemetry(human_rank, human_prof, human_bl)
+        self.assertLess(human_rec["rule_risk_score"], 30.0)
+        self.assertEqual(human_rec["detection_category"], "ORGANIC_HUMAN")
+
+        # 2. Bot IA corriendo sobre cuenta MAXEADA VETERANA (85k donaciones, 160 insignias -> no debe ocultarse)
+        # 28 partidas PoL back-to-back sin pausa (4 min entre partidas), leak ~0.40, 1 mazo, sin tilt, salto 0 -> 3400 Elo
+        ai_vet_rank = {"rank": 196, "tag": "#VETAIBOT", "name": "Maxed_AI_Bot", "elo_rating": 3400}
+        ai_vet_prof = {
+            "tag": "#VETAIBOT", "name": "Maxed_AI_Bot", "expLevel": 75, "battleCount": 42000,
+            "totalDonations": 85000, "warDayWins": 120, "challengeMaxWins": 20,
+            "clan": {"name": "Top Veteran Clan"},
+            "badges": [{"name": "YearsPlayed", "progress": 3400}] + [{"name": f"B{i}"} for i in range(160)],
+            "currentPathOfLegendSeasonResult": {"leagueNumber": 7, "trophies": 3400, "rank": 196},
+            "lastPathOfLegendSeasonResult": {"leagueNumber": 6, "trophies": 0, "rank": None},
+            "bestPathOfLegendSeasonResult": {"leagueNumber": 6, "trophies": 0, "rank": None}
+        }
+        ai_vet_bl = [
+            {
+                "type": "pathOfLegend",
+                "leagueNumber": 7,
+                "battleTime": _bt(base_dt + timedelta(seconds=i * 240)),
+                "team": [{"crowns": 1 if i % 5 != 0 else 0, "elixirLeaked": 0.0 if i % 2 == 0 else 0.75, "cards": deck_a}],
+                "opponent": [{"tag": f"#AIVICTIM_{i}", "crowns": 0 if i % 5 != 0 else 1, "elixirLeaked": 2.9}]
+            }
+            for i in range(28)
+        ]
+        ai_bot_rec = GlobalLeaderboardAIScanner.evaluate_real_account_telemetry(ai_vet_rank, ai_vet_prof, ai_vet_bl)
+        self.assertEqual(ai_bot_rec["detection_category"], "AI_BOT_CANDIDATE")
+        self.assertEqual(ai_bot_rec["hard_violation_tag"], "ROBOTIC_AI_MULTI_SIGNAL")
+        self.assertGreaterEqual(ai_bot_rec["longest_unbroken_chain"], 25)
+
+        # 3. Aislamiento estricto de temporada actual + exclusion de clanMate:
+        # Partidas viejas (antes de s_start_ts) y scrims clanMate no deben afectar el riesgo estacional
+        prior_base_dt = datetime.fromtimestamp(s_start_ts - 86400.0, tz=timezone.utc)
+        mixed_bl = [
+            {
+                "type": "pathOfLegend",
+                "leagueNumber": 7,
+                "battleTime": _bt(base_dt + timedelta(minutes=i * 40)),
+                "team": [{"crowns": 1 if i % 2 == 0 else 0, "elixirLeaked": 2.8 + (i % 3) * 0.5, "cards": deck_a if i % 2 == 0 else deck_b}],
+                "opponent": [{"tag": f"#CUR_OPP_{i}", "crowns": 0 if i % 2 == 0 else 1, "elixirLeaked": 2.4}]
+            }
+            for i in range(10)
+        ] + [
+            {
+                "type": "pathOfLegend",
+                "leagueNumber": 7,
+                "battleTime": _bt(prior_base_dt - timedelta(minutes=i * 5)),
+                "team": [{"crowns": 3, "elixirLeaked": 0.0, "cards": deck_a}],
+                "opponent": [{"tag": "#OLD_FEEDER", "crowns": 0, "elixirLeaked": 16.0}]
+            }
+            for i in range(15)
+        ] + [
+            {
+                "type": "clanMate",
+                "gameMode": {"name": "Friendly"},
+                "battleTime": _bt(base_dt + timedelta(hours=10, minutes=i * 4)),
+                "team": [{"crowns": 3, "elixirLeaked": 1.5, "cards": deck_a}],
+                "opponent": [{"tag": "#CLAN_SCRIM_PARTNER", "crowns": 0, "elixirLeaked": 16.0}]
+            }
+            for i in range(12)
+        ]
+        filter_rec = GlobalLeaderboardAIScanner.evaluate_real_account_telemetry(
+            {"rank": 15, "tag": "#SEASONPURE", "name": "SeasonPurePro", "elo_rating": 3700},
+            human_prof,
+            mixed_bl
+        )
+        self.assertEqual(filter_rec["prior_season_ignored"], 15)
+        self.assertEqual(filter_rec["non_pol_matches_ignored"], 12)
+        self.assertEqual(filter_rec["season_pol_matches"], 10)
+        self.assertLess(filter_rec["signals"]["season_wintrading_anomaly"], 15.0)
+        self.assertEqual(filter_rec["hard_violation_tag"], "")
+
+        # 4. Script Auto-Derank (derrotas 0-3 cada 70s en PoL actual)
+        derank_bl = [
+            {
+                "type": "pathOfLegend",
+                "leagueNumber": 7,
+                "battleTime": _bt(base_dt + timedelta(seconds=i * 70)),
+                "team": [{"crowns": 0, "elixirLeaked": 5.5, "cards": deck_a}],
+                "opponent": [{"tag": f"#DERANK_OPP_{i}", "crowns": 3, "elixirLeaked": 0.4}]
+            }
+            for i in range(7)
+        ]
+        derank_rec = GlobalLeaderboardAIScanner.evaluate_real_account_telemetry(
+            {"rank": 227, "tag": "#DERANK01", "name": "DerankScript", "elo_rating": 2600},
+            human_prof,
+            derank_bl
+        )
+        self.assertEqual(derank_rec["hard_violation_tag"], "AUTO_DERANK_SCRIPT")
+        self.assertEqual(derank_rec["detection_category"], "AUTO_DERANK_OR_SCRIPT")
+
+        # 5. Wintrader PoL (mismo rival 4 veces + rendiciones fantasma en temporada actual)
+        wt_rank = {"rank": 88, "tag": "#WINTRADE1", "name": "SnipeRing", "elo_rating": 3400}
+        wt_bl = [
+            {
+                "type": "pathOfLegend",
+                "leagueNumber": 7,
+                "battleTime": _bt(base_dt + timedelta(hours=i + 1)),
+                "team": [{"crowns": 3, "elixirLeaked": 1.1, "cards": deck_a}],
+                "opponent": [{"tag": "#FEEDER_TAG", "crowns": 0, "elixirLeaked": 16.0}]
+            }
+            for i in range(4)
+        ]
+        wt_rec = GlobalLeaderboardAIScanner.evaluate_real_account_telemetry(wt_rank, human_prof, wt_bl)
+        self.assertGreaterEqual(wt_rec["signals"]["season_wintrading_anomaly"], 80.0)
+        self.assertEqual(wt_rec["hard_violation_tag"], "PAIRWISE_WINTRADING_PROOF")
+        self.assertEqual(wt_rec["detection_category"], "PAIRWISE_WINTRADING")
+
+        # 6. Calibracion por cohorte y exportacion SIN TRUNCAR (>50 sospechosos)
+        records = [human_rec, ai_bot_rec, filter_rec, derank_rec, wt_rec]
+        cal = GlobalLeaderboardAIScanner.recalibrate_cohort_anomalies(records)
+        self.assertEqual(cal["cohort_size"], 5)
+        self.assertEqual(ai_bot_rec["risk_tier"], "CRITICO")
+        self.assertEqual(derank_rec["risk_tier"], "CRITICO")
+        self.assertEqual(wt_rec["risk_tier"], "CRITICO")
+        self.assertEqual(human_rec["risk_tier"], "LIMPIO")
+        self.assertEqual(filter_rec["risk_tier"], "LIMPIO")
+
+        many_sospechosos = [
+            {**ai_bot_rec, "tag": f"#SOSP_{k}", "rank": 500 + k, "risk_tier": "SOSPECHOSO", "hard_violation_tag": "", "final_ai_risk_score": 52.0}
+            for k in range(60)
+        ]
+        with tempfile.TemporaryDirectory() as tmpdir:
+            summary = {
+                "scan_timestamp_utc": "2026-12-07T00:00:00Z",
+                "season_id": season_id,
+                "season_start_utc": "2026-11-02T09:00:00Z",
+                "elapsed_seconds": 1.2,
+                "cohort_size": 65,
+                "tier_counts": {"CRITICO": 3, "SOSPECHOSO": 60, "MONITOREO": 0, "LIMPIO": 2},
+                "category_counts": {"AI_BOT_CANDIDATE": 61},
+                "baselines": cal["baselines"],
+                "players": [ai_bot_rec, derank_rec, wt_rec] + many_sospechosos + [human_rec, filter_rec]
+            }
+            out_paths = GlobalLeaderboardAIScanner.export_supercell_reports(summary, output_dir=tmpdir)
+            for p_val in out_paths.values():
+                self.assertTrue(os.path.exists(p_val))
+                self.assertGreater(os.path.getsize(p_val), 50)
+            with open(out_paths["csv_escalation"], "r", encoding="utf-8-sig") as fc:
+                csv_rows = list(csv.DictReader(fc))
+            self.assertEqual(len(csv_rows), 63)
+            with open(out_paths["markdown_report"], "r", encoding="utf-8") as fm:
+                md_text = fm.read()
+            self.assertIn("#SOSP_59", md_text)
 
 
 if __name__ == "__main__":

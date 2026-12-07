@@ -3,11 +3,13 @@ from typing import Dict, Any, List
 
 from clash_core import (
     build_or_load_canonical_db, ClashPhysicsEngine,
-    MultiCardPatchSimulator, AutonomousBalanceOptimizer, get_card
+    MultiCardPatchSimulator, AutonomousBalanceOptimizer,
+    MetagameNashEquilibriumSimulator, get_card
 )
 from ..schemas import (
     PatchSimulationRequest, PatchSimulationResponse, CardImpactDetail,
-    WatchlistResponse, WatchlistEntry
+    WatchlistResponse, WatchlistEntry,
+    NashEquilibriumRequest, NashEquilibriumResponse
 )
 
 router = APIRouter(prefix="/api/v1/balance", tags=["Game Balance & Patch Simulation"])
@@ -81,3 +83,19 @@ def get_watchlist_endpoint():
         watchlist=entries,
         automated_patch_proposals=proposals
     )
+
+
+@router.post("/nash-equilibrium", response_model=NashEquilibriumResponse)
+def simulate_nash_equilibrium_endpoint(request: NashEquilibriumRequest):
+    """
+    Proyecta la redistribucion evolutiva de los 8 arquetipos del metajuego mediante
+    Dinamica del Replicador ante un cambio de balance en una carta especifica.
+    """
+    result = MetagameNashEquilibriumSimulator.project_patch_nash_shift(
+        target_card=request.target_card,
+        stat_to_tune=request.stat_to_tune,
+        pct_adjustment=request.pct_adjustment,
+        elasticity=request.elasticity,
+        days=request.days
+    )
+    return NashEquilibriumResponse(**result)

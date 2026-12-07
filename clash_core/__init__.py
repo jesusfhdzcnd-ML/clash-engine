@@ -11,7 +11,8 @@ from .balance import (
     MultiCardPatchSimulator, AutonomousBalanceOptimizer,
     MultiTowerThreatAnalyzer, MetagameRetentionAdvisor,
     SharedEntityDependencyGraph, GameBalanceAuditSuite,
-    HistoricalPatchBacktester, HISTORICAL_OFFICIAL_PATCHES
+    HistoricalPatchBacktester, HISTORICAL_OFFICIAL_PATCHES,
+    MetagameNashEquilibriumSimulator
 )
 from .review import ClashMatchReviewer, CardCycleTracker
 from .tracker import ClashPlayerTracker, ServerConstrainedMatchSimulator, resolve_api_key
@@ -21,6 +22,8 @@ from .skill_radar import SkillRadarEngine
 from .embeddings import Card2VecEngine
 from .anti_cheat import AICheatIntegrityDetector
 from .snipe_engine import TacticalSnipeRecommender
+from .dossier import ExecutiveDossierBuilder
+from .global_scanner import GlobalLeaderboardAIScanner
 
 __all__ = [
     "CompleteCard", "LevelStats", "AbilityData", "EvolutionData",
@@ -31,9 +34,11 @@ __all__ = [
     "MultiTowerThreatAnalyzer", "MetagameRetentionAdvisor",
     "SharedEntityDependencyGraph", "GameBalanceAuditSuite",
     "HistoricalPatchBacktester", "HISTORICAL_OFFICIAL_PATCHES",
+    "MetagameNashEquilibriumSimulator",
     "ClashMatchReviewer", "CardCycleTracker", "ClashPlayerTracker", "ServerConstrainedMatchSimulator", "resolve_api_key",
     "ClashStorageManager", "WinProbabilityEngine", "SkillRadarEngine", "Card2VecEngine",
-    "AICheatIntegrityDetector", "TacticalSnipeRecommender"
+    "AICheatIntegrityDetector", "TacticalSnipeRecommender", "ExecutiveDossierBuilder",
+    "GlobalLeaderboardAIScanner"
 ]
 
 

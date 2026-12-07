@@ -1,3 +1,4 @@
+from itertools import combinations
 from typing import Dict, List, Optional, Any, Tuple
 import numpy as np
 
@@ -91,6 +92,45 @@ class TacticalSnipeRecommender:
             "cards": ["Mortar", "Miner", "Poison", "Musketeer", "Knight", "The Log", "Skeletons", "Bats"],
             "win_condition": "Mortar",
             "primary_strengths": ["ataca desde tu propio lado de la arena sin cruzar el puente", "Anula Montapuercos y Cebo de Hechizos con doble defensa", "Desgaste garantizado con Minero + Veneno"]
+        }
+    ]
+
+    DUEL_VARIANT_CATALOG: List[Dict[str, Any]] = [
+        {
+            "id": "xbow_tesla_cycle",
+            "name": "X-Bow 3.0 Siege Cycle (Asedio de Precision)",
+            "archetype": "Siege",
+            "tower_troop": "Princess Tower",
+            "cards": ["X-Bow", "Tesla", "Archers", "Knight", "Fireball", "The Log", "Skeletons", "Ice Spirit"],
+            "win_condition": "X-Bow",
+            "primary_strengths": ["Bloqueo total de puente con Tesla + Ballesta", "Cierre con ciclo de Bola de Fuego", "Defensa barata y continua"]
+        },
+        {
+            "id": "giant_double_prince",
+            "name": "Giant Double Prince Beatdown (Presion Dual Terrestre)",
+            "archetype": "Beatdown",
+            "tower_troop": "Dagger Duchess",
+            "cards": ["Giant", "Prince", "Dark Prince", "Mega Minion", "Electro Wizard", "Zap", "Fireball", "Miner"],
+            "win_condition": "Giant",
+            "primary_strengths": ["Doble embestida aplasta estructuras de ciclo", "Mago Electrico reinicia Torres Infernales", "Minero castiga recolectores y soportes"]
+        },
+        {
+            "id": "elixir_golem_edrag_tornado",
+            "name": "Elixir Golem E-Dragon Tornado (Avalancha en Cadena)",
+            "archetype": "Beatdown",
+            "tower_troop": "Cannoneer",
+            "cards": ["Elixir Golem", "Electro Dragon", "Baby Dragon", "Lumberjack", "Tornado", "Arrows", "Bats", "Goblin Cage"],
+            "win_condition": "Elixir Golem",
+            "primary_strengths": ["Push masivo de 3 de elixir con cadena electrica", "Flechas + Tornado barre defensas de enjambre", "Jaula de Duende genera contraataque"]
+        },
+        {
+            "id": "ram_rider_mk_snowball",
+            "name": "Ram Rider Mega Knight Bridge Spam (Control Aereo/Terrestre)",
+            "archetype": "Bridge Spam",
+            "tower_troop": "Dagger Duchess",
+            "cards": ["Ram Rider", "Mega Knight", "Bandit", "Royal Ghost", "Inferno Dragon", "Magic Archer", "Giant Snowball", "Arrows"],
+            "win_condition": "Ram Rider",
+            "primary_strengths": ["Mega Caballero detiene pushes divididos", "Bola de Nieve + Montacarneros garantiza conexion", "Dragon Infernal funde tanques"]
         }
     ]
 
@@ -225,42 +265,24 @@ class TacticalSnipeRecommender:
             }
         }
 
-    def generate_snipe_recommendations(
+    def _evaluate_catalog_against_target(
         self,
-        target_profile: Dict[str, Any],
-        target_battles: Optional[List[Dict[str, Any]]] = None,
-        user_current_deck: Optional[List[str]] = None
-    ) -> Dict[str, Any]:
-        """
-        Genera el reporte completo de Snipe contra un jugador especifico:
-        - Perfilado de vulnerabilidades.
-        - Top 3 Arquetipos / Mazos Hard-Counter con probabilidad de victoria y plan de juego.
-        - Recomendaciones de Cartas Tech para el mazo actual del usuario.
-        """
-        target_deck = target_profile.get("currentDeck", ["Knight", "Musketeer", "Hog Rider", "The Log", "Fireball", "Cannon", "Skeletons", "Ice Spirit"])
-        scouting = self.analyze_target_vulnerabilities(target_deck, target_battles)
+        catalog: List[Dict[str, Any]],
+        target_deck: List[str],
+        scouting: Dict[str, Any],
+        target_win_con: str
+    ) -> List[Dict[str, Any]]:
         vuln_tags = set(scouting["vulnerability_tags"])
         target_arch = scouting["primary_archetype"]
-
-        # Identificar condicion de victoria y cartas clave del objetivo
-        target_win_con = target_deck[0]
-        best_wc_val = -1.0
-        for c in target_deck:
-            v = Card2VecEngine.get_card_vector(c)
-            if v[0] > best_wc_val:
-                best_wc_val = float(v[0])
-                target_win_con = c
-
         ranked_counters = []
-        for candidate in self.META_SNIPE_CATALOG:
+
+        for candidate in catalog:
             cand_cards = candidate["cards"]
             cand_id = candidate["id"]
 
-            # 1. Base matchup score (50% paridad)
             score = 52.0
             reasons = []
 
-            # 2. Bonificaciones por explotar vulnerabilidades estructurales del objetivo
             if cand_id == "lavaloon_lightning":
                 if "WEAK_AIR_DEFENSE" in vuln_tags:
                     score += 16.5
@@ -320,9 +342,28 @@ class TacticalSnipeRecommender:
             if cand_id == "mortar_miner_poison":
                 if "Hog Rider" in target_deck or "Log Bait" in target_arch:
                     score += 12.5
-                    reasons.append("Mortero defensivo desvía a su condición de victoria mientras Minero + Veneno desgasta su torre.")
+                    reasons.append("Mortero defensivo desvia a su condicion de victoria mientras Minero + Veneno desgasta su torre.")
 
-            # 3. Simulacion Fisica Directa de Interacciones Clave (1c1 & Hechizos)
+            if cand_id == "xbow_tesla_cycle":
+                if "NO_BUILDING" in vuln_tags or "Log Bait" in target_arch:
+                    score += 11.5
+                    reasons.append("Ballesta + Tesla castiga la falta de tanques distractores y cierra con Bola de Fuego.")
+
+            if cand_id == "giant_double_prince":
+                if "LOW_SPLASH" in vuln_tags or "BUILDING_DEPENDENT" in vuln_tags:
+                    score += 12.0
+                    reasons.append("Doble Principe arrasa defensas terrestres ligeras y Mago Electrico anula Torre Infernal.")
+
+            if cand_id == "elixir_golem_edrag_tornado":
+                if "LOW_TANK_DPS" in vuln_tags or "WEAK_AIR_DEFENSE" in vuln_tags:
+                    score += 13.0
+                    reasons.append("Avalancha de Golem de Elixir + Dragon Electrico colapsa defensas sin alto DPS.")
+
+            if cand_id == "ram_rider_mk_snowball":
+                if "WEAK_VS_BAIT" in vuln_tags or "Hog Rider" in target_deck or "Royal Hogs" in target_deck:
+                    score += 12.5
+                    reasons.append("Mega Caballero frena pushes en el puente mientras Montacarneros + Bola de Nieve castigan sin cesar.")
+
             favorable_duels = []
             for cand_c in cand_cards:
                 for tgt_c in target_deck[:5]:
@@ -334,9 +375,7 @@ class TacticalSnipeRecommender:
                         score += 0.6
                         break
 
-            # Cap y redondeo realista de Win Rate competitivo (54% a 78.5%)
             win_rate_est = round(min(78.5, max(53.5, score)), 1)
-
             if win_rate_est >= 70.0:
                 grade = "HARD COUNTER ABSOLUTO (SNIPE OPTIMO)"
             elif win_rate_est >= 62.0:
@@ -347,7 +386,6 @@ class TacticalSnipeRecommender:
             if not reasons:
                 reasons.append(f"Estructura equilibrada con respuestas positivas frente a {target_win_con}.")
 
-            # Construir plan tactico especifico contra este jugador
             gameplan = {
                 "single_elixir_plan": (
                     f"Juega pasivo identificando la rotacion de {target_win_con}. "
@@ -375,6 +413,155 @@ class TacticalSnipeRecommender:
             })
 
         ranked_counters.sort(key=lambda x: x["expected_win_rate_pct"], reverse=True)
+        return ranked_counters
+
+    def recommend_target_bans(
+        self,
+        target_deck: List[str],
+        target_battles: Optional[List[Dict[str, Any]]] = None
+    ) -> Dict[str, Any]:
+        """
+        Calcula que carta del objetivo conviene banear en formato CRL / Torneo:
+        Simula la caida de sinergia del mazo al retirar cada carta, pondera su rol estructural
+        y evalua si existen sustitutos cercanos en Card2VecEngine.
+        """
+        clean_deck = [c.replace("Hero ", "").strip() for c in target_deck[:8]]
+        if not clean_deck:
+            clean_deck = ["Knight", "Musketeer", "Hog Rider", "The Log", "Fireball", "Cannon", "Skeletons", "Ice Spirit"]
+
+        base_synergy = Card2VecEngine.evaluate_deck_synergy(clean_deck)["synergy_score"]
+        ban_impacts = []
+
+        for card in clean_deck:
+            reduced_deck = [x for x in clean_deck if x != card]
+            reduced_synergy = Card2VecEngine.evaluate_deck_synergy(reduced_deck)["synergy_score"]
+            synergy_drop = round(max(0.0, base_synergy - reduced_synergy), 1)
+
+            vec = Card2VecEngine.get_card_vector(card)
+            wc_weight = float(vec[0]) * 42.0
+            tk_weight = float(vec[2]) * 16.0
+            air_weight = float(vec[9]) * 14.0
+            bld_weight = float(vec[6]) * 16.0
+            role_criticality = wc_weight + max(tk_weight, air_weight, bld_weight)
+
+            subs = Card2VecEngine.find_substitutes(card, top_k=3, exclude_cards=clean_deck)
+            best_sim = subs[0]["similarity_score"] if subs else 0.5
+            replacement_difficulty = max(0.0, (1.0 - best_sim) * 32.0)
+
+            priority_score = round(min(99.0, 22.0 + synergy_drop * 1.4 + role_criticality + replacement_difficulty), 1)
+
+            if float(vec[0]) >= 0.65:
+                role_tag = "Condicion de Victoria Principal"
+            elif float(vec[6]) >= 0.70:
+                role_tag = "Estructura Defensiva Ancla"
+            elif float(vec[9]) >= 0.70:
+                role_tag = "Defensa Antiaerea Unica"
+            elif float(vec[2]) >= 0.75:
+                role_tag = "Destructor de Tanques (DPS)"
+            else:
+                role_tag = "Soporte / Hechizo de Ciclo"
+
+            sub_names = [f"{s['card']} ({s['similarity_pct']}%)" for s in subs[:2]]
+            ban_reason = (
+                f"Al banear '{card}' ({role_tag}), la sinergia funcional del objetivo cae {synergy_drop:.1f} pts; "
+                f"sustitutos inferiores forzados: {', '.join(sub_names) if sub_names else 'sin reemplazo directo'}."
+            )
+
+            ban_impacts.append({
+                "card": card,
+                "ban_priority_score": priority_score,
+                "role_label": role_tag,
+                "synergy_drop_pts": synergy_drop,
+                "forced_substitutes": sub_names,
+                "ban_reason": ban_reason
+            })
+
+        ban_impacts.sort(key=lambda x: x["ban_priority_score"], reverse=True)
+        return {
+            "base_synergy_score": base_synergy,
+            "primary_keystone_ban": ban_impacts[0] if ban_impacts else None,
+            "top_bans": ban_impacts[:3],
+            "all_card_impacts": ban_impacts
+        }
+
+    def build_duel_snipe_lineup(
+        self,
+        target_profile: Dict[str, Any],
+        target_battles: Optional[List[Dict[str, Any]]] = None
+    ) -> Dict[str, Any]:
+        """
+        Construye un Lineup de Duelo CRL (Best-of-3) con 3 mazos hard-counter que no repiten
+        ninguna carta entre si (24 cartas estrictamente unicas).
+        """
+        target_deck = target_profile.get("currentDeck", ["Knight", "Musketeer", "Hog Rider", "The Log", "Fireball", "Cannon", "Skeletons", "Ice Spirit"])
+        scouting = self.analyze_target_vulnerabilities(target_deck, target_battles)
+
+        target_win_con = target_deck[0]
+        best_wc_val = -1.0
+        for c in target_deck:
+            v = Card2VecEngine.get_card_vector(c)
+            if v[0] > best_wc_val:
+                best_wc_val = float(v[0])
+                target_win_con = c
+
+        full_catalog = self.META_SNIPE_CATALOG + self.DUEL_VARIANT_CATALOG
+        all_scored = self._evaluate_catalog_against_target(full_catalog, target_deck, scouting, target_win_con)
+
+        best_combo: Optional[Tuple[Dict[str, Any], Dict[str, Any], Dict[str, Any]]] = None
+        best_sum_wr = -1.0
+        for d1, d2, d3 in combinations(all_scored, 3):
+            s1, s2, s3 = set(d1["cards"]), set(d2["cards"]), set(d3["cards"])
+            if s1.isdisjoint(s2) and s1.isdisjoint(s3) and s2.isdisjoint(s3):
+                tot = d1["expected_win_rate_pct"] + d2["expected_win_rate_pct"] + d3["expected_win_rate_pct"]
+                if tot > best_sum_wr:
+                    best_sum_wr = tot
+                    best_combo = (d1, d2, d3)
+
+        duel_decks = list(best_combo) if best_combo else all_scored[:3]
+        unique_cards = {c for d in duel_decks for c in d["cards"]}
+        is_disjoint = (len(duel_decks) == 3 and len(unique_cards) == 24)
+
+        p1 = duel_decks[0]["expected_win_rate_pct"] / 100.0
+        p2 = duel_decks[1]["expected_win_rate_pct"] / 100.0
+        p3 = duel_decks[2]["expected_win_rate_pct"] / 100.0
+        series_wr = (p1 * p2) + (p1 * (1.0 - p2) * p3) + ((1.0 - p1) * p2 * p3)
+
+        return {
+            "format": "CRL Best-of-3 Duel (24 Cartas Unicas / 0 Repetidas)",
+            "is_strictly_disjoint": is_disjoint,
+            "unique_card_count": len(unique_cards),
+            "series_win_probability_pct": round(series_wr * 100.0, 1),
+            "duel_decks": duel_decks
+        }
+
+    def generate_snipe_recommendations(
+        self,
+        target_profile: Dict[str, Any],
+        target_battles: Optional[List[Dict[str, Any]]] = None,
+        user_current_deck: Optional[List[str]] = None
+    ) -> Dict[str, Any]:
+        """
+        Genera el reporte completo de Snipe contra un jugador especifico:
+        - Perfilado de vulnerabilidades.
+        - Top 3 Arquetipos / Mazos Hard-Counter con probabilidad de victoria y plan de juego.
+        - Recomendaciones de Cartas Tech para el mazo actual del usuario.
+        - Baneo Optimo (Keystone Ban) y Lineup de Duelo CRL Bo3 de 24 cartas disjuntas.
+        """
+        target_deck = target_profile.get("currentDeck", ["Knight", "Musketeer", "Hog Rider", "The Log", "Fireball", "Cannon", "Skeletons", "Ice Spirit"])
+        scouting = self.analyze_target_vulnerabilities(target_deck, target_battles)
+        vuln_tags = set(scouting["vulnerability_tags"])
+
+        target_win_con = target_deck[0]
+        best_wc_val = -1.0
+        for c in target_deck:
+            v = Card2VecEngine.get_card_vector(c)
+            if v[0] > best_wc_val:
+                best_wc_val = float(v[0])
+                target_win_con = c
+
+        ranked_counters = self._evaluate_catalog_against_target(
+            self.META_SNIPE_CATALOG, target_deck, scouting, target_win_con
+        )
 
         # 4. Recomendacion de Cartas Tech sobre el mazo actual del usuario
         tech_swaps = []
@@ -389,7 +576,6 @@ class TacticalSnipeRecommender:
             ]
             for tech_card, req_tag, reason_txt in tech_candidates:
                 if tech_card not in user_current_deck:
-                    # Buscar la carta mas reemplazable del mazo del usuario (misma categoria o coste similar)
                     subs = Card2VecEngine.find_substitutes(tech_card, top_k=8)
                     card_to_replace = user_current_deck[-1]
                     for s in subs:
@@ -406,6 +592,9 @@ class TacticalSnipeRecommender:
                     if len(tech_swaps) >= 3:
                         break
 
+        ban_recs = self.recommend_target_bans(target_deck, target_battles)
+        duel_lineup = self.build_duel_snipe_lineup(target_profile, target_battles)
+
         return {
             "target_name": target_profile.get("name", "Jugador Objetivo"),
             "target_tag": target_profile.get("tag", "#TAG"),
@@ -413,5 +602,7 @@ class TacticalSnipeRecommender:
             "target_tower_troop": target_profile.get("towerTroop", "Princess Tower"),
             "scouting_report": scouting,
             "top_snipe_decks": ranked_counters[:4],
-            "tech_card_swaps": tech_swaps
+            "tech_card_swaps": tech_swaps,
+            "target_ban_recommendations": ban_recs,
+            "crl_duel_lineup": duel_lineup
         }

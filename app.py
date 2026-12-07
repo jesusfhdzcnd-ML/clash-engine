@@ -3,6 +3,7 @@ import sys
 import math
 import json
 from datetime import datetime
+from typing import Dict, Any
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 
@@ -22,14 +23,30 @@ try:
         build_or_load_canonical_db, get_card, ClashPhysicsEngine,
         ClashMatchReviewer, ClashPlayerTracker, CardCycleTracker,
         ServerConstrainedMatchSimulator, WinProbabilityEngine, SkillRadarEngine,
-        Card2VecEngine, resolve_api_key,
-        AICheatIntegrityDetector, TacticalSnipeRecommender
+        Card2VecEngine, resolve_api_key
     )
 except ImportError:
     from clash_core.tracker import resolve_api_key
+
+try:
+    from clash_core.anti_cheat import AICheatIntegrityDetector
+except ImportError:
     AICheatIntegrityDetector = None
+
+try:
+    from clash_core.snipe_engine import TacticalSnipeRecommender
+except ImportError:
     TacticalSnipeRecommender = None
 
+try:
+    from clash_core.dossier import ExecutiveDossierBuilder
+except ImportError:
+    ExecutiveDossierBuilder = None
+
+try:
+    from clash_core.global_scanner import GlobalLeaderboardAIScanner
+except ImportError:
+    GlobalLeaderboardAIScanner = None
 
 try:
     from clash_core.balance import (
@@ -42,6 +59,11 @@ except ImportError:
     AutonomousBalanceOptimizer = None
     HistoricalPatchBacktester = None
     HISTORICAL_OFFICIAL_PATCHES = []
+
+try:
+    from clash_core.balance import MetagameNashEquilibriumSimulator
+except ImportError:
+    MetagameNashEquilibriumSimulator = None
 
 try:
     from clash_core.tracker import resolve_api_key
@@ -2394,6 +2416,52 @@ with tab_balance:
                     )
             else:
                 st.info("Módulos de calibración no disponibles.")
+
+        # SUB-PANEL: SIMULADOR DE EQUILIBRIO DE NASH DEL METAJUEGO (TEORIA DE JUEGOS EVOLUTIVA)
+        with st.expander("Simulador de Equilibrio de Nash del Metajuego (Dinámica del Replicador a 14 Días)", expanded=False):
+            if MetagameNashEquilibriumSimulator is not None:
+                nash_days = st.slider("Horizonte de Proyección Post-Parche (Días):", min_value=7, max_value=30, value=14, step=1, key="nash_days_slider")
+                nash_res = MetagameNashEquilibriumSimulator.project_patch_nash_shift(
+                    target_card=target_card,
+                    stat_to_tune=stat_choice,
+                    pct_adjustment=pct_adjustment,
+                    days=nash_days
+                )
+                n_c1, n_c2, n_c3, n_c4 = st.columns(4)
+                n_c1.metric("Entropía del Meta Pre", f"{nash_res['entropy_pre']:.3f}")
+                n_c2.metric("Entropía Proyectada", f"{nash_res['entropy_post']:.3f}", delta=f"{nash_res['delta_entropy']:+.4f}")
+                n_c3.metric("Arquetipo Ganador", nash_res["biggest_winner"]["short_label"], delta=f"{nash_res['biggest_winner']['delta_pp']:+.2f} pp")
+                n_c4.metric("Arquetipo Desplazado", nash_res["biggest_loser"]["short_label"], delta=f"{nash_res['biggest_loser']['delta_pp']:+.2f} pp")
+
+                if nash_res.get("butterfly_warning"):
+                    st.warning(nash_res["butterfly_warning"])
+
+                # Grafica comparativa Pre-Parche vs Proyeccion 14 Dias
+                shifts = nash_res["archetype_shifts"]
+                fig_nash, ax_nash = plt.subplots(figsize=(8.0, 3.6), facecolor="#0f172a")
+                ax_nash.set_facecolor("#0f172a")
+                x_n = list(range(len(shifts)))
+                w_bar = 0.36
+                pre_vals = [s["pre_share_pct"] for s in shifts]
+                post_vals = [s["post_share_pct"] for s in shifts]
+                labels_n = [s["short_label"] for s in shifts]
+
+                ax_nash.bar([i - w_bar / 2 for i in x_n], pre_vals, width=w_bar, color="#64748b", label="Meta Actual (Día 0)")
+                ax_nash.bar([i + w_bar / 2 for i in x_n], post_vals, width=w_bar, color="#06b6d4", label=f"Equilibrio Proyectado (Día {nash_days})")
+                ax_nash.set_xticks(x_n)
+                ax_nash.set_xticklabels(labels_n, color="#e2e8f0", fontsize=8.5, rotation=15)
+                ax_nash.set_ylabel("Cuota del Metajuego (%)", color="#94a3b8", fontsize=8.5)
+                ax_nash.tick_params(axis="y", colors="#94a3b8", labelsize=8)
+                ax_nash.spines["top"].set_visible(False)
+                ax_nash.spines["right"].set_visible(False)
+                ax_nash.spines["bottom"].set_color("#334155")
+                ax_nash.spines["left"].set_color("#334155")
+                ax_nash.grid(axis="y", color="#1e293b", linestyle="--", alpha=0.5)
+                ax_nash.legend(facecolor="#0f172a", edgecolor="#334155", labelcolor="#f8fafc", fontsize=8)
+                plt.tight_layout()
+                st.pyplot(fig_nash)
+            else:
+                st.info("Simulador de Equilibrio de Nash no disponible.")
     else:
         st.info("Inicializando catálogo de cartas...")
 
@@ -2846,184 +2914,555 @@ with tab_anticheat:
         opp_name_act = active_battle.get("opponent", {}).get("name", "Rival Activo")
         opp_tag_act = active_battle.get("opponent", {}).get("tag", "#OPP")
 
-        audit_mode_options = [
-            f"Jugador Seleccionado: {player_profile['name']} ({player_profile['tag']})",
-            f"Rival de la Batalla Activa: {opp_name_act} ({opp_tag_act})",
-            "Caso Forense 1: Agente Autónomo IA / Bot de Ladder (AlphaRoyale_Bot_094)",
-            "Caso Forense 2: Sospechoso de Overlay de Elixir & Auto-Punish (MacroPrecision_X)",
-            "Auditar otro Jugador en Vivo por Tag (#)"
-        ]
-
-        col_sel_ac, col_tag_ac = st.columns([2, 1])
-        with col_sel_ac:
-            selected_ac_mode = st.selectbox(
-                "Selecciona el sujeto o perfil a auditar:",
-                audit_mode_options,
-                key="ac_subject_selector"
-            )
-
-        ac_profile = player_profile
-        ac_battles = recent_battles
-        ac_target_flag = "user"
-
-        if "Rival de la Batalla Activa" in selected_ac_mode:
-            ac_profile = player_profile
-            ac_battles = [active_battle]
-            ac_target_flag = "opponent"
-        elif "Caso Forense 1" in selected_ac_mode:
-            bench = AICheatIntegrityDetector.BENCHMARK_SUSPECT_PROFILES["RL_BOT_AGENT_V4"]
-            ac_profile = bench["profile"]
-            ac_battles = bench["battles"]
-            ac_target_flag = "user"
-        elif "Caso Forense 2" in selected_ac_mode:
-            bench = AICheatIntegrityDetector.BENCHMARK_SUSPECT_PROFILES["OVERLAY_SCRIPT_SUSPECT"]
-            ac_profile = bench["profile"]
-            ac_battles = bench["battles"]
-            ac_target_flag = "user"
-        elif "Auditar otro Jugador" in selected_ac_mode:
-            with col_tag_ac:
-                custom_ac_tag = st.text_input(
-                    "Tag del Jugador a Auditar:",
-                    value="#2PP",
-                    placeholder="Ej. #2PP, #8L9L9GL...",
-                    key="ac_custom_tag_input"
-                )
-            if custom_ac_tag.strip():
-                ac_profile, _ = tracker.get_player_profile(custom_ac_tag.strip(), api_key=active_token)
-                ac_battles = tracker.get_player_battles(custom_ac_tag.strip(), player_name=ac_profile["name"], api_key=active_token)
-                ac_target_flag = "user"
-
-        ac_report = AICheatIntegrityDetector.analyze_player_integrity(
-            ac_profile,
-            ac_battles,
-            audit_target=ac_target_flag
+        ac_scope_mode = st.radio(
+            "Alcance del Análisis Forense Anti-Cheat:",
+            [
+                "Auditoría Completa de Perfil e Historial (6 Vectores + battleTime)",
+                "Auditoría Forense de Una Sola Partida (Aislada)",
+                "Rastreo Masivo Top Mundial (Top 1000+ para Supercell Fair Play)"
+            ],
+            horizontal=True,
+            key="ac_audit_scope_radio"
         )
 
-        # Banner de Veredicto Forense
-        prob_bot = ac_report["bot_probability_pct"]
-        risk_lvl = ac_report["risk_level"]
-        if risk_lvl == "CRITICO":
-            v_bg = "rgba(239, 68, 68, 0.16)"
-            v_border = "#ef4444"
-            v_color = "#f87171"
-        elif risk_lvl == "MODERADO":
-            v_bg = "rgba(245, 158, 11, 0.16)"
-            v_border = "#f59e0b"
-            v_color = "#fbbf24"
-        else:
-            v_bg = "rgba(16, 185, 129, 0.16)"
-            v_border = "#10b981"
-            v_color = "#34d399"
+        if "Top Mundial" in ac_scope_mode:
+            st.markdown("#### Rastreo Masivo del Top Mundial — Temporada Actual Path of Legends")
+            st.caption("Audita exclusivamente partidas de Path of Legends de la temporada en curso (/v1/players/{tag} y battlelog): precision robotica de elixirLeaked, cadenas back-to-back sin pausa, salto estacional de Elo, scripts auto-derank y Win-Trading pareado (sin contaminacion de estadisticas vitalicias).")
 
-        st.markdown(
-            f"""
-            <div style="background: {v_bg}; border: 1px solid {v_border}; border-radius: 12px; padding: 16px 20px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
-                <div>
-                    <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; color: {v_color}; font-weight: 700; text-transform: uppercase;">
-                        VEREDICTO DE INTEGRIDAD FORENSE — SUJETO: {ac_report['target_name']} ({ac_report['target_tag']})
-                    </div>
-                    <div style="font-size: 1.25rem; font-weight: 800; color: #ffffff; margin-top: 4px;">
-                        {ac_report['verdict']}
-                    </div>
-                </div>
-                <div style="text-align: right;">
-                    <div style="font-size: 0.75rem; color: #cbd5e1;">Índice de Probabilidad IA / Cheat</div>
-                    <div style="font-family: 'JetBrains Mono', monospace; font-size: 1.8rem; font-weight: 800; color: {v_color};">
-                        {prob_bot:.1f}%
-                    </div>
-                </div>
-            </div>
-            """,
-            unsafe_allow_html=True
-        )
+            if GlobalLeaderboardAIScanner is None:
+                st.info("Módulo GlobalLeaderboardAIScanner no disponible.")
+            else:
+                ws_dir = os.path.dirname(os.path.abspath(__file__))
+                report_json_path = os.path.join(ws_dir, "global_ai_scan_report.json")
+                report_csv_path = os.path.join(ws_dir, "supercell_fairplay_escalation.csv")
+                report_md_path = os.path.join(ws_dir, "supercell_fairplay_report.md")
 
-        # Metricas biometricas principales
-        tm = ac_report["telemetry_metrics"]
-        m_c1, m_c2, m_c3, m_c4, m_c5 = st.columns(5)
-        m_c1.metric(
-            "Varianza de Cadencia (CV)",
-            f"{tm['cv_inter_arrival']:.2f}",
-            delta="Normal >= 0.35" if tm["cv_inter_arrival"] >= 0.35 else "Robótico (< 0.25)",
-            delta_color="normal" if tm["cv_inter_arrival"] >= 0.35 else "inverse"
-        )
-        m_c2.metric(
-            "Entropía Espacial (H)",
-            f"{tm['shannon_spatial_entropy_bits']:.2f} bits",
-            delta=f"{int(tm['normalized_spatial_entropy']*100)}% diversidad"
-        )
-        m_c3.metric(
-            "Reacción Mínima",
-            f"{tm['min_reaction_time_ms']:.0f} ms",
-            delta="Humano (>= 280 ms)" if tm["min_reaction_time_ms"] >= 280 else "Sub-Humano",
-            delta_color="normal" if tm["min_reaction_time_ms"] >= 280 else "inverse"
-        )
-        m_c4.metric(
-            "Elixir Filtrado Medio",
-            f"{tm['avg_elixir_leaked']:.2f} gotas"
-        )
-        m_c5.metric(
-            "Castigos Ciegos (Overlay)",
-            f"{tm['blind_punish_detections']}",
-            delta="Limpio" if tm["blind_punish_detections"] == 0 else "Sospecha de Script",
-            delta_color="normal" if tm["blind_punish_detections"] == 0 else "inverse"
-        )
+                col_run1, col_run2, col_run3 = st.columns([1.2, 1.0, 1.8])
+                with col_run1:
+                    scan_target_count = st.selectbox(
+                        "Tamaño de Muestra Top Global:",
+                        [1000, 1500, 2000, 100, 50],
+                        index=0,
+                        key="global_scan_size_select"
+                    )
+                with col_run2:
+                    expand_opps_flag = st.checkbox(
+                        "Expandir >1000 vía oponentes PoL",
+                        value=(scan_target_count > 1000),
+                        key="global_scan_expand_cb"
+                    )
+                with col_run3:
+                    st.markdown("<div style='height: 26px;'></div>", unsafe_allow_html=True)
+                    launch_scan_btn = st.button(
+                        f"Ejecutar Rastreo en Vivo (Top {scan_target_count})",
+                        use_container_width=True,
+                        key="global_scan_launch_btn"
+                    )
 
-        st.markdown("---")
-        col_vec_chart, col_findings = st.columns([1.2, 1])
+                if launch_scan_btn:
+                    if not active_token:
+                        st.error("Se requiere un token válido de Supercell con IP autorizada para rastrear el Top Mundial.")
+                    else:
+                        prog_bar = st.progress(0.0, text="Obteniendo Ranking Global oficial de Path of Legends...")
+                        scanner = GlobalLeaderboardAIScanner(
+                            api_key=active_token,
+                            db_path=os.path.join(ws_dir, "global_ai_scan.db"),
+                            requests_per_sec=16.0
+                        )
 
-        with col_vec_chart:
-            st.subheader("Desglose de los 5 Vectores Forenses de Anomalía")
-            vecs = ac_report["vectors"]
-            fig_ac, ax_ac = plt.subplots(figsize=(6.5, 3.4), facecolor="#0f172a")
-            ax_ac.set_facecolor("#0f172a")
+                        def _ui_progress(done_n: int, total_n: int, tiers_map: dict):
+                            frac = min(1.0, done_n / max(1, total_n))
+                            prog_bar.progress(
+                                frac,
+                                text=f"Escaneando Top Mundial: {done_n}/{total_n} jugadores | Críticos prelim.: {tiers_map.get('CRITICO', 0)}"
+                            )
 
-            labels_v = list(vecs.keys())
-            values_v = list(vecs.values())
-            y_pos = list(range(len(labels_v)))
+                        scan_out = scanner.scan_global_top(
+                            max_players=int(scan_target_count),
+                            workers=8,
+                            expand_opponents=expand_opps_flag,
+                            resume=True,
+                            progress_callback=_ui_progress
+                        )
+                        if scan_out.get("error"):
+                            st.error(scan_out["error"])
+                        else:
+                            GlobalLeaderboardAIScanner.export_supercell_reports(scan_out, output_dir=ws_dir)
+                            st.session_state["global_ai_scan_cache"] = scan_out
+                            prog_bar.progress(1.0, text=f"Escaneo completado: {scan_out.get('cohort_size', 0)} perfiles auditados.")
+                            st.success(f"Rastreo completado en {scan_out.get('elapsed_seconds', 0)}s. Reportes actualizados para Supercell Fair Play.")
 
-            bar_cols_ac = [
-                "#ef4444" if v >= 65 else ("#f59e0b" if v >= 38 else "#10b981")
-                for v in values_v
-            ]
-            bars_ac = ax_ac.barh(y_pos, values_v, color=bar_cols_ac, height=0.55, edgecolor="white", linewidth=0.6)
-            ax_ac.axvline(65.0, color="#ef4444", linestyle="--", linewidth=1.2, label="Umbral Crítico Bot/IA (65%)")
-            ax_ac.axvline(38.0, color="#f59e0b", linestyle=":", linewidth=1.0, label="Umbral Sospecha (38%)")
+                # Cargar reporte masivo existente si existe en disco o session_state
+                global_data = st.session_state.get("global_ai_scan_cache")
+                if global_data is None and os.path.exists(report_json_path):
+                    try:
+                        with open(report_json_path, "r", encoding="utf-8") as fr:
+                            global_data = json.load(fr)
+                    except Exception:
+                        global_data = None
 
-            ax_ac.set_yticks(y_pos)
-            ax_ac.set_yticklabels(labels_v, color="#e2e8f0", fontsize=8.5, weight="bold")
-            ax_ac.set_xlim(0, 105)
-            ax_ac.set_xlabel("Nivel de Anomalía No-Humana (0 - 100)", color="#94a3b8", fontsize=8.5)
-            ax_ac.tick_params(axis="x", colors="#94a3b8", labelsize=8)
-            ax_ac.invert_yaxis()
-            ax_ac.spines["top"].set_visible(False)
-            ax_ac.spines["right"].set_visible(False)
-            ax_ac.spines["bottom"].set_color("#334155")
-            ax_ac.spines["left"].set_color("#334155")
-            ax_ac.grid(axis="x", color="#1e293b", linestyle="--", alpha=0.6)
+                if global_data and global_data.get("players"):
+                    tc = global_data.get("tier_counts", {})
+                    cc = global_data.get("category_counts", {})
+                    bl = global_data.get("baselines", {})
+                    st.caption(
+                        f"**Último Escaneo:** `{global_data.get('scan_timestamp_utc', 'N/A')}` | "
+                        f"**Temporada:** `{global_data.get('season_id', 'Actual')}` | "
+                        f"**Cohorte:** `{global_data.get('cohort_size', 0)}` jugadores | "
+                        f"**Mediana fuga PoL:** `{bl.get('median_elixir_leaked', 'N/A')} gotas` | "
+                        f"**Mediana cadena B2B:** `{bl.get('median_unbroken_chain', 'N/A')}` | "
+                        f"**Mediana re-cola B2B:** `{bl.get('median_b2b_requeue_pct', 'N/A')}%`"
+                    )
+                    if cc:
+                        st.caption(
+                            f"**Categorías Detectadas:** Candidatos IA=`{cc.get('AI_BOT_CANDIDATE', 0)}` | "
+                            f"Scripts Auto-Derank=`{cc.get('AUTO_DERANK_OR_SCRIPT', 0)}` | "
+                            f"Win-Trading=`{cc.get('PAIRWISE_WINTRADING', 0)}` | "
+                            f"Saltos Estacionales=`{cc.get('SEASONAL_SPIKE_OUTLIER', 0)}`"
+                        )
 
-            for bar_r, v_val in zip(bars_ac, values_v):
-                ax_ac.text(
-                    min(98.0, v_val + 2.0),
-                    bar_r.get_y() + bar_r.get_height() / 2.0,
-                    f"{v_val:.1f}%",
-                    va="center", ha="left", color="#f8fafc", fontsize=8, weight="bold"
-                )
+                    gk1, gk2, gk3, gk4 = st.columns(4)
+                    gk1.metric("CRITICO (Escalación Directa)", int(tc.get("CRITICO", 0)))
+                    gk2.metric("SOSPECHOSO (Watchlist)", int(tc.get("SOSPECHOSO", 0)))
+                    gk3.metric("MONITOREO (Outlier Menor)", int(tc.get("MONITOREO", 0)))
+                    gk4.metric("LIMPIO (Humano Orgánico)", int(tc.get("LIMPIO", 0)))
 
-            ax_ac.legend(loc="lower right", facecolor="#0f172a", edgecolor="#334155", labelcolor="#cbd5e1", fontsize=7.5)
-            plt.tight_layout()
-            st.pyplot(fig_ac)
+                    # Descarga directa de reportes para Supercell Fair Play
+                    st.markdown("**Exportación Oficial para Supercell Fair Play:**")
+                    dl_g1, dl_g2, dl_g3 = st.columns(3)
+                    if os.path.exists(report_csv_path):
+                        with dl_g1:
+                            with open(report_csv_path, "rb") as f_csv:
+                                st.download_button(
+                                    "Descargar CSV Escalación (.csv)",
+                                    data=f_csv.read(),
+                                    file_name="supercell_fairplay_escalation.csv",
+                                    mime="text/csv",
+                                    use_container_width=True,
+                                    key="dl_global_csv"
+                                )
+                    if os.path.exists(report_md_path):
+                        with dl_g2:
+                            with open(report_md_path, "rb") as f_md:
+                                st.download_button(
+                                    "Descargar Informe Supercell (.md)",
+                                    data=f_md.read(),
+                                    file_name="supercell_fairplay_report.md",
+                                    mime="text/markdown",
+                                    use_container_width=True,
+                                    key="dl_global_md"
+                                )
+                    if os.path.exists(report_json_path):
+                        with dl_g3:
+                            with open(report_json_path, "rb") as f_js:
+                                st.download_button(
+                                    "Descargar Telemetría Completa (.json)",
+                                    data=f_js.read(),
+                                    file_name="global_ai_scan_report.json",
+                                    mime="application/json",
+                                    use_container_width=True,
+                                    key="dl_global_json"
+                                )
 
-        with col_findings:
-            st.subheader("Dictamen Técnico y Evidencia Biométrica")
-            for idx_f, f_txt in enumerate(ac_report["forensic_findings"], 1):
-                if "Alerta" in f_txt or "anormalidad" in f_txt or "metronomica" in f_txt or "sub-humana" in f_txt or "Baja entropia" in f_txt:
-                    st.warning(f"**Hallazgo #{idx_f}:** {f_txt}")
+                    st.markdown("---")
+                    flt_c1, flt_c2, flt_c3 = st.columns([1.4, 1.0, 1.2])
+                    with flt_c1:
+                        tier_filter = st.multiselect(
+                            "Filtrar por Nivel de Riesgo:",
+                            ["CRITICO", "SOSPECHOSO", "MONITOREO", "LIMPIO"],
+                            default=["CRITICO", "SOSPECHOSO", "MONITOREO"],
+                            key="global_tier_filter"
+                        )
+                    with flt_c2:
+                        min_risk_val = st.slider(
+                            "Puntaje Mínimo de Riesgo IA:",
+                            min_value=0.0, max_value=95.0, value=32.0, step=2.0,
+                            key="global_min_risk_slider"
+                        )
+                    with flt_c3:
+                        search_global_q = st.text_input(
+                            "Buscar Nombre o Tag en Cohorte:",
+                            value="",
+                            placeholder="Ej. #20PURRGR2 o nombre...",
+                            key="global_search_q"
+                        ).strip().lower()
+
+                    all_players_g = global_data.get("players", [])
+                    filtered_g = [
+                        p for p in all_players_g
+                        if (not tier_filter or p.get("risk_tier") in tier_filter)
+                        and float(p.get("final_ai_risk_score", 0.0)) >= min_risk_val
+                        and (
+                            not search_global_q
+                            or search_global_q in str(p.get("name", "")).lower()
+                            or search_global_q in str(p.get("tag", "")).lower()
+                        )
+                    ]
+
+                    st.subheader(f"Perfiles Detectados ({len(filtered_g)} resultados filtrados — sin límite de corte)")
+                    if filtered_g:
+                        table_rows = [
+                            {
+                                "Rank": p.get("rank"),
+                                "Tag": p.get("tag"),
+                                "Jugador": p.get("name"),
+                                "Elo": p.get("elo_rating"),
+                                "Categoría": p.get("detection_category", "-"),
+                                "Nivel": p.get("risk_tier"),
+                                "Riesgo IA": p.get("final_ai_risk_score"),
+                                "PoL Temp.": p.get("season_pol_matches", p.get("matches_analyzed", 0)),
+                                "Fuga Media": p.get("mean_elixir_leaked"),
+                                "Cadena B2B": p.get("longest_unbroken_chain", 0),
+                                "Re-Cola %": p.get("b2b_requeue_pct", 0.0),
+                                "Salto Elo": p.get("elo_jump_vs_last", 0),
+                                "Evidencia Principal": " | ".join(p.get("evidence_flags", [])[:2])
+                            }
+                            for p in filtered_g
+                        ]
+                        st.dataframe(table_rows, use_container_width=True)
+
+                        # Grafica Scatter de Anomalias + Inspector Forense
+                        col_scat, col_insp = st.columns([1.2, 1.0])
+                        with col_scat:
+                            st.subheader("Mapa de Cohorte: Fuga de Elixir vs Cadena Consecutiva PoL")
+                            fig_sc, ax_sc = plt.subplots(figsize=(6.4, 3.8), facecolor="#0f172a")
+                            ax_sc.set_facecolor("#0f172a")
+                            tier_colors = {
+                                "LIMPIO": "#10b981",
+                                "MONITOREO": "#38bdf8",
+                                "SOSPECHOSO": "#f59e0b",
+                                "CRITICO": "#ef4444"
+                            }
+                            for tr_name, tr_col in tier_colors.items():
+                                pts = [p for p in all_players_g if p.get("risk_tier") == tr_name]
+                                if pts:
+                                    ax_sc.scatter(
+                                        [p.get("mean_elixir_leaked", 0.0) for p in pts],
+                                        [p.get("longest_unbroken_chain", p.get("active_hours_24h", 0)) for p in pts],
+                                        c=tr_col,
+                                        label=f"{tr_name} ({len(pts)})",
+                                        alpha=0.82 if tr_name != "LIMPIO" else 0.35,
+                                        s=42 if tr_name in ("CRITICO", "SOSPECHOSO") else 18,
+                                        edgecolors="white" if tr_name == "CRITICO" else "none",
+                                        linewidths=0.6
+                                    )
+                            ax_sc.set_xlabel("Fuga Media de Elixir en PoL Temporada Actual (Gotas)", color="#94a3b8", fontsize=8.5)
+                            ax_sc.set_ylabel("Cadena Consecutiva PoL Sin Pausa (Partidas)", color="#94a3b8", fontsize=8.5)
+                            ax_sc.tick_params(colors="#94a3b8", labelsize=8)
+                            ax_sc.spines["top"].set_visible(False)
+                            ax_sc.spines["right"].set_visible(False)
+                            ax_sc.spines["bottom"].set_color("#334155")
+                            ax_sc.spines["left"].set_color("#334155")
+                            ax_sc.grid(True, color="#1e293b", linestyle="--", alpha=0.5)
+                            ax_sc.legend(facecolor="#0f172a", edgecolor="#334155", labelcolor="#f8fafc", fontsize=7.5)
+                            plt.tight_layout()
+                            st.pyplot(fig_sc)
+
+                        with col_insp:
+                            st.subheader("Inspector Individual de Expediente")
+                            inspect_opts = [
+                                f"#{p['rank']} | {p['name']} ({p['tag']}) — {p.get('detection_category', p['risk_tier'])} [{p['risk_tier']} {p['final_ai_risk_score']}%]"
+                                for p in filtered_g
+                            ]
+                            sel_insp_idx = st.selectbox(
+                                "Inspeccionar cuenta seleccionada:",
+                                range(len(inspect_opts)),
+                                format_func=lambda i: inspect_opts[i],
+                                key="global_inspector_select"
+                            )
+                            insp_p = filtered_g[sel_insp_idx]
+                            st.markdown(
+                                f"**Cuenta:** `{insp_p['tag']}` ({insp_p['name']}) | **Clan:** {insp_p.get('clan_name', 'N/A')} | **Elo:** `{insp_p.get('elo_rating', 0)}`"
+                            )
+                            sig_dict = insp_p.get("signals", {})
+                            for s_k, s_v in sig_dict.items():
+                                st.caption(f"• **{s_k}:** `{s_v}/100`")
+                            st.markdown("**Evidencias Registradas en Servidor:**")
+                            for ev_f in insp_p.get("evidence_flags", []):
+                                st.warning(ev_f)
+                    else:
+                        st.info("Ningún jugador coincide con el filtro seleccionado. Ajusta el puntaje mínimo para ver toda la cohorte.")
                 else:
-                    st.info(f"**Evidencia #{idx_f}:** {f_txt}")
+                    st.info("Aún no hay un archivo `global_ai_scan_report.json` generado en este directorio. Pulsa el botón de arriba o ejecuta `python scan_top_global_ai.py --max-players 1000`.")
 
-            st.caption(
-                "**Nota Metodológica:** Los agentes de aprendizaje por refuerzo (RL-Bots) y scripts de farmeo carecen de fluctuación motora al arrastrar cartas en pantalla y exhiben cuentas con nula actividad de donaciones frente a miles de partidas."
+        elif "Una Sola Partida" in ac_scope_mode:
+            st.markdown("#### Auditoría Aislada de Una Sola Partida (Sin Sesgo Social de Cuenta)")
+            st.caption("Evalúa únicamente la telemetría intra-partida de una batalla específica: regularidad de cadencia, rigidez espacial, latencia sub-humana con filtro de Predicts humanos y castigos ciegos de elixir.")
+
+            single_match_sources = []
+            for idx_b, b_item in enumerate(recent_battles):
+                b_opp = b_item.get("opponent", {}).get("name", "Rival")
+                single_match_sources.append((f"Partida #{idx_b+1} del Perfil Activo: {b_item.get('result', '')} vs {b_opp}", b_item, player_profile.get("name", "Jugador")))
+            single_match_sources.append(("Partida Forense Benchmark 1: Bot IA (bot_sim_1 vs AlphaRoyale_Bot_094)", AICheatIntegrityDetector.BENCHMARK_SUSPECT_PROFILES["RL_BOT_AGENT_V4"]["battles"][0], "AlphaRoyale_Bot_094"))
+            single_match_sources.append(("Partida Forense Benchmark 2: Overlay Auto-Punish (ovr_sim_1 vs MacroPrecision_X)", AICheatIntegrityDetector.BENCHMARK_SUSPECT_PROFILES["OVERLAY_SCRIPT_SUSPECT"]["battles"][0], "MacroPrecision_X"))
+
+            col_sm1, col_sm2 = st.columns([2, 1])
+            with col_sm1:
+                sel_sm_idx = st.selectbox(
+                    "Elige la partida individual a auditar:",
+                    range(len(single_match_sources)),
+                    format_func=lambda i: single_match_sources[i][0],
+                    key="ac_single_match_selector"
+                )
+            with col_sm2:
+                sm_actor_choice = st.selectbox(
+                    "Sujeto dentro de la partida:",
+                    ["Ambos Jugadores (Comparativa Lado a Lado)", "Solo Jugador Principal", "Solo Rival"],
+                    key="ac_single_actor_selector"
+                )
+
+            _, chosen_battle_sm, chosen_pname_sm = single_match_sources[sel_sm_idx]
+            sm_target_arg = "both" if "Ambos" in sm_actor_choice else ("user" if "Principal" in sm_actor_choice else "opponent")
+            sm_res = AICheatIntegrityDetector.analyze_single_match_integrity(
+                chosen_battle_sm,
+                audit_target=sm_target_arg,
+                player_name=chosen_pname_sm
             )
+            st.session_state["last_single_match_anticheat"] = sm_res
+
+            def _render_single_side_card(rep: Dict[str, Any], label_prefix: str):
+                p_bot = rep["bot_probability_pct"]
+                r_lvl = rep["risk_level"]
+                bg_c = "rgba(239, 68, 68, 0.16)" if r_lvl == "CRITICO" else ("rgba(245, 158, 11, 0.16)" if r_lvl == "MODERADO" else "rgba(16, 185, 129, 0.16)")
+                bd_c = "#ef4444" if r_lvl == "CRITICO" else ("#f59e0b" if r_lvl == "MODERADO" else "#10b981")
+                tx_c = "#f87171" if r_lvl == "CRITICO" else ("#fbbf24" if r_lvl == "MODERADO" else "#34d399")
+
+                st.markdown(
+                    f"""
+                    <div style="background: {bg_c}; border: 1px solid {bd_c}; border-radius: 10px; padding: 14px 16px; margin-bottom: 10px;">
+                        <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: {tx_c}; font-weight: 700;">
+                            {label_prefix}: {rep['target_name']} ({rep['target_tag']})
+                        </div>
+                        <div style="font-size: 1.05rem; font-weight: 800; color: #ffffff; margin-top: 3px;">
+                            {rep['verdict']} — <span style="color: {tx_c};">{p_bot:.1f}%</span>
+                        </div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True
+                )
+                tm_s = rep["telemetry_metrics"]
+                s_m1, s_m2, s_m3, s_m4 = st.columns(4)
+                s_m1.metric("Cadencia CV", f"{tm_s['cv_inter_arrival']:.2f}")
+                s_m2.metric("Entropía (bits)", f"{tm_s['shannon_spatial_entropy_bits']:.2f}")
+                s_m3.metric("Reacción Mín.", f"{tm_s['min_reaction_time_ms']:.0f} ms")
+                s_m4.metric("Predicts Exentos", f"{tm_s.get('human_predicts_detected', 0)}")
+                for f_line in rep.get("forensic_findings", []):
+                    st.caption(f"• {f_line}")
+
+            if sm_res.get("audit_mode") == "SINGLE_MATCH_BOTH":
+                col_u_sm, col_o_sm = st.columns(2)
+                with col_u_sm:
+                    _render_single_side_card(sm_res["user_audit"], "JUGADOR PRINCIPAL")
+                with col_o_sm:
+                    _render_single_side_card(sm_res["opponent_audit"], "RIVAL")
+            else:
+                _render_single_side_card(sm_res, "SUJETO AUDITADO EN PARTIDA")
+
+            st.markdown("---")
+            st.subheader("Registro Forense Evento por Evento de la Partida")
+            ev_log = sm_res.get("event_forensic_log", [])
+            if ev_log:
+                formatted_log = [
+                    {
+                        "Segundo (t)": f"{row['t']:.2f}s",
+                        "Actor": "Jugador" if row["actor"] == "user" else "Rival",
+                        "Carta": row["card"],
+                        "Coordenada (X, Y)": f"({row['tile'][0]}, {row['tile'][1]})",
+                        "Latencia Respuesta": f"{row['reaction_ms']:.0f} ms" if row["reaction_ms"] is not None else "Iniciativa / N/A",
+                        "Clasificación Forense": row["classification"]
+                    }
+                    for row in ev_log
+                ]
+                st.dataframe(formatted_log, use_container_width=True)
+            else:
+                st.info("No hay eventos de despliegue registrados en esta partida para auditar.")
+        else:
+            audit_mode_options = [
+                f"Jugador Seleccionado: {player_profile['name']} ({player_profile['tag']})",
+                f"Rival de la Batalla Activa: {opp_name_act} ({opp_tag_act})",
+                "Caso Forense 1: Agente Autónomo IA / Bot de Ladder (AlphaRoyale_Bot_094)",
+                "Caso Forense 2: Sospechoso de Overlay de Elixir & Auto-Punish (MacroPrecision_X)",
+                "Auditar otro Jugador en Vivo por Tag (#)"
+            ]
+
+            col_sel_ac, col_tag_ac = st.columns([2, 1])
+            with col_sel_ac:
+                selected_ac_mode = st.selectbox(
+                    "Selecciona el sujeto o perfil a auditar:",
+                    audit_mode_options,
+                    key="ac_subject_selector"
+                )
+
+            ac_profile = player_profile
+            ac_battles = recent_battles
+            ac_target_flag = "user"
+
+            if "Rival de la Batalla Activa" in selected_ac_mode:
+                ac_profile = player_profile
+                ac_battles = [active_battle]
+                ac_target_flag = "opponent"
+            elif "Caso Forense 1" in selected_ac_mode:
+                bench = AICheatIntegrityDetector.BENCHMARK_SUSPECT_PROFILES["RL_BOT_AGENT_V4"]
+                ac_profile = bench["profile"]
+                ac_battles = bench["battles"]
+                ac_target_flag = "user"
+            elif "Caso Forense 2" in selected_ac_mode:
+                bench = AICheatIntegrityDetector.BENCHMARK_SUSPECT_PROFILES["OVERLAY_SCRIPT_SUSPECT"]
+                ac_profile = bench["profile"]
+                ac_battles = bench["battles"]
+                ac_target_flag = "user"
+            elif "Auditar otro Jugador" in selected_ac_mode:
+                with col_tag_ac:
+                    custom_ac_tag = st.text_input(
+                        "Tag del Jugador a Auditar:",
+                        value="#2PP",
+                        placeholder="Ej. #2PP, #8L9L9GL...",
+                        key="ac_custom_tag_input"
+                    )
+                if custom_ac_tag.strip():
+                    ac_profile, _ = tracker.get_player_profile(custom_ac_tag.strip(), api_key=active_token)
+                    ac_battles = tracker.get_player_battles(custom_ac_tag.strip(), player_name=ac_profile["name"], api_key=active_token)
+                    ac_target_flag = "user"
+
+            ac_report = AICheatIntegrityDetector.analyze_player_integrity(
+                ac_profile,
+                ac_battles,
+                audit_target=ac_target_flag
+            )
+            st.session_state["last_full_anticheat"] = ac_report
+
+            # Banner de Veredicto Forense
+            prob_bot = ac_report["bot_probability_pct"]
+            risk_lvl = ac_report["risk_level"]
+            if risk_lvl == "CRITICO":
+                v_bg = "rgba(239, 68, 68, 0.16)"
+                v_border = "#ef4444"
+                v_color = "#f87171"
+            elif risk_lvl == "MODERADO":
+                v_bg = "rgba(245, 158, 11, 0.16)"
+                v_border = "#f59e0b"
+                v_color = "#fbbf24"
+            else:
+                v_bg = "rgba(16, 185, 129, 0.16)"
+                v_border = "#10b981"
+                v_color = "#34d399"
+
+            st.markdown(
+                f"""
+                <div style="background: {v_bg}; border: 1px solid {v_border}; border-radius: 12px; padding: 16px 20px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                    <div>
+                        <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; color: {v_color}; font-weight: 700; text-transform: uppercase;">
+                            VEREDICTO DE INTEGRIDAD FORENSE — SUJETO: {ac_report['target_name']} ({ac_report['target_tag']})
+                        </div>
+                        <div style="font-size: 1.25rem; font-weight: 800; color: #ffffff; margin-top: 4px;">
+                            {ac_report['verdict']}
+                        </div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-size: 0.75rem; color: #cbd5e1;">Índice de Probabilidad IA / Cheat</div>
+                        <div style="font-family: 'JetBrains Mono', monospace; font-size: 1.8rem; font-weight: 800; color: {v_color};">
+                            {prob_bot:.1f}%
+                        </div>
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True
+            )
+
+            # Metricas biometricas principales + battleTime session cadence
+            tm = ac_report["telemetry_metrics"]
+            sq = ac_report.get("session_queue_telemetry", {})
+            m_c1, m_c2, m_c3, m_c4, m_c5, m_c6 = st.columns(6)
+            m_c1.metric(
+                "Varianza de Cadencia (CV)",
+                f"{tm['cv_inter_arrival']:.2f}",
+                delta="Normal >= 0.35" if tm["cv_inter_arrival"] >= 0.35 else "Robótico (< 0.25)",
+                delta_color="normal" if tm["cv_inter_arrival"] >= 0.35 else "inverse"
+            )
+            m_c2.metric(
+                "Entropía Espacial (H)",
+                f"{tm['shannon_spatial_entropy_bits']:.2f} bits",
+                delta=f"{int(tm['normalized_spatial_entropy']*100)}% diversidad"
+            )
+            m_c3.metric(
+                "Reacción Mínima",
+                f"{tm['min_reaction_time_ms']:.0f} ms",
+                delta="Humano (>= 280 ms)" if tm["min_reaction_time_ms"] >= 280 else "Sub-Humano",
+                delta_color="normal" if tm["min_reaction_time_ms"] >= 280 else "inverse"
+            )
+            m_c4.metric(
+                "Predicts Exentos",
+                f"{tm.get('human_predicts_detected', 0)}",
+                delta="Filtro Proactivo"
+            )
+            m_c5.metric(
+                "Castigos Ciegos",
+                f"{tm['blind_punish_detections']}",
+                delta="Limpio" if tm["blind_punish_detections"] == 0 else "Sospecha Overlay",
+                delta_color="normal" if tm["blind_punish_detections"] == 0 else "inverse"
+            )
+            m_c6.metric(
+                "Re-Cola battleTime",
+                f"{sq.get('avg_queue_sec', 0.0):.1f}s" if sq.get("has_official_timestamps") else "Sin TS",
+                delta="Tilt Humano" if sq.get("tilt_detected") else ("Bot 24/7" if sq.get("queue_anomaly_score", 0) >= 65 else "Orgánico")
+            )
+
+            st.markdown("---")
+            col_vec_chart, col_findings = st.columns([1.2, 1])
+
+            with col_vec_chart:
+                st.subheader("Desglose de los 6 Vectores Forenses de Anomalía")
+                vecs = ac_report["vectors"]
+                fig_ac, ax_ac = plt.subplots(figsize=(6.5, 3.8), facecolor="#0f172a")
+                ax_ac.set_facecolor("#0f172a")
+
+                labels_v = list(vecs.keys())
+                values_v = list(vecs.values())
+                y_pos = list(range(len(labels_v)))
+
+                bar_cols_ac = [
+                    "#ef4444" if v >= 65 else ("#f59e0b" if v >= 38 else "#10b981")
+                    for v in values_v
+                ]
+                bars_ac = ax_ac.barh(y_pos, values_v, color=bar_cols_ac, height=0.55, edgecolor="white", linewidth=0.6)
+                ax_ac.axvline(65.0, color="#ef4444", linestyle="--", linewidth=1.2, label="Umbral Crítico Bot/IA (65%)")
+                ax_ac.axvline(38.0, color="#f59e0b", linestyle=":", linewidth=1.0, label="Umbral Sospecha (38%)")
+
+                ax_ac.set_yticks(y_pos)
+                ax_ac.set_yticklabels(labels_v, color="#e2e8f0", fontsize=8.5, weight="bold")
+                ax_ac.set_xlim(0, 105)
+                ax_ac.set_xlabel("Nivel de Anomalía No-Humana (0 - 100)", color="#94a3b8", fontsize=8.5)
+                ax_ac.tick_params(axis="x", colors="#94a3b8", labelsize=8)
+                ax_ac.invert_yaxis()
+                ax_ac.spines["top"].set_visible(False)
+                ax_ac.spines["right"].set_visible(False)
+                ax_ac.spines["bottom"].set_color("#334155")
+                ax_ac.spines["left"].set_color("#334155")
+                ax_ac.grid(axis="x", color="#1e293b", linestyle="--", alpha=0.6)
+
+                for bar_r, v_val in zip(bars_ac, values_v):
+                    ax_ac.text(
+                        min(98.0, v_val + 2.0),
+                        bar_r.get_y() + bar_r.get_height() / 2.0,
+                        f"{v_val:.1f}%",
+                        va="center", ha="left", color="#f8fafc", fontsize=8, weight="bold"
+                    )
+
+                ax_ac.legend(loc="lower right", facecolor="#0f172a", edgecolor="#334155", labelcolor="#cbd5e1", fontsize=7.5)
+                plt.tight_layout()
+                st.pyplot(fig_ac)
+
+            with col_findings:
+                st.subheader("Dictamen Técnico y Evidencia Biométrica")
+                for idx_f, f_txt in enumerate(ac_report["forensic_findings"], 1):
+                    if "Alerta" in f_txt or "anormalidad" in f_txt or "metronomica" in f_txt or "sub-humana" in f_txt or "Baja entropia" in f_txt or "24/7" in f_txt:
+                        st.warning(f"**Hallazgo #{idx_f}:** {f_txt}")
+                    else:
+                        st.info(f"**Evidencia #{idx_f}:** {f_txt}")
+
+                st.caption(
+                    "**Nota Metodológica:** Los agentes de aprendizaje por refuerzo (RL-Bots) y scripts de farmeo carecen de fluctuación motora al arrastrar cartas en pantalla, re-encolan de forma mecánica en `battleTime` y exhiben cuentas con nula actividad de donaciones frente a miles de partidas."
+                )
     else:
         st.info("Módulo de auditoría de integridad no disponible.")
 
@@ -3219,6 +3658,100 @@ with tab_snipe:
                         f"• **Inyectar:** `{swap['add_tech_card']}`\n\n"
                         f"• **Impacto:** {swap['tactical_reason']}"
                     )
+
+        st.markdown("---")
+
+        # 4. Recomendador de Baneo Optimo (Target Ban CRL)
+        st.subheader("4. Calculadora de Baneo Óptimo en Torneo / CRL (Target Ban)")
+        ban_recs = snipe_report.get("target_ban_recommendations", {})
+        keystone = ban_recs.get("primary_keystone_ban")
+        if keystone:
+            st.error(
+                f"**CARTA PILAR A BANEAR (#1 KEYSTONE BAN): `{keystone['card']}`** "
+                f"(Prioridad: `{keystone['ban_priority_score']}/100` | Rol: `{keystone['role_label']}` | Caída de Sinergia: `-{keystone['synergy_drop_pts']} pts`)\n\n"
+                f"{keystone['ban_reason']}"
+            )
+            top_bans = ban_recs.get("top_bans", [])
+            if top_bans:
+                b_cols = st.columns(len(top_bans))
+                for idx_b, b_item in enumerate(top_bans):
+                    with b_cols[idx_b]:
+                        st.info(
+                            f"**Prioridad #{idx_b+1}: {b_item['card']}**\n\n"
+                            f"• Índice de Impacto: `{b_item['ban_priority_score']}/100`\n\n"
+                            f"• Rol: {b_item['role_label']}\n\n"
+                            f"• Caída Sinergia: `-{b_item['synergy_drop_pts']} pts`"
+                        )
+
+        st.markdown("---")
+
+        # 5. Lineup de Duelo CRL Best-of-3 (24 Cartas Unicas Disjuntas)
+        st.subheader("5. Lineup de Duelo CRL Best-of-3 (3 Mazos / 24 Cartas Sin Repetir)")
+        duel_info = snipe_report.get("crl_duel_lineup", {})
+        if duel_info and duel_info.get("duel_decks"):
+            d_m1, d_m2, d_m3 = st.columns(3)
+            d_m1.metric("Probabilidad de Ganar Serie Bo3", f"{duel_info['series_win_probability_pct']}%")
+            d_m2.metric("Cartas Únicas en Lineup", f"{duel_info['unique_card_count']} / 24")
+            d_m3.metric("Validación Regla CRL", "ESTRICTO (0 REPETIDAS)" if duel_info["is_strictly_disjoint"] else "CON SOLAPE")
+
+            duel_cols = st.columns(3)
+            for idx_d, d_deck in enumerate(duel_info["duel_decks"]):
+                with duel_cols[idx_d]:
+                    cards_str = " | ".join(d_deck["cards"])
+                    st.markdown(
+                        f"""
+                        <div style="background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 10px; padding: 12px 14px; height: 100%;">
+                            <div style="font-size: 0.78rem; color: #38bdf8; font-weight: 700;">MAZO DUELO #{idx_d+1} ({d_deck['expected_win_rate_pct']}% WR)</div>
+                            <div style="font-size: 0.95rem; font-weight: 800; color: #ffffff; margin: 4px 0;">{d_deck['name']}</div>
+                            <div style="font-size: 0.76rem; color: #cbd5e1; margin-bottom: 6px;">Torre: <strong>{d_deck['tower_troop']}</strong></div>
+                            <div style="font-size: 0.78rem; color: #94a3b8; line-height: 1.45;">{cards_str}</div>
+                        </div>
+                        """,
+                        unsafe_allow_html=True
+                    )
+
+        st.markdown("---")
+
+        # 6. Exportador de Dossier Ejecutivo de Scouting & Fair Play
+        st.subheader("6. Exportar Dossier Ejecutivo de Inteligencia (Scouting & Fair Play)")
+        if ExecutiveDossierBuilder is not None:
+            ac_for_dossier = st.session_state.get("last_full_anticheat")
+            if ac_for_dossier is None and AICheatIntegrityDetector is not None:
+                ac_for_dossier = AICheatIntegrityDetector.analyze_player_integrity(
+                    target_prof_snipe, target_battles_snipe, audit_target="user"
+                )
+            sm_for_dossier = st.session_state.get("last_single_match_anticheat")
+
+            dossier_payload = ExecutiveDossierBuilder.build_dossier_payload(
+                player_profile=target_prof_snipe,
+                active_battle=active_battle,
+                skill_radar=None,
+                anticheat_report=ac_for_dossier,
+                single_match_ac=sm_for_dossier,
+                snipe_report=snipe_report
+            )
+            dossier_md = ExecutiveDossierBuilder.render_markdown_dossier(dossier_payload)
+            dossier_json = json.dumps(dossier_payload, indent=2, ensure_ascii=False)
+
+            dl_c1, dl_c2 = st.columns(2)
+            with dl_c1:
+                st.download_button(
+                    label="Descargar Dossier Ejecutivo (.md)",
+                    data=dossier_md.encode("utf-8"),
+                    file_name=f"dossier_{target_prof_snipe.get('tag', 'player').lstrip('#')}.md",
+                    mime="text/markdown",
+                    use_container_width=True,
+                    key="snipe_download_md_btn"
+                )
+            with dl_c2:
+                st.download_button(
+                    label="Descargar Dossier Estructurado (.json)",
+                    data=dossier_json.encode("utf-8"),
+                    file_name=f"dossier_{target_prof_snipe.get('tag', 'player').lstrip('#')}.json",
+                    mime="application/json",
+                    use_container_width=True,
+                    key="snipe_download_json_btn"
+                )
     else:
         st.info("Inicializando motor de Snipe e inteligencia competitiva...")
 

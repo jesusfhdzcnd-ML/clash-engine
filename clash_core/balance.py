@@ -1,7 +1,9 @@
 import math
 from typing import Dict, List, Optional, Tuple, Any
+import numpy as np
 from .data_loader import get_card
 from .physics import ClashPhysicsEngine
+from .embeddings import Card2VecEngine
 
 class MultiTowerThreatAnalyzer:
     def __init__(self, db: dict):
@@ -825,4 +827,167 @@ class HistoricalPatchBacktester:
             "patches_analyzed": len(self.patches),
             "total_cards_evaluated": total_evals,
             "patch_reports": patch_results
+        }
+
+
+class MetagameNashEquilibriumSimulator:
+    """
+    Simulador de Equilibrio de Nash y Dinamica del Replicador (Teoria de Juegos Evolutiva).
+    Modela como un micro-ajuste en una carta perturba la matriz de pagos 8x8 entre los
+    8 arquetipos competitivos de Clash Royale y proyecta la redistribucion del meta a 14 dias.
+    """
+
+    ARCHETYPES = [
+        "Fast Cycle (2.6 / Ciclo Rapido)",
+        "Beatdown (Golem / Gigante / Lava)",
+        "Log Bait / Spell Bait (Cebo)",
+        "Bridge Spam (Presion Rapida)",
+        "Control / Counter-Attack (Pekka / Minero)",
+        "Siege (Asedio Ballesta / Mortero)",
+        "Split-Lane (Doble Carril / Cerdos)",
+        "Graveyard Control (Cementerio)"
+    ]
+
+    SHORT_LABELS = [
+        "Fast Cycle",
+        "Beatdown",
+        "Log Bait",
+        "Bridge Spam",
+        "Control",
+        "Siege",
+        "Split-Lane",
+        "Graveyard"
+    ]
+
+    # Matriz de pagos base (A_ij = Win Rate del arquetipo i contra el arquetipo j; A_ij + A_ji = 1.0)
+    BASE_PAYOFF_MATRIX = [
+        [0.50, 0.42, 0.54, 0.52, 0.48, 0.53, 0.49, 0.46],  # Fast Cycle
+        [0.58, 0.50, 0.47, 0.41, 0.46, 0.58, 0.53, 0.52],  # Beatdown
+        [0.46, 0.53, 0.50, 0.57, 0.45, 0.54, 0.46, 0.40],  # Log Bait
+        [0.48, 0.59, 0.43, 0.50, 0.47, 0.55, 0.52, 0.49],  # Bridge Spam
+        [0.52, 0.54, 0.55, 0.53, 0.50, 0.48, 0.49, 0.48],  # Control
+        [0.47, 0.42, 0.46, 0.45, 0.52, 0.50, 0.54, 0.47],  # Siege
+        [0.51, 0.47, 0.54, 0.48, 0.51, 0.46, 0.50, 0.53],  # Split-Lane
+        [0.54, 0.48, 0.60, 0.51, 0.52, 0.53, 0.47, 0.50],  # Graveyard
+    ]
+
+    # Distribucion empirica actual del metajuego Top Ladder (suma = 1.0)
+    BASE_META_SHARES = [0.165, 0.140, 0.155, 0.125, 0.145, 0.080, 0.095, 0.095]
+
+    @classmethod
+    def _compute_card_archetype_affinity(cls, card_name: str) -> np.ndarray:
+        """Mide mediante Card2Vec la afinidad normalizada (softmax) de la carta con cada arquetipo."""
+        card_vec = Card2VecEngine.get_card_vector(card_name)
+        sims = []
+        for arch in cls.ARCHETYPES:
+            raw = np.array(Card2VecEngine.ARCHETYPE_CENTROIDS[arch], dtype=np.float32)
+            n = np.linalg.norm(raw)
+            norm_arch = raw / n if n > 0 else raw
+            sims.append(float(np.dot(card_vec, norm_arch)))
+
+        max_s = max(sims)
+        exp_s = np.array([math.exp((s - max_s) * 14.0) for s in sims], dtype=np.float64)
+        aff = exp_s / np.sum(exp_s)
+        return aff
+
+    @classmethod
+    def project_patch_nash_shift(
+        cls,
+        target_card: str,
+        stat_to_tune: str,
+        pct_adjustment: float,
+        elasticity: float = 2.14,
+        days: int = 14
+    ) -> Dict[str, Any]:
+        """
+        Simula la evolucion del metajuego durante `days` dias mediante Dinamica del Replicador:
+        x_i(t+1) = x_i(t) * (1 + lr * ((A * x(t))_i - x(t)^T A x(t)))
+        """
+        days = max(1, min(60, int(days)))
+        effective_pct = -pct_adjustment if stat_to_tune == "hit_speed" else pct_adjustment
+        affinities = cls._compute_card_archetype_affinity(target_card)
+
+        A = np.array(cls.BASE_PAYOFF_MATRIX, dtype=np.float64)
+        n_arch = len(cls.ARCHETYPES)
+
+        # Perturbar matriz de pagos preservando simetria de suma cero (A_ij + A_ji = 1.0)
+        for i in range(n_arch):
+            # Escala realista de ventaja en Win Rate del arquetipo por cambio en carta clave
+            delta_i = (effective_pct / 100.0) * elasticity * float(affinities[i]) * 0.55
+            for j in range(n_arch):
+                if i == j:
+                    continue
+                new_val = min(0.80, max(0.20, A[i, j] + delta_i))
+                A[i, j] = new_val
+                A[j, i] = 1.0 - new_val
+
+        shares = np.array(cls.BASE_META_SHARES, dtype=np.float64)
+        shares = shares / np.sum(shares)
+        pre_shares = shares.copy()
+
+        def _shannon(p: np.ndarray) -> float:
+            return round(-sum(float(v) * math.log2(float(v)) for v in p if v > 1e-9), 4)
+
+        entropy_pre = _shannon(pre_shares)
+
+        trajectory_by_day: List[Dict[str, Any]] = [
+            {"day": 0, **{cls.SHORT_LABELS[i]: round(float(shares[i]) * 100.0, 2) for i in range(n_arch)}}
+        ]
+
+        lr = 1.8
+        for day_idx in range(1, days + 1):
+            fitness = A @ shares
+            avg_fit = float(np.dot(shares, fitness))
+            shares = shares * (1.0 + lr * (fitness - avg_fit))
+            shares = np.clip(shares, 0.015, 0.85)
+            shares = shares / np.sum(shares)
+            trajectory_by_day.append({
+                "day": day_idx,
+                **{cls.SHORT_LABELS[i]: round(float(shares[i]) * 100.0, 2) for i in range(n_arch)}
+            })
+
+        entropy_post = _shannon(shares)
+        archetype_shifts = []
+        for i in range(n_arch):
+            pre_pct = round(float(pre_shares[i]) * 100.0, 2)
+            post_pct = round(float(shares[i]) * 100.0, 2)
+            diff_pp = round(post_pct - pre_pct, 2)
+            archetype_shifts.append({
+                "archetype": cls.ARCHETYPES[i],
+                "short_label": cls.SHORT_LABELS[i],
+                "card_affinity_pct": round(float(affinities[i]) * 100.0, 1),
+                "pre_share_pct": pre_pct,
+                "post_share_pct": post_pct,
+                "delta_pp": diff_pp
+            })
+
+        biggest_winner = max(archetype_shifts, key=lambda x: x["delta_pp"])
+        biggest_loser = min(archetype_shifts, key=lambda x: x["delta_pp"])
+        max_post_share = max(archetype_shifts, key=lambda x: x["post_share_pct"])
+
+        butterfly_warning = None
+        if max_post_share["post_share_pct"] >= 26.0:
+            butterfly_warning = (
+                f"ALERTA DE EFECTO MARIPOSA: El ajuste proyecta que '{max_post_share['short_label']}' alcance "
+                f"{max_post_share['post_share_pct']}% del metajuego al dia {days}, generando riesgo de polarizacion."
+            )
+        elif abs(biggest_winner["delta_pp"]) >= 3.5 or abs(biggest_loser["delta_pp"]) >= 3.5:
+            butterfly_warning = (
+                f"DESPLAZAMIENTO SIGNIFICATIVO: '{biggest_winner['short_label']}' gana {biggest_winner['delta_pp']:+.2f} pp "
+                f"mientras '{biggest_loser['short_label']}' cede {biggest_loser['delta_pp']:+.2f} pp tras {days} dias."
+            )
+
+        return {
+            "target_card": target_card,
+            "stat_to_tune": stat_to_tune,
+            "pct_adjustment": pct_adjustment,
+            "days_projected": days,
+            "entropy_pre": entropy_pre,
+            "entropy_post": entropy_post,
+            "delta_entropy": round(entropy_post - entropy_pre, 4),
+            "biggest_winner": biggest_winner,
+            "biggest_loser": biggest_loser,
+            "butterfly_warning": butterfly_warning,
+            "archetype_shifts": archetype_shifts,
+            "trajectory_by_day": trajectory_by_day
         }
