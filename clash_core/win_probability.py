@@ -4,15 +4,14 @@ from typing import Dict, List, Optional, Any
 
 class WinProbabilityEngine:
     """
-    Motor Estadistico de Probabilidad de Victoria Continua (Win Probability Model) y
-    Win Probability Added (WPA) de Grado Transmision CRL (Clash Royale League).
+    CRL Broadcast-Grade Continuous Win Probability Model & Win Probability Added (WPA) Engine.
 
-    Calcula la probabilidad instantanea de victoria W(t) en cada segundo t en [0.0, 1.0]
-    en funcion de:
-    1. Diferencial relativo de HP de torres (King y Princess Towers).
-    2. Diferencial de elixir en mano (E_user - E_opp) ponderado por fase (1x, 2x, 3x).
-    3. Tiempo restante de combate (t_rem) como factor de amplificacion sigmoidal.
-    4. Ventaja de rotacion de cartas (Win condition activa vs hard-counter en mano rival).
+    Computes instantaneous win probability W(t) at every second t in [0.0, 1.0]
+    based on:
+    1. Normalized tower HP differential (King and Princess Towers).
+    2. In-hand elixir differential (E_user - E_opp) weighted by game phase (1x, 2x, 3x).
+    3. Remaining battle time (t_rem) as a sigmoidal urgency amplifier.
+    4. Card cycle advantage (ready win condition vs hard-counter in opponent hand).
     """
 
     BASE_PRINCESS_HP = 3052.0
@@ -32,22 +31,22 @@ class WinProbabilityEngine:
         win_condition_advantage: float = 0.0
     ) -> float:
         """
-        Calcula la probabilidad de victoria esperada W(t) para el jugador usuario.
-        Retorna un valor flotante en el rango [0.001, 0.999].
+        Computes expected win probability W(t) for the player.
+        Returns a float in range [0.001, 0.999].
         """
-        # 1. Condiciones terminales absolutas
+        # 1. Absolute terminal conditions
         if user_crowns >= 3:
             return 0.999
         if opp_crowns >= 3:
             return 0.001
 
-        # Si el tiempo expiro y hay diferencia de coronas
+        # If time expired with crown differential
         if t >= duration:
             if user_crowns > opp_crowns:
                 return 0.999
             elif opp_crowns > user_crowns:
                 return 0.001
-            # Si estan empatados en coronas al final, gana quien tenga menor HP en una torre
+            # On crown tie at expiration, lower tower HP differential decides
             hp_diff = user_hp_total - opp_hp_total
             if hp_diff > 50:
                 return 0.999
@@ -55,21 +54,21 @@ class WinProbabilityEngine:
                 return 0.001
             return 0.500
 
-        # 2. Factor temporal de urgencia (alpha_t)
-        # Conforme t se acerca al final, las ventajas de HP se vuelven irreversibles
+        # 2. Time-amplified urgency factor (alpha_t)
+        # As t approaches expiration, HP leads become increasingly irreversible
         time_progress = min(1.0, max(0.0, t / max(60.0, duration)))
         urgency_factor = 1.0 + 2.8 * (time_progress ** 2)
 
-        # 3. Diferencial de HP normalizado
+        # 3. Normalized HP differential
         max_theoretical_hp = (cls.BASE_PRINCESS_HP * 2) + cls.BASE_KING_HP
         hp_delta = (user_hp_total - opp_hp_total) / max_theoretical_hp
         
-        # Penalizacion extra por perdida de torres (coronas concedidas)
+        # Extra penalty for lost towers (conceded crowns)
         crown_delta = float(user_crowns - opp_crowns)
         effective_hp_component = (hp_delta * 3.2) + (crown_delta * 1.8)
 
-        # 4. Diferencial de elixir normalizado
-        # En elixir simple (1x) una gota vale mas que en triple (3x)
+        # 4. Normalized elixir differential
+        # In single elixir (1x) 1 drop carries higher leverage than in triple (3x)
         if t < 120.0:
             elixir_weight = 0.28
         elif t < 180.0:
@@ -80,17 +79,17 @@ class WinProbabilityEngine:
         elixir_delta = max(-10.0, min(10.0, user_elixir - opp_elixir))
         effective_elixir_component = elixir_delta * elixir_weight
 
-        # 5. Factor tactico de ciclo (Win condition lista sin counter rival)
+        # 5. Tactical cycle factor (win condition ready without opponent counter)
         effective_cycle_component = win_condition_advantage * 0.40
 
-        # 6. Funcion Logit combinada
+        # 6. Combined Logit function
         logit = (
             (effective_hp_component * urgency_factor) +
             effective_elixir_component +
             effective_cycle_component
         )
 
-        # Acotar logit para evitar overflow numerico
+        # Clamp logit to prevent numerical overflow
         logit = max(-6.0, min(6.0, logit))
         win_prob = 1.0 / (1.0 + math.exp(-logit))
 
@@ -103,14 +102,14 @@ class WinProbabilityEngine:
         eval_timeline: List[dict]
     ) -> List[dict]:
         """
-        Genera la linea de tiempo continua de WPA segundo a segundo, integrando
-        daños a torres, variaciones de elixir y eventos tacticos.
+        Generates a continuous second-by-second WPA timeline integrating
+        tower damage, elixir swings, and tactical events.
         """
         duration = float(match_data.get("duration_seconds", 180.0))
         player_crowns = int(match_data.get("player_crowns", 0))
         opp_crowns = int(match_data.get("opponent_crowns", 0))
 
-        # HP iniciales
+        # Initial HP
         user_p1_hp = cls.BASE_PRINCESS_HP
         user_p2_hp = cls.BASE_PRINCESS_HP
         user_king_hp = cls.BASE_KING_HP
@@ -119,7 +118,7 @@ class WinProbabilityEngine:
         opp_p2_hp = cls.BASE_PRINCESS_HP
         opp_king_hp = cls.BASE_KING_HP
 
-        # Si match_data trae los HP finales oficiales del servidor, usarlos para calibrar
+        # If match_data provides official final server HP, use it to calibrate
         final_server_king = match_data.get("server_king_tower_hp")
         if final_server_king is not None:
             user_king_hp = float(final_server_king)
@@ -130,7 +129,7 @@ class WinProbabilityEngine:
             time_key = round(float(ev.get("time", ev.get("t", 0.0))), 1)
             events_by_time.setdefault(time_key, []).append(ev)
 
-        # Mapear eval_timeline por tiempo
+        # Index eval_timeline by timestamp
         eval_by_time = {}
         for ev in eval_timeline:
             time_key = round(float(ev.get("time", ev.get("t", 0.0))), 1)
@@ -141,14 +140,14 @@ class WinProbabilityEngine:
         user_elixir = 5.0
         opp_elixir = 5.0
 
-        sample_rate = 1.0  # Muestra cada 1 segundo
+        sample_rate = 1.0  # Sample every 1 second
         current_t = 0.0
 
         curr_user_crowns = 0
         curr_opp_crowns = 0
 
         while current_t <= duration + 0.1:
-            # Tasa de regeneracion oficial
+            # Official elixir generation rates
             if current_t < 120.0:
                 regen = sample_rate / 2.8
             elif current_t < 180.0:
@@ -159,7 +158,7 @@ class WinProbabilityEngine:
             user_elixir = min(10.0, user_elixir + regen)
             opp_elixir = min(10.0, opp_elixir + regen)
 
-            # Procesar eventos en la ventana de tiempo
+            # Process events inside the time window
             matched_events = []
             for t_ev, ev_list in events_by_time.items():
                 if abs(t_ev - current_t) < 0.6:
@@ -174,7 +173,7 @@ class WinProbabilityEngine:
                 else:
                     opp_elixir = max(0.0, opp_elixir - cost)
 
-                # Dano a torres
+                # Tower damage
                 if "tower_damage" in ev:
                     td = ev["tower_damage"]
                     tgt = td.get("target", "")
@@ -204,7 +203,7 @@ class WinProbabilityEngine:
                         if opp_king_hp == 0.0:
                             curr_user_crowns = 3
 
-            # Evaluar jugadas del eval_timeline en este punto
+            # Evaluate plays from eval_timeline at current timestamp
             eval_entry = eval_by_time.get(round(current_t, 1))
             if eval_entry:
                 if eval_entry.get("brilliant"):
@@ -232,9 +231,9 @@ class WinProbabilityEngine:
 
             narrative = ""
             if delta_wpa >= 0.12:
-                narrative = f"[GAME-CHANGER POSITIVO] Aumento de probabilidad de victoria (+{round(delta_wpa * 100, 1)}% WPA)."
+                narrative = f"[POSITIVE GAME-CHANGER] Win probability surge (+{round(delta_wpa * 100, 1)}% WPA)."
             elif delta_wpa <= -0.12:
-                narrative = f"[GAME-CHANGER NEGATIVO] Quiebre critico de partida ({round(delta_wpa * 100, 1)}% WPA)."
+                narrative = f"[NEGATIVE GAME-CHANGER] Critical match swing ({round(delta_wpa * 100, 1)}% WPA)."
 
             wpa_timeline.append({
                 "time": round(current_t, 1),
@@ -260,11 +259,11 @@ class WinProbabilityEngine:
     @classmethod
     def compute_wpa_summary(cls, wpa_timeline: List[dict]) -> dict:
         """
-        Calcula resumen ejecutivo de impacto WPA:
-        - MVP Decision (+ mayor WPA)
-        - Worst Blunder (- mayor perdida de WPA)
-        - Game Changers totales
-        - Promedio de control de partida
+        Computes executive WPA impact summary:
+        - MVP Decision (+ highest WPA)
+        - Fatal Blunder (- largest WPA loss)
+        - Total Game Changers
+        - Average Match Control Dominance
         """
         if not wpa_timeline:
             return {
@@ -278,7 +277,7 @@ class WinProbabilityEngine:
         probs = [p["win_probability_pct"] for p in wpa_timeline]
         avg_prob = round(sum(probs) / len(probs), 1)
 
-        # Tiempo que el jugador mantuvo >= 55% de probabilidad
+        # Time player maintained >= 55% win probability
         control_frames = sum(1 for p in probs if p >= 55.0)
         dominance_pct = round((control_frames / len(probs)) * 100.0, 1)
 

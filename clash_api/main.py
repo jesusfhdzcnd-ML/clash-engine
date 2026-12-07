@@ -7,19 +7,19 @@ from .routers import review, balance, cards, intelligence
 app = FastAPI(
     title="Clash Royale Analytics & Tactical Engine API",
     description="""
-    API REST de alto rendimiento para analitica cuantitativa de Clash Royale:
-    1. **Game Review & Blunder Detection**: Auditoria tactica de partidas jugada a jugada estilo Chess.com.
-    2. **Game Balance, Nash Equilibrium & Patch Simulator**: Simulacion predictiva de parches multi-carta y dinamica evolutiva del metajuego.
-    3. **Autonomous Meta Radar**: Escaneo de salud del meta, Z-scores y watchlist de balance acotada por hard breakpoints.
-    4. **Breakpoints & Card Stats**: Fichas tecnicas canonicas oficiales e interacciones de supervivencia frente a hechizos.
-    5. **Anti-Cheat Forensics & Snipe Intelligence**: Deteccion de bots/IA (perfil completo y partida individual), CRL Bans y Snipe Bo3.
+    High-throughput REST API for quantitative Clash Royale analytics:
+    1. **Game Review & Blunder Detection**: Chess.com CAPS2-style play-by-play tactical match auditing.
+    2. **Game Balance, Nash Equilibrium & Patch Simulator**: Multi-card patch simulation and evolutionary metagame dynamics.
+    3. **Autonomous Meta Radar**: Live meta health scan, Z-scores, and balance watchlist constrained by hard breakpoints.
+    4. **Breakpoints & Card Stats**: Canonical card stat sheets and spell survival breakpoint audits.
+    5. **Anti-Cheat Forensics & Snipe Intelligence**: AI/Bot detection (full profile and isolated single match), CRL Bans, and Bo3 Snipe lineups.
     """,
     version="2.0.0",
     docs_url="/docs",
     redoc_url="/redoc"
 )
 
-# Habilitar CORS para permitir consumo desde apps moviles (React Native/Expo) y web dashboards
+# Enable CORS for mobile clients (React Native/Expo) and web dashboards
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -28,7 +28,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Incluir routers
+# Register API routers
 app.include_router(review.router)
 app.include_router(balance.router)
 app.include_router(cards.router)

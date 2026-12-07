@@ -85,7 +85,7 @@ class ClashPhysicsEngine:
                 next_tower += tower_cadence
             t += dt
 
-        winner = card_a["name"] if alive_a > 0 and alive_b <= 0 else (card_b["name"] if alive_b > 0 and alive_a <= 0 else "Empate")
+        winner = card_a["name"] if alive_a > 0 and alive_b <= 0 else (card_b["name"] if alive_b > 0 and alive_a <= 0 else "Draw")
         cost_a, cost_b = card_a["elixir"], card_b["elixir"]
 
         if winner == card_a["name"]:

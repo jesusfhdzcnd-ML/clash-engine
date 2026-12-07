@@ -35,14 +35,14 @@ SPELL_BASE_DAMAGE = {
 }
 
 ABILITIES_REGISTRY = {
-    "Golden Knight": {"ability_name": "Dashing Dash", "elixir_cost": 1, "max_uses_per_deployment": 1, "max_uses": 1, "duration": 0.0, "ability_type": "chain_dash", "special_value": 360, "description": "Embestida en cadena que ataca hasta 10 objetivos."},
-    "Archer Queen": {"ability_name": "Cloaking Cape", "elixir_cost": 1, "max_uses_per_deployment": 1, "max_uses": 1, "duration": 3.0, "ability_type": "invisibility_burst_dps", "special_value": 3.0, "description": "Invisibilidad y triplica cadencia."},
-    "Skeleton King": {"ability_name": "Soul Summoning", "elixir_cost": 2, "max_uses_per_deployment": 1, "max_uses": 1, "duration": 4.0, "ability_type": "soul_graveyard", "special_value": 16, "description": "Invoca entre 6 y 16 esqueletos."},
-    "Mighty Miner": {"ability_name": "Explosive Escape", "elixir_cost": 1, "max_uses_per_deployment": 1, "max_uses": 1, "duration": 0.0, "ability_type": "tunnel_bomb_swap", "special_value": 400, "description": "Bomba de 400 DMG y viaja por tunel."},
-    "Monk": {"ability_name": "Pensive Protection", "elixir_cost": 1, "max_uses_per_deployment": 1, "max_uses": 1, "duration": 4.0, "ability_type": "projectile_reflection", "special_value": 80, "description": "Reduce 80% dano y refleja proyectiles."},
-    "Little Prince": {"ability_name": "Royal Rescue", "elixir_cost": 3, "max_uses_per_deployment": 1, "max_uses": 1, "duration": 0.0, "ability_type": "summon_guardian", "special_value": 2.5, "description": "Invoca a la Guardiana con empuje."},
-    "Goblinstein": {"ability_name": "Lightning Link", "elixir_cost": 2, "max_uses_per_deployment": 1, "max_uses": 1, "duration": 3.0, "ability_type": "chain_lightning_arc", "special_value": 350, "description": "Arco electrico continuo entre Doctor y Monstruo."},
-    "Boss Bandit": {"ability_name": "Asalto Veloz", "elixir_cost": 1, "max_uses_per_deployment": 2, "max_uses": 2, "duration": 0.0, "ability_type": "invulnerable_dash", "special_value": 320, "description": "Embestida veloz e invulnerable con 2 usos por despliegue."}
+    "Golden Knight": {"ability_name": "Dashing Dash", "elixir_cost": 1, "max_uses_per_deployment": 1, "max_uses": 1, "duration": 0.0, "ability_type": "chain_dash", "special_value": 360, "description": "Chain dash hitting up to 10 consecutive targets."},
+    "Archer Queen": {"ability_name": "Cloaking Cape", "elixir_cost": 1, "max_uses_per_deployment": 1, "max_uses": 1, "duration": 3.0, "ability_type": "invisibility_burst_dps", "special_value": 3.0, "description": "Grants invisibility and triples attack speed."},
+    "Skeleton King": {"ability_name": "Soul Summoning", "elixir_cost": 2, "max_uses_per_deployment": 1, "max_uses": 1, "duration": 4.0, "ability_type": "soul_graveyard", "special_value": 16, "description": "Summons between 6 and 16 skeletons."},
+    "Mighty Miner": {"ability_name": "Explosive Escape", "elixir_cost": 1, "max_uses_per_deployment": 1, "max_uses": 1, "duration": 0.0, "ability_type": "tunnel_bomb_swap", "special_value": 400, "description": "Drops a 400 DMG bomb and burrows to the opposite lane."},
+    "Monk": {"ability_name": "Pensive Protection", "elixir_cost": 1, "max_uses_per_deployment": 1, "max_uses": 1, "duration": 4.0, "ability_type": "projectile_reflection", "special_value": 80, "description": "Reduces incoming damage by 80% and reflects projectiles."},
+    "Little Prince": {"ability_name": "Royal Rescue", "elixir_cost": 3, "max_uses_per_deployment": 1, "max_uses": 1, "duration": 0.0, "ability_type": "summon_guardian", "special_value": 2.5, "description": "Summons Guardienne with knockback wave."},
+    "Goblinstein": {"ability_name": "Lightning Link", "elixir_cost": 2, "max_uses_per_deployment": 1, "max_uses": 1, "duration": 3.0, "ability_type": "chain_lightning_arc", "special_value": 350, "description": "Continuous lightning arc between Doctor and Monster."},
+    "Boss Bandit": {"ability_name": "Getaway Grenade", "elixir_cost": 1, "max_uses_per_deployment": 2, "max_uses": 2, "duration": 0.0, "ability_type": "invulnerable_dash", "special_value": 320, "description": "Rapid invulnerable dash with up to 2 charges per deployment."}
 }
 
 HEROES_REGISTRY = {

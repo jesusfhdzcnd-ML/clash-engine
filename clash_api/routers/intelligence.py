@@ -22,8 +22,8 @@ snipe_recommender = TacticalSnipeRecommender(db, physics)
 @router.post("/anticheat/audit")
 def audit_player_anticheat_endpoint(request: AntiCheatAuditRequest) -> Dict[str, Any]:
     """
-    Ejecuta la auditoria forense completa de 6 vectores (cadencia, entropia espacial,
-    latencia sub-humana con filtro de predicts, overlay de elixir, huella social y battleTime).
+    Executes the full 6-vector forensic audit (cadence, spatial entropy,
+    sub-human latency with predict exemption, elixir overlay punish, social footprint, and battleTime).
     """
     return AICheatIntegrityDetector.analyze_player_integrity(
         profile=request.profile,
@@ -35,7 +35,7 @@ def audit_player_anticheat_endpoint(request: AntiCheatAuditRequest) -> Dict[str,
 @router.post("/anticheat/single-match")
 def audit_single_match_anticheat_endpoint(request: SingleMatchAntiCheatRequest) -> Dict[str, Any]:
     """
-    Audita de forma aislada UNA SOLA PARTIDA para detectar bots o scripts sin sesgo social de cuenta.
+    Performs an isolated single-match forensic audit for bots or scripts without account-level social bias.
     """
     return AICheatIntegrityDetector.analyze_single_match_integrity(
         battle=request.battle,
@@ -47,8 +47,8 @@ def audit_single_match_anticheat_endpoint(request: SingleMatchAntiCheatRequest) 
 @router.post("/snipe/recommend")
 def recommend_snipe_endpoint(request: SnipeRecommendRequest) -> Dict[str, Any]:
     """
-    Analiza las vulnerabilidades del objetivo y retorna el Top de mazos Hard-Counter 1c1,
-    la carta optima a banear (Keystone Ban) y el Lineup disjunto CRL Bo3 (24 cartas unicas).
+    Scouts target deck vulnerabilities and returns top 1v1 Hard-Counter decks,
+    optimal Keystone Ban card, and disjoint CRL Bo3 Duel Lineup (24 unique cards).
     """
     return snipe_recommender.generate_snipe_recommendations(
         target_profile=request.target_profile,
@@ -60,8 +60,8 @@ def recommend_snipe_endpoint(request: SnipeRecommendRequest) -> Dict[str, Any]:
 @router.post("/analytics/wpa-radar")
 def analytics_wpa_radar_endpoint(request: WpaRadarRequest) -> Dict[str, Any]:
     """
-    Computa la curva continua de Win Probability Added (WPA), el Radar 5D de habilidad
-    y la clasificacion latente Card2Vec (16D) para una partida y mazo.
+    Computes the continuous Win Probability Added (WPA) timeline, 5D Skill Radar,
+    and 16D Card2Vec archetype/synergy classification for a match and deck.
     """
     m_data = request.match_data
     review_report = reviewer.analyze_match(m_data)

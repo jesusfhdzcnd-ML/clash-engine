@@ -2,7 +2,7 @@
 
 [![CI Build](https://img.shields.io/badge/build-passing-brightgreen.svg)]()
 [![Python Version](https://img.shields.io/badge/python-3.11%2B-blue.svg)]()
-[![Test Suite](https://img.shields.io/badge/tests-43%20passed%20(100%25)-success.svg)]()
+[![Test Suite](https://img.shields.io/badge/tests-52%20passed%20(100%25)-success.svg)]()
 [![Supercell API](https://img.shields.io/badge/Supercell%20API-v1%20Compatible-orange.svg)]()
 [![Docker Ready](https://img.shields.io/badge/docker-ready-blue.svg)]()
 [![License](https://img.shields.io/badge/license-MIT-green.svg)]()
@@ -87,8 +87,23 @@ flowchart TD
 - Empirical metagame elasticity modeling ($\eta = \frac{|\%\Delta \text{PickRate}|}{|\%\Delta \text{Stat}|} \approx 2.14\times$) and 100.0% directional detection accuracy across historical nerfs and buffs.
 
 ### Pillar 8: Forensic AI/Bot Integrity Detector & Tactical Snipe Engine (`clash_core/anti_cheat.py`, `clash_core/snipe_engine.py`)
-- **Fair Play & Anti-Cheat Telemetry (`AICheatIntegrityDetector`):** Evaluates 5 orthogonal biometric and account vectors (Inter-arrival cadence coefficient of variation $\text{CV}_{\Delta t}$, 2D Shannon spatial entropy $H_{\text{spatial}}$, sub-human reaction latency, blind elixir-punish overlay detection, and organic social footprint) with an integrated **Proactive Human Predict Discriminator** to prevent false positives on high-skill pre-placed spells.
+- **Fair Play & Anti-Cheat Telemetry (`AICheatIntegrityDetector`):** Evaluates 6 orthogonal biometric and account vectors (inter-arrival cadence CV, 2D Shannon spatial entropy, sub-human reaction latency, blind elixir-punish overlay detection, organic social footprint, and queue/tilt cadence) with an integrated **Proactive Human Predict Discriminator** to prevent false positives on high-skill pre-placed spells.
 - **Competitive Snipe Recommender (`TacticalSnipeRecommender`):** Combines 16D `Card2VecEngine` vulnerability scouting with `ClashPhysicsEngine` 1v1 combat simulations to rank hard-counter archetypes, generate step-by-step tactical gameplans, and recommend single-card Tech swaps.
+
+### Pillar 9: Longitudinal Top 10,000 Path of Legends Fair Play Auditor (`clash_core/global_scanner.py`, `clash_core/season_tracker.py`, `track_season_top10k.py`, `scan_top_global_ai.py`)
+- **Zero-Duplicate SQLite WAL Match Ledger (`SeasonLongAITracker`):** Continuously tracks up to 10,000 ranked Path of Legends players (Global Top 1,000 + top 50 country boards) across an entire active season, enforcing a composite primary key `{season_id}|{player_tag}|{battle_time_sec_utc}|{opp_tag}` (`INSERT OR IGNORE`) to prevent duplicate match inflation across sweeps.
+- **Strict Active-Season Isolation:** Excludes `clanMate`, `friendly`, `2v2`, `TeamVsTeam`, and prior seasons via the official monthly `09:00:00 UTC` season boundary plus a 15-minute League-7 rollover guard, and removes lifetime metrics (`YearsPlayed`, career donations) so veteran accounts running vision/RL bots cannot hide behind account age.
+- **Robust Empirical Cohort Calibration (Median / MAD):** Benchmarks every player dynamically against empirical cohort medians (`elixirLeaked`, unbroken back-to-back chains, `<=360s` requeue rate, multi-day 24h/48h circadian density, and seasonal Elo spikes) to surface `CRITICAL`, `SUSPICIOUS`, `WATCHLIST`, and `CLEAN` classifications.
+
+### Published Fair Play Audit Datasets (Uncapped Server Telemetry)
+- **Season `2026-11` End-of-Season Audit (`9,476` active players / `237,862` unique PoL matches):**
+  - [season_reports/2026-11/supercell_season_2026-11_report.md](season_reports/2026-11/supercell_season_2026-11_report.md)
+  - [season_reports/2026-11/supercell_season_2026-11_escalation.csv](season_reports/2026-11/supercell_season_2026-11_escalation.csv)
+- **Season `2026-12` Day-1 Opening Audit (`3,621` active players / `38,208` unique PoL matches):**
+  - [season_reports/2026-12/supercell_season_2026-12_report.md](season_reports/2026-12/supercell_season_2026-12_report.md)
+  - [season_reports/2026-12/supercell_season_2026-12_escalation.csv](season_reports/2026-12/supercell_season_2026-12_escalation.csv)
+- **Top Global Snapshot (`1,453` players):**
+  - [supercell_fairplay_report.md](supercell_fairplay_report.md) | [supercell_fairplay_escalation.csv](supercell_fairplay_escalation.csv)
 
 ---
 
@@ -143,7 +158,7 @@ uvicorn clash_api.main:app --host 0.0.0.0 --port 8000 --reload
 
 ## 5. Verification & Test Suite
 
-The engine includes **43 unit and integration tests** covering cycle queues, spatial blunders, 3-slot evolution isolation, WPA bounds, radar dimensions, Card2Vec embeddings, historical patch calibration, AI/Bot forensic detection, and tactical snipe recommendations:
+The engine includes **52 unit and integration tests** covering cycle queues, spatial blunders, 3-slot evolution isolation, WPA bounds, radar dimensions, Card2Vec embeddings, historical patch calibration, AI/Bot forensic detection, longitudinal Top 10,000 tracking, and tactical snipe recommendations:
 
 ```bash
 # Execute complete test suite
@@ -154,7 +169,7 @@ python benchmarks/benchmark_engine.py
 ```
 
 ```
-Ran 43 tests in 8.942s
+Ran 52 tests in 9.8s
 
 OK
 ```

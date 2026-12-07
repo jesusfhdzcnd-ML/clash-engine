@@ -11,7 +11,7 @@ physics = ClashPhysicsEngine(db)
 
 @router.get("/", response_model=List[Dict[str, Any]])
 def list_cards_endpoint():
-    """Lista todas las cartas registradas en el catalogo canonico con elixir, tipo y rareza."""
+    """Lists all cards registered in the canonical catalog with elixir, type, and rarity."""
     seen = set()
     cards_list = []
     for k, c in db.items():
@@ -32,17 +32,17 @@ def list_cards_endpoint():
 @router.get("/{card_name}", response_model=CardStatsResponse)
 def get_card_stats_endpoint(card_name: str, level: int = 11):
     """
-    Devuelve la ficha tecnica canonica oficial de una carta para un nivel dado (por defecto 11),
-    incluyendo sus puntos de quiebre exactos frente a los principales hechizos del juego.
+    Returns the canonical stat sheet of a card at a given level (default 11),
+    including exact breakpoints against the game's core spells.
     """
     card = get_card(db, card_name)
     if not card:
-        raise HTTPException(status_code=404, detail=f"Carta '{card_name}' no encontrada en la base canónica.")
+        raise HTTPException(status_code=404, detail=f"Card '{card_name}' not found in canonical database.")
         
     lvl_str = str(level)
     st = card.get("stats_by_level", {}).get(lvl_str, {})
     
-    # Evaluar interacciones con hechizos si es tropa con vida
+    # Evaluate spell breakpoints if troop has HP
     spell_inter = {}
     if st.get("hp", 0) > 0:
         spells_to_test = ["Fireball", "The Log", "Zap", "Arrows", "Rocket", "Lightning", "Poison"]
@@ -50,11 +50,11 @@ def get_card_stats_endpoint(card_name: str, level: int = 11):
             res = physics.simulate_spell(sp, card["name"], level=level)
             if res:
                 if res["kills_outright"]:
-                    verdict = "ELIMINACION DIRECTA (One-shot kill)"
+                    verdict = "ONE-SHOT KILL"
                 elif res["leaves_at_one_tower_shot"]:
-                    verdict = f"1 TIRO DE TORRE ({res['remaining_hp']} HP restante)"
+                    verdict = f"1 TOWER SHOT LEFT ({res['remaining_hp']} HP remaining)"
                 else:
-                    verdict = f"SOBREVIVE ({res['remaining_hp']} HP restante)"
+                    verdict = f"SURVIVES ({res['remaining_hp']} HP remaining)"
                 spell_inter[sp] = verdict
 
     return CardStatsResponse(

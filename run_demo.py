@@ -1,8 +1,8 @@
 """
-Demostración Interactiva del Motor `clash_core`.
-Ejecuta los dos pilares:
-1. Soporte a la Decisión de Balance (Simulador Multi-Carta + Optimizador de Watchlist).
-2. Revisor Táctico de Partidas (Chess.com Game Review con detección de Blunders y Fugas).
+Interactive Demonstration of the `clash_core` Engine.
+Executes two core pillars:
+1. Balance Decision Support (Multi-Card Patch Simulator + Watchlist Optimizer).
+2. Tactical Match Reviewer (Chess.com CAPS2 Game Review with Blunder & Leak Detection).
 """
 
 import sys
@@ -20,11 +20,11 @@ def main():
     print("      CLASH ROYALE CORE ANALYTICS & GAME ENGINE (2026 META)       ")
     print("==================================================================\n")
 
-    # 1. Cargar base canónica y motores
-    print("[1/4] Inicializando Capa Canónica y Motor Físico...")
+    # 1. Load canonical database and physics engine
+    print("[1/4] Initializing Canonical Card Layer and Physics Engine...")
     db = build_or_load_canonical_db()
     physics = ClashPhysicsEngine(db)
-    print("      -> Base de datos cargada (8 Campeones, 17 Héroes, 42 Evos, 5 Tropas de Torre).\n")
+    print("      -> Canonical database loaded (8 Champions, 17 Heroes, 42 Evos, 5 Tower Troops).\n")
 
     meta_weights = {
         "Knight": 0.32, "Mini P.E.K.K.A.": 0.18, "Musketeer": 0.20,
@@ -33,35 +33,35 @@ def main():
         "Goblins": 0.20, "Archers": 0.15, "Skeletons": 0.30
     }
 
-    # 2. PILAR 1: Simulación de Parche Multi-Carta y Detección de Daño Colateral
-    print("[2/4] PILAR 1: Simulando Parche de Balance Multi-Carta...")
+    # 2. PILLAR 1: Multi-Card Patch Simulation & Collateral Impact Detection
+    print("[2/4] PILLAR 1: Simulating Multi-Card Balance Patch...")
     patch_simulator = MultiCardPatchSimulator(physics)
     patch_proposal = {
-        "Knight": {"damage_per_hit": 8.0},          # Buff: +8% daño al Caballero
-        "Musketeer": {"hp": -5.0},                 # Nerf: -5% vida a la Mosquetera
-        "Mini P.E.K.K.A.": {"damage_per_hit": -4.0} # Nerf: -4% daño al Mini PEKKA
+        "Knight": {"damage_per_hit": 8.0},           # Buff: +8% Knight damage
+        "Musketeer": {"hp": -5.0},                   # Nerf: -5% Musketeer HP
+        "Mini P.E.K.K.A.": {"damage_per_hit": -4.0}  # Nerf: -4% Mini P.E.K.K.A. damage
     }
     roster = ["Knight", "Mini P.E.K.K.A.", "Musketeer", "Valkyrie", "Hog Rider", "P.E.K.K.A"]
     patch_report = patch_simulator.simulate_balance_patch(patch_proposal, roster, meta_weights, with_tower=True)
 
-    print(f"\n      {'Carta':<16} | {'Estado':<12} | {'Desplazamiento Elixir':<22} | {'Flips'}")
+    print(f"\n      {'Card':<16} | {'Status':<12} | {'Elixir Shift':<22} | {'Flips'}")
     print("      " + "-" * 62)
     for cname, rep in sorted(patch_report.items(), key=lambda x: x[1]['weighted_elixir_shift'], reverse=True):
-        status = "MODIFICADA" if rep["is_directly_patched"] else "COLATERAL"
-        print(f"      {cname:<16} | {status:<12} | {rep['weighted_elixir_shift']:+0.4f} gotas/partida   | {len(rep['matchup_flips'])}")
+        status = "PATCHED" if rep["is_directly_patched"] else "COLLATERAL"
+        print(f"      {cname:<16} | {status:<12} | {rep['weighted_elixir_shift']:+0.4f} drops/match    | {len(rep['matchup_flips'])}")
 
-    # 3. PILAR 1B: Optimizador Autónomo de Balance y Watchlist
-    print("\n[3/4] PILAR 1B: Auditoría Automática de Salud del Metajuego (Watchlist)...")
+    # 3. PILLAR 1B: Autonomous Balance Optimizer & Watchlist
+    print("\n[3/4] PILLAR 1B: Automated Metagame Health Audit (Watchlist)...")
     optimizer = AutonomousBalanceOptimizer(physics, meta_weights)
     watchlist, mean_eff, std_eff = optimizer.scan_meta_health(roster)
-    print(f"      Media del Meta: {mean_eff:+0.3f} gotas | Desviación Estándar: {std_eff:0.3f}\n")
-    print(f"      {'Carta':<16} | {'Eficiencia':<14} | {'Z-Score':<8} | {'Veredicto'}")
+    print(f"      Meta Mean: {mean_eff:+0.3f} drops | Std Dev: {std_eff:0.3f}\n")
+    print(f"      {'Card':<16} | {'Efficiency':<14} | {'Z-Score':<8} | {'Verdict'}")
     print("      " + "-" * 54)
     for w in watchlist[:5]:
-        print(f"      {w['card']:<16} | {w['efficiency_score']:+0.4f} gotas  | {w['z_score']:+0.2f}    | {w['status']}")
+        print(f"      {w['card']:<16} | {w['efficiency_score']:+0.4f} drops  | {w['z_score']:+0.2f}    | {w['status']}")
 
-    # 4. PILAR 2: Analizador Táctico de Partidas (Game Review & Blunders)
-    print("\n[4/4] PILAR 2: Analizador Táctico de Partidas (Game Review)...")
+    # 4. PILLAR 2: Tactical Match Reviewer (Game Review & Blunders)
+    print("\n[4/4] PILLAR 2: Tactical Match Reviewer (Game Review)...")
     reviewer = ClashMatchReviewer(physics)
     sample_match = {
         "player_name": "Chuy", "opponent_name": "Pro_Player",
@@ -73,23 +73,23 @@ def main():
         ]
     }
     review_result = reviewer.analyze_match(sample_match)
-    print(f"\n      -> Puntuación de Precisión Táctica: {review_result['tactical_accuracy_pct']}%\n")
-    print("      Resumen de Decisiones:")
+    print(f"\n      -> Tactical Accuracy Score: {review_result['tactical_accuracy_pct']}%\n")
+    print("      Decision Summary:")
     for k, v in review_result["summary"].items():
         print(f"         * {k:<18}: {v}")
 
     if review_result["blunders"]:
-        print("\n      [!] Errores Graves (Blunders) Detectados:")
+        print("\n      [!] Severe Errors (Blunders) Detected:")
         for b in review_result["blunders"]:
             print(f"         * [{b['time']}s] {b['type']}: {b['description']}")
 
     if review_result["leaks"]:
-        print("\n      [!] Fugas de Elixir Detectadas:")
+        print("\n      [!] Elixir Leaks Detected:")
         for l in review_result["leaks"]:
-            print(f"         * [{l['time']}s] Estuviste {l['seconds_at_cap']}s al tope de 10 de elixir (Regalaste {l['leaked_elixir']} gotas al rival)")
+            print(f"         * [{l['time']}s] Sat {l['seconds_at_cap']}s at 10 elixir cap ({l['leaked_elixir']} drops leaked to opponent)")
 
     print("\n==================================================================")
-    print("           DEMOSTRACIÓN FINALIZADA CON ÉXITO AL 100%              ")
+    print("               DEMONSTRATION COMPLETED SUCCESSFULLY (100%)        ")
     print("==================================================================")
 
 if __name__ == "__main__":

@@ -2,14 +2,14 @@ import unittest
 import sys
 import os
 
-# Configurar path
+# Configure path
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from app import analyze_player_deck_and_evolutions, CARD_ICONS_AND_COSTS, EVO_CYCLES_MAP
 
 class TestDeckEvolutionDisplay(unittest.TestCase):
     def setUp(self):
-        # Mazo con múltiples cartas que pueden evolucionar (Knight, Archers, Firecracker, Tesla, Skeletons)
+        # Deck with multiple evolvable cards (Knight, Archers, Firecracker, Tesla, Skeletons)
         self.sample_deck = [
             "Knight", "Archers", "Firecracker", "The Log",
             "Fireball", "Hog Rider", "Tesla", "Skeletons"
@@ -18,7 +18,7 @@ class TestDeckEvolutionDisplay(unittest.TestCase):
             "Archer Queen", "Golden Knight", "Mighty Miner", "Monk",
             "Little Prince", "Skeleton King", "Goblinstein", "Boss Bandit"
         ]
-        # Mazo del usuario real con Héroe Bowler y 2 Evoluciones (Snowball, Musketeer)
+        # Real user deck with Hero Bowler and 2 Evolutions (Snowball, Musketeer)
         self.live_user_cards = [
             {"name": "Giant Snowball", "evolutionLevel": 1, "rarity": "common"},
             {"name": "Bowler", "evolutionLevel": 2, "iconUrls": {"heroMedium": "http://example.com/hero.png"}, "rarity": "epic"},
@@ -29,7 +29,7 @@ class TestDeckEvolutionDisplay(unittest.TestCase):
             {"name": "Graveyard", "rarity": "legendary"},
             {"name": "Guards", "rarity": "epic"}
         ]
-        # Mazo rival con 6 cartas evolucionables pero solo 2 equipadas (Bats, Skeleton Barrel)
+        # Opponent deck with 6 evolvable cards but only 2 equipped (Bats, Skeleton Barrel)
         self.live_opp_cards = [
             {"name": "Bats", "evolutionLevel": 1, "rarity": "common"},
             {"name": "Bandit", "rarity": "legendary"},
@@ -47,7 +47,7 @@ class TestDeckEvolutionDisplay(unittest.TestCase):
         self.assertEqual(len(stats["deck"]), 8)
         self.assertGreater(stats["avg_elixir"], 0.0)
         self.assertIsNone(stats["hero"])
-        # No debe exceder las 2 evoluciones oficiales
+        # Must not exceed the 2 official evolutions
         self.assertEqual(len(stats["evolutions"]), 2)
 
     def test_champion_detection(self):
@@ -55,7 +55,7 @@ class TestDeckEvolutionDisplay(unittest.TestCase):
         stats = analyze_player_deck_and_evolutions(self.champion_deck, events, curr_t=0.0, is_user=True)
         self.assertIsNotNone(stats["hero"])
         self.assertEqual(stats["hero"]["name"], "Archer Queen")
-        self.assertEqual(stats["hero"]["card_type"], "Campeón")
+        self.assertEqual(stats["hero"]["card_type"], "Champion")
         self.assertEqual(stats["hero"]["cost"], 5)
         self.assertEqual(stats["hero"]["ability_cost"], 1)
 
@@ -65,14 +65,14 @@ class TestDeckEvolutionDisplay(unittest.TestCase):
         self.assertIsNotNone(stats["hero"])
         self.assertEqual(stats["hero"]["name"], "Hero Bowler")
         self.assertEqual(stats["hero"]["card_name"], "Bowler")
-        self.assertEqual(stats["hero"]["card_type"], "Héroe")
+        self.assertEqual(stats["hero"]["card_type"], "Hero")
         self.assertEqual(stats["hero"]["cost"], 5)
-        self.assertEqual(stats["hero"]["ability_name"], "Lanzamiento Sísmico")
+        self.assertEqual(stats["hero"]["ability_name"], "Seismic Throw")
         self.assertEqual(stats["hero"]["ability_cost"], 2)
 
     def test_active_evolutions_strictly_max_2_slots(self):
         events = []
-        # El rival tiene 6 cartas evolucionables pero solo 2 con evolutionLevel == 1
+        # Opponent has 6 evolvable cards but only 2 with evolutionLevel == 1
         opp_stats = analyze_player_deck_and_evolutions(self.live_opp_cards, events, curr_t=0.0, is_user=False)
         self.assertEqual(len(opp_stats["evolutions"]), 2)
         evo_names = [e["card"] for e in opp_stats["evolutions"]]
@@ -82,7 +82,7 @@ class TestDeckEvolutionDisplay(unittest.TestCase):
         self.assertNotIn("Wall Breakers", evo_names)
         self.assertNotIn("Dart Goblin", evo_names)
 
-        # Para el mazo del usuario (Giant Snowball y Musketeer son evos, Bowler es Hero)
+        # For the user deck (Giant Snowball and Musketeer are evos, Bowler is Hero)
         user_stats = analyze_player_deck_and_evolutions(self.live_user_cards, events, curr_t=0.0, is_user=True)
         self.assertEqual(len(user_stats["evolutions"]), 2)
         user_evo_names = [e["card"] for e in user_stats["evolutions"]]
@@ -90,7 +90,7 @@ class TestDeckEvolutionDisplay(unittest.TestCase):
         self.assertNotIn("Bowler", user_evo_names)
 
     def test_evolution_rotation_progression(self):
-        # Knight y Archers son las primeras 2 evos en sample_deck
+        # Knight and Archers are the first 2 evos in sample_deck
         events = [
             {"time": 10.0, "card": "Knight", "cost": 3, "is_user": True},
             {"time": 25.0, "card": "Knight", "cost": 3, "is_user": True},
@@ -98,39 +98,39 @@ class TestDeckEvolutionDisplay(unittest.TestCase):
             {"time": 55.0, "card": "Archers", "cost": 3, "is_user": True},
         ]
         
-        # En t = 5.0 (ningún despliegue)
+        # At t = 5.0 (no deployments)
         st_t5 = analyze_player_deck_and_evolutions(self.sample_deck, events, curr_t=5.0, is_user=True)
         knight_t5 = next(e for e in st_t5["evolutions"] if e["card"] == "Knight")
         self.assertEqual(knight_t5["plays_so_far"], 0)
         self.assertFalse(knight_t5["is_ready"])
 
-        # En t = 15.0 (Knight jugado 1 vez -> EVO LISTA)
+        # At t = 15.0 (Knight played once -> EVO READY)
         st_t15 = analyze_player_deck_and_evolutions(self.sample_deck, events, curr_t=15.0, is_user=True)
         knight_t15 = next(e for e in st_t15["evolutions"] if e["card"] == "Knight")
         self.assertEqual(knight_t15["plays_so_far"], 1)
         self.assertTrue(knight_t15["is_ready"])
 
-        # En t = 30.0 (Knight jugado 2 veces -> Reinicia ciclo)
+        # At t = 30.0 (Knight played twice -> cycle resets)
         st_t30 = analyze_player_deck_and_evolutions(self.sample_deck, events, curr_t=30.0, is_user=True)
         knight_t30 = next(e for e in st_t30["evolutions"] if e["card"] == "Knight")
         self.assertEqual(knight_t30["plays_so_far"], 2)
         self.assertFalse(knight_t30["is_ready"])
 
-        # Archers en t = 45.0 (1 vez -> Ciclo 1/2)
+        # Archers at t = 45.0 (once -> Cycle 1/2)
         st_t45 = analyze_player_deck_and_evolutions(self.sample_deck, events, curr_t=45.0, is_user=True)
         archers_t45 = next(e for e in st_t45["evolutions"] if e["card"] == "Archers")
         self.assertEqual(archers_t45["plays_so_far"], 1)
         self.assertFalse(archers_t45["is_ready"])
         self.assertEqual(archers_t45["current_cycle"], 1)
 
-        # Archers en t = 60.0 (2 veces -> EVO LISTA)
+        # Archers at t = 60.0 (twice -> EVO READY)
         st_t60 = analyze_player_deck_and_evolutions(self.sample_deck, events, curr_t=60.0, is_user=True)
         archers_t60 = next(e for e in st_t60["evolutions"] if e["card"] == "Archers")
         self.assertEqual(archers_t60["plays_so_far"], 2)
         self.assertTrue(archers_t60["is_ready"])
 
     def test_triple_slot_concurrent_hero_champion_evolution(self):
-        """Verifica que un mazo con Evolucion (Musketeer), Heroe (Dark Prince) y Campeon (Monk) reconozca los 3 slots simultaneamente."""
+        """Verifies that a deck with an Evolution (Musketeer), Hero (Dark Prince) and Champion (Monk) recognizes all 3 slots simultaneously."""
         rival_cards = [
             {"name": "Musketeer", "evolutionLevel": 1, "rarity": "rare"},
             {"name": "Dark Prince", "evolutionLevel": 2, "iconUrls": {"heroMedium": "http://example.com/hero.png"}, "rarity": "epic"},
@@ -143,28 +143,28 @@ class TestDeckEvolutionDisplay(unittest.TestCase):
         ]
         stats = analyze_player_deck_and_evolutions(rival_cards, events=[], curr_t=0.0, is_user=False)
         
-        # 1. Slot de Evolucion
+        # 1. Evolution slot
         self.assertEqual(len(stats["evolutions"]), 1)
         self.assertEqual(stats["evolutions"][0]["card"], "Musketeer")
         
-        # 2. Slot de Heroe y Slot de Campeon (ambos activos)
+        # 2. Hero slot and Champion slot (both active)
         self.assertEqual(len(stats["heroes_and_champions"]), 2)
         self.assertIn("Dark Prince", stats["hero_card_names"])
         self.assertIn("Monk", stats["hero_card_names"])
         
-        # Verificar tipos individuales
+        # Verify individual types
         dp_info = stats["hero_cards_map"]["Dark Prince"]
         monk_info = stats["hero_cards_map"]["Monk"]
         
-        self.assertEqual(dp_info["card_type"], "Héroe")
-        self.assertEqual(monk_info["card_type"], "Campeón")
+        self.assertEqual(dp_info["card_type"], "Hero")
+        self.assertEqual(monk_info["card_type"], "Champion")
         self.assertEqual(monk_info["name"], "Monk")
         self.assertEqual(monk_info["cost"], 5)
         self.assertEqual(monk_info["ability_cost"], 1)
 
     def test_first_three_slots_strict_isolation_qls_and_rg4l(self):
-        """Verifica que solo los primeros 3 slots reconozcan evos/heroes/champs (Giant no es heroe, E-Barbs si es evo)."""
-        # Mazo QLS CHUY
+        """Verifies that only the first 3 slots recognize evos/heroes/champs (Giant is not a hero, E-Barbs is an evo)."""
+        # QLS CHUY deck
         qls_cards = [
             {"name": "Giant Snowball", "evolutionLevel": 1, "rarity": "common"},
             {"name": "Bowler", "evolutionLevel": 2, "iconUrls": {"heroMedium": "url"}, "rarity": "epic"},

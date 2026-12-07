@@ -13,12 +13,12 @@ reviewer = ClashMatchReviewer(physics)
 @router.post("/analyze", response_model=MatchReviewResponse)
 def analyze_match_endpoint(request: MatchReviewRequest):
     """
-    Audita una partida jugada a jugada estilo Chess.com Game Review.
-    Detecta:
-    - Trade Blunders: Intercambios deficientes teniendo mejor respuesta en mano.
-    - Placement Blunders: Estructuras colocadas fuera del radio de atraccion de 5.5 casillas.
-    - Fugas de Elixir: Gotas desperdiciadas al estar al tope de 10.
-    - Puntuacion de Precision Tactica (Accuracy %).
+    Audits a match play-by-play in Chess.com Game Review style.
+    Detects:
+    - Trade Blunders: Sub-optimal trades when a better answer is in hand.
+    - Placement Blunders: Defensive buildings placed outside 5.5-tile attraction range.
+    - Elixir Leaks: Drops wasted at the 10-elixir cap.
+    - CAPS2 Tactical Accuracy score (%).
     """
     match_dict = request.model_dump() if hasattr(request, "model_dump") else request.dict()
     report = reviewer.analyze_match(match_dict)

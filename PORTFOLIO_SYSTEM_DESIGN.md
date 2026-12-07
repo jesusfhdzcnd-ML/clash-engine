@@ -152,5 +152,5 @@ To model continuous synergy and archetype distribution without relying on heuris
 
 - **3-Slot Rule Isolation:** Only deck indices 0, 1, and 2 can be classified as Evolutions, Heroes, or Champions. Slots 4 to 8 are strictly validated and rendered as Standard.
 - **Zero-Emoji Policy:** Production-grade formatting across all UI layers, logs, and telemetry using standardized technical brackets: `[BRILLIANT !!]`, `[GREAT !]`, `[BEST]`, `[INACCURACY ?!]`, `[MISTAKE ?]`, `[BLUNDER ??]`.
-- **Automated Test Coverage:** 40 comprehensive unit tests verifying cycle queues, card costs, spatial blunders, CAPS2 formulas, WPA boundaries, radar benchmarks, and Card2Vec embeddings (`Ran 40 tests in 9.8s, OK`).
+- **Automated Test Coverage:** 52 comprehensive unit and integration tests verifying cycle queues, card costs, spatial blunders, CAPS2 formulas, WPA boundaries, radar benchmarks, Card2Vec embeddings, anti-cheat biometrics, and longitudinal Top 10,000 deduplication (`Ran 52 tests, OK`).
 

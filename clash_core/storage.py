@@ -1,13 +1,13 @@
 """
-Módulo de Persistencia Relacional SQLite (clash_core/storage.py)
-----------------------------------------------------------------
-Almacena localmente perfiles de jugadores, auditorías tácticas de partidas (Game Review)
-y simulaciones de parches de balance sin requerir servidores externos.
+SQLite Relational Persistence Module (clash_core/storage.py)
+------------------------------------------------------------
+Stores player profiles, tactical match audits (Game Review), and balance patch
+simulations locally without requiring external servers.
 
-Tablas:
-  - match_reviews         : Auditorías individuales de partidas (estilo Chess.com)
-  - patch_simulations     : Simulaciones de parches de balance del Balance Studio
-  - battle_audit_history  : Sesiones de recolección en lote (Tab 4 - historial agregado)
+Tables:
+  - match_reviews         : Individual match tactical audits (Chess.com CAPS2 style)
+  - patch_simulations     : Balance Studio patch simulations
+  - battle_audit_history  : Batch telemetry collection sessions (Tab 4 - aggregate history)
 """
 
 import os
@@ -108,8 +108,8 @@ class ClashStorageManager:
             """, (
                 battle_data.get("battle_id", "unknown"),
                 battle_data.get("player_tag", "#UNKNOWN"),
-                battle_data.get("player_name", "Jugador"),
-                battle_data.get("opponent", {}).get("name", battle_data.get("opponent_name", "Rival")),
+                battle_data.get("player_name", "Player"),
+                battle_data.get("opponent", {}).get("name", battle_data.get("opponent_name", "Opponent")),
                 battle_data.get("result", "N/A"),
                 review_report.get("tactical_accuracy_pct", 0.0),
                 review_report.get("summary", {}).get("blunders", 0),
@@ -149,11 +149,11 @@ class ClashStorageManager:
             return cur.lastrowid
 
     # ------------------------------------------------------------------
-    # battle_audit_history  (Tab 4 – Historial de Recolección en Lote)
+    # battle_audit_history  (Tab 4 - Batch Collection History)
     # ------------------------------------------------------------------
     def save_audit_session(self, report: dict, session_label: Optional[str] = None) -> int:
-        """Guarda el resumen de una sesión de auditoría en lote en clash_analytics.db."""
-        label = session_label or f"Sesión {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M')}"
+        """Saves a batch audit session summary into clash_analytics.db."""
+        label = session_label or f"Session {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M')}"
         with self._get_conn() as conn:
             cur = conn.execute("""
                 INSERT INTO battle_audit_history (
@@ -176,7 +176,7 @@ class ClashStorageManager:
             return cur.lastrowid
 
     def get_audit_history(self, limit: int = 50) -> List[Dict[str, Any]]:
-        """Devuelve las últimas N sesiones de auditoría en lote, ordenadas cronológicamente."""
+        """Returns the latest N batch audit sessions ordered chronologically."""
         with self._get_conn() as conn:
             rows = conn.execute(
                 "SELECT * FROM battle_audit_history ORDER BY id ASC LIMIT ?", (limit,)
@@ -184,14 +184,16 @@ class ClashStorageManager:
             return [dict(r) for r in rows]
 
     # ------------------------------------------------------------------
-    # player_profiles (Perfiles Reales de Jugador Persistentes)
+    # player_profiles (Persistent Player Profiles)
     # ------------------------------------------------------------------
     def save_player_profile(self, profile: dict) -> None:
-        """Guarda o actualiza el perfil real de un jugador en SQLite."""
+        """Saves or updates a player's profile in SQLite."""
         tag = profile.get("tag", "").upper()
         if not tag:
             return
         clan = profile.get("clan", {})
+        raw_clan = clan.get("name")
+        clean_clan = "No Clan" if (not raw_clan or raw_clan == "Sin Clan") else raw_clan
         deck_json = json.dumps(profile.get("currentDeck", []), ensure_ascii=False)
         with self._get_conn() as conn:
             conn.execute("""
@@ -203,13 +205,13 @@ class ClashStorageManager:
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (
                 tag,
-                profile.get("name", "Jugador"),
+                profile.get("name", "Player"),
                 int(profile.get("trophies", 0)),
                 int(profile.get("bestTrophies", profile.get("trophies", 0))),
-                profile.get("league", "Arena Personalizada"),
-                clan.get("name", "Sin Clan"),
+                profile.get("league", "Custom Arena"),
+                clean_clan,
                 clan.get("tag", "#"),
-                clan.get("role", "Miembro"),
+                clan.get("role", "Member"),
                 int(profile.get("wins", 0)),
                 int(profile.get("losses", 0)),
                 int(profile.get("battleCount", 0)),
@@ -217,13 +219,13 @@ class ClashStorageManager:
                 float(profile.get("winRate", 50.0)),
                 profile.get("towerTroop", "Princess Tower"),
                 deck_json,
-                profile.get("source", "Guardado Localmente por el Usuario"),
+                profile.get("source", "Saved Locally by User"),
                 datetime.now(timezone.utc).isoformat()
             ))
             conn.commit()
 
     def get_player_profile(self, tag: str) -> Optional[Dict[str, Any]]:
-        """Recupera el perfil guardado de un jugador por su tag."""
+        """Retrieves a saved player profile by tag."""
         clean_tag = tag.upper().strip()
         if not clean_tag.startswith("#"):
             clean_tag = "#" + clean_tag
@@ -258,7 +260,7 @@ class ClashStorageManager:
             }
 
     def get_all_custom_profiles(self) -> List[Dict[str, Any]]:
-        """Devuelve todos los perfiles guardados por el usuario."""
+        """Returns all profiles saved by the user."""
         with self._get_conn() as conn:
             rows = conn.execute("SELECT * FROM player_profiles ORDER BY updated_at DESC").fetchall()
             res = []

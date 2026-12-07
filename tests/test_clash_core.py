@@ -88,7 +88,7 @@ class TestClashCore(unittest.TestCase):
         reviewer = ClashMatchReviewer(self.physics)
         match_test = {
             "player_name": "TestUser", "opponent_name": "Rival",
-            "player_trophies": 9000,  # Nivel élite: skill_factor=1.15 → penalizaciones más estrictas
+            "player_trophies": 9000,  # Elite level: skill_factor=1.15 -> stricter penalties
             "events": [
                 {"time": 25.0, "player": "user", "card": "Wizard", "hand": ["Wizard", "The Log", "Knight", "Cannon"], "target_attacker": "Goblin Barrel"},
                 {"time": 80.0, "player": "user", "card": "Cannon", "tile": (12.0, 10.0), "enemy_lane_x": 3.5, "hand": ["Cannon", "Knight", "The Log", "Musketeer"], "target_attacker": "Hog Rider"},
@@ -103,7 +103,7 @@ class TestClashCore(unittest.TestCase):
 
 
     def test_shared_entity_dependency_graph(self):
-        """Verifica que el grafo de entidades compartidas detecte la familia Goblin y su exposición."""
+        """Verifies the shared-entity graph detects the Goblin family and its exposure."""
         from clash_core.balance import SharedEntityDependencyGraph
         weights = {"Goblins": 0.22, "Goblin Barrel": 0.18, "Goblin Gang": 0.14, "Goblin Drill": 0.10}
         graph = SharedEntityDependencyGraph(self.db, weights)
@@ -114,7 +114,7 @@ class TestClashCore(unittest.TestCase):
         self.assertIsNotNone(res["isolated_tuning_option"])
 
     def test_five_towers_and_cannoneer_air_targeting(self):
-        """Verifica que el Cañonero ataque tanto a tierra como a aire y que existan las 5 torres."""
+        """Verifies the Cannoneer attacks both ground and air and that all 5 towers exist."""
         from clash_core.data_loader import get_card
         cannoneer = get_card(self.db, "Cannoneer")
         self.assertIsNotNone(cannoneer)
@@ -122,7 +122,7 @@ class TestClashCore(unittest.TestCase):
         self.assertTrue(cannoneer["attacks_air"])
 
     def test_sqlite_storage_and_defensive_collapse_penalty(self):
-        """Verifica la penalización macro por derrota 0-3 y el guardado en SQLite."""
+        """Verifies the macro penalty for a 0-3 loss and the SQLite save."""
         import tempfile
         from clash_core.storage import ClashStorageManager
         collapse_match = {
@@ -130,7 +130,7 @@ class TestClashCore(unittest.TestCase):
             "player_tag": "#CR_CHUY",
             "player_name": "QLS CHUY",
             "opponent": {"name": "IcE"},
-            "result": "DERROTA (0 - 3)",
+            "result": "DEFEAT (0 - 3)",
             "player_crowns": 0,
             "opponent_crowns": 3,
             "duration_seconds": 110.0,
@@ -167,22 +167,22 @@ class TestClashCore(unittest.TestCase):
 
 
     def test_player_search_by_name_and_tag(self):
-        """Verifica que search_players busque tanto por nombre (con o sin tilde) como por tag (con o sin #)."""
+        """Verifies search_players matches by name (with or without accents) and by tag (with or without #)."""
         from clash_core.tracker import ClashPlayerTracker
         
-        # 1. Búsqueda por nombre
+        # 1. Search by name
         results_mohamed = ClashPlayerTracker.search_players("Mohamed")
         self.assertGreaterEqual(len(results_mohamed), 1)
         self.assertEqual(results_mohamed[0]["name"], "Mohamed Light")
         self.assertEqual(results_mohamed[0]["tag"], "#2PP")
 
-        # 2. Búsqueda por nombre de Pedro / tag #8V920P
+        # 2. Search by Pedro's name / tag #8V920P
         results_pedro = ClashPlayerTracker.search_players("Pedro")
         self.assertGreaterEqual(len(results_pedro), 1)
         self.assertEqual(results_pedro[0]["name"], "Pedro")
         self.assertEqual(results_pedro[0]["tag"], "#8V920P")
 
-        # 2b. Búsqueda de QLS CHUY por tag (#2CQUR982) y por nombre (QLS / Chuy)
+        # 2b. Search QLS CHUY by tag (#2CQUR982) and by name (QLS / Chuy)
         results_qls = ClashPlayerTracker.search_players("#2CQUR982")
         self.assertGreaterEqual(len(results_qls), 1)
         self.assertEqual(results_qls[0]["name"], "QLS CHUY")
@@ -197,12 +197,12 @@ class TestClashCore(unittest.TestCase):
         self.assertGreaterEqual(len(results_by_name), 1)
         self.assertEqual(results_by_name[0]["name"], "QLS CHUY")
 
-        # 3. Búsqueda por tag sin '#'
+        # 3. Search by tag without '#'
         results_tag = ClashPlayerTracker.search_players("2PP")
         self.assertGreaterEqual(len(results_tag), 1)
         self.assertEqual(results_tag[0]["tag"], "#2PP")
 
-        # 4. Búsqueda insensible a tildes (Ruben -> Rubén, chuy -> QLS CHUY)
+        # 4. Accent-insensitive search (Ruben -> Ruben with accent, chuy -> QLS CHUY)
         results_ruben = ClashPlayerTracker.search_players("ruben")
         self.assertGreaterEqual(len(results_ruben), 1)
         self.assertEqual(results_ruben[0]["name"], "Rubén")
@@ -211,20 +211,20 @@ class TestClashCore(unittest.TestCase):
         self.assertGreaterEqual(len(results_chuy), 1)
         self.assertIn("QLS CHUY", [p["name"] for p in results_chuy])
 
-        # 5. Múltiples coincidencias desplegadas por subcadena
+        # 5. Multiple substring matches
         results_sub = ClashPlayerTracker.search_players("an")
         self.assertGreaterEqual(len(results_sub), 2)
         names = [p["name"] for p in results_sub]
         self.assertIn("Ian77", names)
         self.assertIn("Anaban", names)
 
-        # 6. Búsqueda por '#' devuelve catálogo completo sin jugador dummy '#'
+        # 6. Search by '#' returns the full catalog without a dummy '#' player
         results_hash = ClashPlayerTracker.search_players("#")
         self.assertGreaterEqual(len(results_hash), 15)
         self.assertNotIn("Jugador #", [p["name"] for p in results_hash])
 
     def test_per_player_battles_are_unique_and_dynamic(self):
-        """Verifica que cada jugador consultado cargue partidas, rivales y métricas auténticas y distintas."""
+        """Verifies each queried player loads authentic, distinct matches, opponents and metrics."""
         from clash_core.tracker import ClashPlayerTracker
         from clash_core import ClashMatchReviewer
 
@@ -285,7 +285,7 @@ class TestClashCore(unittest.TestCase):
                 "winRate": 75.5,
                 "towerTroop": "Cannoneer",
                 "currentDeck": ["Knight", "Musketeer", "The Log", "Fireball"],
-                "source": "Guardado por el Usuario"
+                "source": "Saved by User"
             }
             sm.save_player_profile(test_profile)
             loaded = sm.get_player_profile("#TEST1234")
@@ -338,7 +338,7 @@ class TestClashCore(unittest.TestCase):
         self.assertAlmostEqual(CardCycleTracker.get_elixir_rate(200.0), 1.0 / 0.9, places=4)
 
     def test_spell_value_blunder_spatial_detection(self):
-        """Verifica la deteccion de SPELL_VALUE_BLUNDER a menos de 2.5 casillas de la Torre de la Princesa con hechizo pesado rival."""
+        """Verifies SPELL_VALUE_BLUNDER detection within 2.5 tiles of the Princess Tower against a rival heavy spell."""
         reviewer = ClashMatchReviewer(self.physics)
 
         # Caso 1: Posicion peligrosa (3.5, 5.0) -> Distancia a Torre Izquierda (3.5, 6.0) es 1.0 (< 2.5 casillas)
@@ -362,7 +362,7 @@ class TestClashCore(unittest.TestCase):
         rep_blunder = reviewer.analyze_match(match_blunder)
         spell_blunders = [b for b in rep_blunder["blunders"] if b.get("category") == "SPELL_VALUE_BLUNDER" or "Spell-Value" in b.get("reason", "")]
         self.assertGreaterEqual(len(spell_blunders), 1)
-        self.assertIn("Torre de la Princesa", spell_blunders[0]["reason"])
+        self.assertIn("Princess Tower", spell_blunders[0]["reason"])
 
         # Caso 2: Posicion segura (3.5, 9.0) -> Distancia a Torre Izquierda es 3.0 (>= 2.5 casillas)
         match_safe = {
@@ -520,10 +520,10 @@ class TestClashCore(unittest.TestCase):
             bot_case["battles"]
         )
         self.assertGreaterEqual(bot_res["bot_probability_pct"], 65.0)
-        self.assertEqual(bot_res["risk_level"], "CRITICO")
+        self.assertEqual(bot_res["risk_level"], "CRITICAL")
         self.assertLess(bot_res["telemetry_metrics"]["cv_inter_arrival"], 0.20)
 
-        # 2. Evaluar sospechoso de Overlay de Elixir y Auto-Punish
+        # 2. Evaluate Elixir Overlay and Auto-Punish suspect
         ovr_case = AICheatIntegrityDetector.BENCHMARK_SUSPECT_PROFILES["OVERLAY_SCRIPT_SUSPECT"]
         ovr_res = AICheatIntegrityDetector.analyze_player_integrity(
             ovr_case["profile"],
@@ -537,7 +537,7 @@ class TestClashCore(unittest.TestCase):
         human_battles = ClashPlayerTracker._get_qls_chuy_battles("#2CQUR982", "QLS CHUY")
         human_res = AICheatIntegrityDetector.analyze_player_integrity(human_prof, human_battles)
         self.assertLess(human_res["bot_probability_pct"], 38.0)
-        self.assertEqual(human_res["risk_level"], "LIMPIO")
+        self.assertEqual(human_res["risk_level"], "CLEAN")
 
     def test_tactical_snipe_recommender_and_tech_swaps(self):
         """Verifica el motor de Snipe, deteccion de vulnerabilidades y recomendacion de mazos Hard-Counter."""
@@ -597,7 +597,7 @@ class TestClashCore(unittest.TestCase):
         human_predict_battle = {
             "battle_id": "human_predict_match",
             "game_mode": "Top Ladder",
-            "result": "VICTORIA (1 - 0)",
+            "result": "VICTORY (1 - 0)",
             "player_elixir_leaked": 1.1,
             "opponent_elixir_leaked": 1.5,
             "events": [
@@ -772,7 +772,7 @@ class TestClashCore(unittest.TestCase):
         self.assertLess(filter_rec["signals"]["season_wintrading_anomaly"], 15.0)
         self.assertEqual(filter_rec["hard_violation_tag"], "")
 
-        # 4. Script Auto-Derank (derrotas 0-3 cada 70s en PoL actual)
+        # 4. Auto-Derank script (0-3 losses every 70s in current PoL)
         derank_bl = [
             {
                 "type": "pathOfLegend",
@@ -808,18 +808,18 @@ class TestClashCore(unittest.TestCase):
         self.assertEqual(wt_rec["hard_violation_tag"], "PAIRWISE_WINTRADING_PROOF")
         self.assertEqual(wt_rec["detection_category"], "PAIRWISE_WINTRADING")
 
-        # 6. Calibracion por cohorte y exportacion SIN TRUNCAR (>50 sospechosos)
+        # 6. Cohort calibration and UNTRUNCATED export (>50 suspicious)
         records = [human_rec, ai_bot_rec, filter_rec, derank_rec, wt_rec]
         cal = GlobalLeaderboardAIScanner.recalibrate_cohort_anomalies(records)
         self.assertEqual(cal["cohort_size"], 5)
-        self.assertEqual(ai_bot_rec["risk_tier"], "CRITICO")
-        self.assertEqual(derank_rec["risk_tier"], "CRITICO")
-        self.assertEqual(wt_rec["risk_tier"], "CRITICO")
-        self.assertEqual(human_rec["risk_tier"], "LIMPIO")
-        self.assertEqual(filter_rec["risk_tier"], "LIMPIO")
+        self.assertEqual(ai_bot_rec["risk_tier"], "CRITICAL")
+        self.assertEqual(derank_rec["risk_tier"], "CRITICAL")
+        self.assertEqual(wt_rec["risk_tier"], "CRITICAL")
+        self.assertEqual(human_rec["risk_tier"], "CLEAN")
+        self.assertEqual(filter_rec["risk_tier"], "CLEAN")
 
-        many_sospechosos = [
-            {**ai_bot_rec, "tag": f"#SOSP_{k}", "rank": 500 + k, "risk_tier": "SOSPECHOSO", "hard_violation_tag": "", "final_ai_risk_score": 52.0}
+        many_suspicious = [
+            {**ai_bot_rec, "tag": f"#SOSP_{k}", "rank": 500 + k, "risk_tier": "SUSPICIOUS", "hard_violation_tag": "", "final_ai_risk_score": 52.0}
             for k in range(60)
         ]
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -829,10 +829,10 @@ class TestClashCore(unittest.TestCase):
                 "season_start_utc": "2026-11-02T09:00:00Z",
                 "elapsed_seconds": 1.2,
                 "cohort_size": 65,
-                "tier_counts": {"CRITICO": 3, "SOSPECHOSO": 60, "MONITOREO": 0, "LIMPIO": 2},
+                "tier_counts": {"CRITICAL": 3, "SUSPICIOUS": 60, "WATCHLIST": 0, "CLEAN": 2},
                 "category_counts": {"AI_BOT_CANDIDATE": 61},
                 "baselines": cal["baselines"],
-                "players": [ai_bot_rec, derank_rec, wt_rec] + many_sospechosos + [human_rec, filter_rec]
+                "players": [ai_bot_rec, derank_rec, wt_rec] + many_suspicious + [human_rec, filter_rec]
             }
             out_paths = GlobalLeaderboardAIScanner.export_supercell_reports(summary, output_dir=tmpdir)
             for p_val in out_paths.values():
@@ -949,10 +949,10 @@ class TestClashCore(unittest.TestCase):
             by_tag = {p["tag"]: p for p in rep["players"]}
             self.assertEqual(by_tag["#TEST_HUM"]["unique_matches_tracked"], 10)
             self.assertEqual(by_tag["#BOT_48H"]["hard_violation_tag"], "MULTI_DAY_CIRCADIAN_BOT")
-            self.assertEqual(by_tag["#BOT_48H"]["risk_tier"], "CRITICO")
+            self.assertEqual(by_tag["#BOT_48H"]["risk_tier"], "CRITICAL")
             self.assertEqual(by_tag["#BOT_SUSTAIN"]["hard_violation_tag"], "SUSTAINED_ROBOTIC_LEAK_AI")
             self.assertEqual(by_tag["#BOT_SUSTAIN"]["detection_category"], "AI_BOT_CANDIDATE")
-            self.assertEqual(by_tag["#BOT_SUSTAIN"]["risk_tier"], "CRITICO")
+            self.assertEqual(by_tag["#BOT_SUSTAIN"]["risk_tier"], "CRITICAL")
 
             pkg = tracker.export_end_of_season_package(season_id=season_id, output_dir=tmpdir, report=rep)
             for fp in pkg.values():

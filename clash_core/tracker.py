@@ -6,11 +6,11 @@ import os
 import unicodedata
 from typing import Dict, List, Optional, Any, Tuple
 
-# Token por defecto (puede definirse aquí, en variables de entorno o en clash_api_key.txt)
+# Default API token (can also be configured via environment variables or clash_api_key.txt)
 DEFAULT_SUPERCELL_TOKEN = "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzUxMiIsImtpZCI6IjI4YTMxOGY3LTAwMDAtYTFlYi03ZmExLTJjNzQzM2M2Y2NhNSJ9.eyJpc3MiOiJzdXBlcmNlbGwiLCJhdWQiOiJzdXBlcmNlbGw6Z2FtZWFwaSIsImp0aSI6IjJhZWZlMDdlLTM4NGYtNGIzOC1iNjhmLWMzZjNkZjU3Mzc2NyIsImlhdCI6MTc5NDk1Njc5NCwic3ViIjoiZGV2ZWxvcGVyLzAzMDUzNDBhLWYxNmMtNDNmNi05NzExLTgyZmYzZDAyY2ZlMiIsInNjb3BlcyI6WyJyb3lhbGUiXSwibGltaXRzIjpbeyJ0aWVyIjoiZGV2ZWxvcGVyL3NpbHZlciIsInR5cGUiOiJ0aHJvdHRsaW5nIn0seyJjaWRycyI6WyIxODcuMTYxLjEzMi4xMjYiXSwidHlwZSI6ImNsaWVudCJ9XX0.pXKG8j4hKp6Uv_aPMJlbkUh_1IcDLYezQCy17FPK1l0FpTNLUAMo0OVLeWs2R2Juiu1or-5qmPiprMbCXcQIxw"
 
 def normalize_query(text: str) -> str:
-    """Elimina acentos, diacríticos y convierte a minúsculas para búsquedas flexibles e insensibles a tildes."""
+    """Strips accents/diacritics and lowercases strings for accent-insensitive search."""
     if not text:
         return ""
     text = text.strip().lower()
@@ -19,18 +19,18 @@ def normalize_query(text: str) -> str:
 
 def resolve_api_key(passed_key: Optional[str] = None) -> str:
     """
-    Resuelve el token oficial de la API de Supercell con el orden de prioridad estricto:
-    1. Argumento explicito (passed_key)
-    2. Streamlit Secrets (st.secrets["CLASH_API_KEY"]) para despliegues en la nube
-    3. Variables de entorno del SO (CLASH_API_KEY, OFFICIAL_SUPERCELL_TOKEN)
-    4. Archivo local .env
-    5. Archivo local clash_api_key.txt
-    6. Constante DEFAULT_SUPERCELL_TOKEN
+    Resolves the official Supercell API token with strict priority order:
+    1. Explicit argument (passed_key)
+    2. Streamlit Secrets (st.secrets["CLASH_API_KEY"]) for cloud deployments
+    3. OS environment variables (CLASH_API_KEY, OFFICIAL_SUPERCELL_TOKEN)
+    4. Local .env file
+    5. Local clash_api_key.txt file
+    6. DEFAULT_SUPERCELL_TOKEN constant
     """
     if passed_key and str(passed_key).strip():
         return str(passed_key).strip()
 
-    # 1. Streamlit Secrets (Plataformas en la nube / Streamlit Cloud)
+    # 1. Streamlit Secrets (Cloud / Streamlit Community Cloud)
     try:
         import streamlit as st
         if hasattr(st, "secrets"):
@@ -40,13 +40,13 @@ def resolve_api_key(passed_key: Optional[str] = None) -> str:
     except Exception:
         pass
 
-    # 2. Variables de entorno del sistema operativo
+    # 2. OS environment variables
     for env_name in ["CLASH_API_KEY", "OFFICIAL_SUPERCELL_TOKEN", "SUPERCELL_TOKEN"]:
         val = os.getenv(env_name, "").strip()
         if val and not val.startswith("#"):
             return val
 
-    # 3. Archivo local .env
+    # 3. Local .env file
     for env_path in [".env", os.path.join(os.path.dirname(__file__), "..", ".env"), os.path.join(os.path.dirname(__file__), ".env")]:
         if os.path.exists(env_path):
             try:
@@ -62,7 +62,7 @@ def resolve_api_key(passed_key: Optional[str] = None) -> str:
             except Exception:
                 pass
 
-    # 4. Archivo local clash_api_key.txt
+    # 4. Local clash_api_key.txt file
     for p in ["clash_api_key.txt", os.path.join(os.path.dirname(__file__), "..", "clash_api_key.txt")]:
         if os.path.exists(p):
             try:
@@ -73,13 +73,13 @@ def resolve_api_key(passed_key: Optional[str] = None) -> str:
             except Exception:
                 pass
 
-    # 5. Constante por defecto
+    # 5. Default fallback constant
     return DEFAULT_SUPERCELL_TOKEN.strip()
 
 class ClashPlayerTracker:
     """
-    Cliente para rastreo de perfiles de jugadores y descarga de partidas (battlelog).
-    Soporta la API oficial de Supercell y fallback offline de alta fidelidad.
+    Client for player profile tracking and battlelog ingestion.
+    Supports the official Supercell API with high-fidelity offline fallbacks.
     """
     BASE_URL = "https://api.clashroyale.com/v1"
 
@@ -89,8 +89,8 @@ class ClashPlayerTracker:
             "tag": "#2CQUR982",
             "trophies": 14000,
             "bestTrophies": 14000,
-            "league": "Arena Legendaria (Top Ladder)",
-            "clan": {"name": "Hunter X Hunter", "tag": "#RLL8L0GQ", "role": "Miembro"},
+            "league": "Legendary Arena (Top Ladder)",
+            "clan": {"name": "Hunter X Hunter", "tag": "#RLL8L0GQ", "role": "Member"},
             "wins": 20843,
             "losses": 13683,
             "battleCount": 34526,
@@ -105,7 +105,7 @@ class ClashPlayerTracker:
             "trophies": 9000,
             "bestTrophies": 9000,
             "league": "Top 1 Global (World Champion)",
-            "clan": {"name": "Twisted Minds", "tag": "#TM01", "role": "Miembro"},
+            "clan": {"name": "Twisted Minds", "tag": "#TM01", "role": "Member"},
             "wins": 15820,
             "losses": 4210,
             "battleCount": 20030,
@@ -120,7 +120,7 @@ class ClashPlayerTracker:
             "trophies": 9000,
             "bestTrophies": 9000,
             "league": "Top 5 Global (CRL Pro)",
-            "clan": {"name": "Tribe Gaming", "tag": "#TRIBE", "role": "Co-líder"},
+            "clan": {"name": "Tribe Gaming", "tag": "#TRIBE", "role": "Co-leader"},
             "wins": 12450,
             "losses": 4320,
             "battleCount": 16770,
@@ -135,7 +135,7 @@ class ClashPlayerTracker:
             "trophies": 8950,
             "bestTrophies": 9000,
             "league": "Top 10 Global (CRL Finalist)",
-            "clan": {"name": "SK Gaming", "tag": "#SKG", "role": "Miembro"},
+            "clan": {"name": "SK Gaming", "tag": "#SKG", "role": "Member"},
             "wins": 11200,
             "losses": 4180,
             "battleCount": 15380,
@@ -149,8 +149,8 @@ class ClashPlayerTracker:
             "tag": "#8V920P",
             "trophies": 8618,
             "bestTrophies": 9000,
-            "league": "Liga Campeones (Path of Legends)",
-            "clan": {"name": "Clan Élite Latino", "tag": "#LAT99", "role": "Veterano"},
+            "league": "Champion League (Path of Legends)",
+            "clan": {"name": "Clan Elite Latino", "tag": "#LAT99", "role": "Elder"},
             "wins": 4618,
             "losses": 2309,
             "battleCount": 6927,
@@ -164,8 +164,8 @@ class ClashPlayerTracker:
             "tag": "#PCCJ9PV20",
             "trophies": 9000,
             "bestTrophies": 9000,
-            "league": "Top Ladder Global",
-            "clan": {"name": "Nova Esports", "tag": "#NOVA", "role": "Miembro"},
+            "league": "Global Top Ladder",
+            "clan": {"name": "Nova Esports", "tag": "#NOVA", "role": "Member"},
             "wins": 11200,
             "losses": 3900,
             "battleCount": 15100,
@@ -179,8 +179,8 @@ class ClashPlayerTracker:
             "tag": "#P9VCLJYY",
             "trophies": 9000,
             "bestTrophies": 9000,
-            "league": "Top Ladder Global",
-            "clan": {"name": "JaxxRoyale", "tag": "#JAXX", "role": "Colíder"},
+            "league": "Global Top Ladder",
+            "clan": {"name": "JaxxRoyale", "tag": "#JAXX", "role": "Co-leader"},
             "wins": 9800,
             "losses": 3400,
             "battleCount": 13200,
@@ -194,8 +194,8 @@ class ClashPlayerTracker:
             "tag": "#2RL28V9R2",
             "trophies": 9000,
             "bestTrophies": 9000,
-            "league": "Top Ladder Global",
-            "clan": {"name": "Hunter X Hunter", "tag": "#RLL8L0GQ", "role": "Colíder"},
+            "league": "Global Top Ladder",
+            "clan": {"name": "Hunter X Hunter", "tag": "#RLL8L0GQ", "role": "Co-leader"},
             "wins": 8900,
             "losses": 3100,
             "battleCount": 12000,
@@ -210,7 +210,7 @@ class ClashPlayerTracker:
             "trophies": 9000,
             "bestTrophies": 9000,
             "league": "Top 3 Global (CRL Finalist)",
-            "clan": {"name": "Furia Esports", "tag": "#FURIA", "role": "Líder"},
+            "clan": {"name": "Furia Esports", "tag": "#FURIA", "role": "Leader"},
             "wins": 14300,
             "losses": 3900,
             "battleCount": 18200,
@@ -225,7 +225,7 @@ class ClashPlayerTracker:
             "trophies": 8900,
             "bestTrophies": 9000,
             "league": "Top 10 Global (Defensive Master)",
-            "clan": {"name": "Nova Esports", "tag": "#NOVA", "role": "Miembro"},
+            "clan": {"name": "Nova Esports", "tag": "#NOVA", "role": "Member"},
             "wins": 13900,
             "losses": 4100,
             "battleCount": 18000,
@@ -240,7 +240,7 @@ class ClashPlayerTracker:
             "trophies": 8950,
             "bestTrophies": 9000,
             "league": "Top 5 Global (SK Gaming)",
-            "clan": {"name": "SK Gaming", "tag": "#SKG", "role": "Co-líder"},
+            "clan": {"name": "SK Gaming", "tag": "#SKG", "role": "Co-leader"},
             "wins": 14100,
             "losses": 4050,
             "battleCount": 18150,
@@ -254,8 +254,8 @@ class ClashPlayerTracker:
             "tag": "#2G0JV8",
             "trophies": 8800,
             "bestTrophies": 9000,
-            "league": "Leyenda Histórica CRL",
-            "clan": {"name": "Team Liquid", "tag": "#LIQUID", "role": "Miembro"},
+            "league": "CRL Historical Legend",
+            "clan": {"name": "Team Liquid", "tag": "#LIQUID", "role": "Member"},
             "wins": 16500,
             "losses": 4800,
             "battleCount": 21300,
@@ -270,7 +270,7 @@ class ClashPlayerTracker:
             "trophies": 8850,
             "bestTrophies": 9000,
             "league": "Top LATAM Champion",
-            "clan": {"name": "No Panic", "tag": "#NOPANIC", "role": "Líder"},
+            "clan": {"name": "No Panic", "tag": "#NOPANIC", "role": "Leader"},
             "wins": 12800,
             "losses": 3900,
             "battleCount": 16700,
@@ -284,8 +284,8 @@ class ClashPlayerTracker:
             "tag": "#220CCV",
             "trophies": 8750,
             "bestTrophies": 9000,
-            "league": "Leyenda México (Balloon Pioneer)",
-            "clan": {"name": "Synergy Gaming", "tag": "#SYN", "role": "Líder"},
+            "league": "Mexico Legend (Balloon Pioneer)",
+            "clan": {"name": "Synergy Gaming", "tag": "#SYN", "role": "Leader"},
             "wins": 11500,
             "losses": 4100,
             "battleCount": 15600,
@@ -299,8 +299,8 @@ class ClashPlayerTracker:
             "tag": "#88C8UYR",
             "trophies": 8820,
             "bestTrophies": 9000,
-            "league": "Top NA (Lava Hound God)",
-            "clan": {"name": "Tribe NA", "tag": "#TRIBENA", "role": "Miembro"},
+            "league": "Top NA (Lava Hound Specialist)",
+            "clan": {"name": "Tribe NA", "tag": "#TRIBENA", "role": "Member"},
             "wins": 12100,
             "losses": 4050,
             "battleCount": 16150,
@@ -315,7 +315,7 @@ class ClashPlayerTracker:
             "trophies": 9000,
             "bestTrophies": 9000,
             "league": "World Champion 2021 (CRL)",
-            "clan": {"name": "Crazy Raccoon", "tag": "#CR", "role": "Miembro"},
+            "clan": {"name": "Crazy Raccoon", "tag": "#CR", "role": "Member"},
             "wins": 15200,
             "losses": 3800,
             "battleCount": 19000,
@@ -330,7 +330,7 @@ class ClashPlayerTracker:
             "trophies": 8920,
             "bestTrophies": 9000,
             "league": "World Champion 2020 (Team Queso)",
-            "clan": {"name": "Team Queso", "tag": "#QUESO", "role": "Miembro"},
+            "clan": {"name": "Team Queso", "tag": "#QUESO", "role": "Member"},
             "wins": 14000,
             "losses": 4100,
             "battleCount": 18100,
@@ -344,8 +344,8 @@ class ClashPlayerTracker:
             "tag": "#8092VY0",
             "trophies": 8680,
             "bestTrophies": 9000,
-            "league": "Pro México (Top Ladder)",
-            "clan": {"name": "Mexico All Stars", "tag": "#MXAS", "role": "Co-líder"},
+            "league": "Mexico Pro (Top Ladder)",
+            "clan": {"name": "Mexico All Stars", "tag": "#MXAS", "role": "Co-leader"},
             "wins": 9800,
             "losses": 3700,
             "battleCount": 13500,
@@ -359,8 +359,8 @@ class ClashPlayerTracker:
             "tag": "#28V09L",
             "trophies": 8850,
             "bestTrophies": 9000,
-            "league": "Top Creador & Pro CRL",
-            "clan": {"name": "Team Queso", "tag": "#QUESO", "role": "Veterano"},
+            "league": "Top Creator & CRL Pro",
+            "clan": {"name": "Team Queso", "tag": "#QUESO", "role": "Elder"},
             "wins": 13200,
             "losses": 4200,
             "battleCount": 17400,
@@ -374,8 +374,8 @@ class ClashPlayerTracker:
             "tag": "#209LGY",
             "trophies": 8500,
             "bestTrophies": 9000,
-            "league": "Pionero Team Queso",
-            "clan": {"name": "Team Queso", "tag": "#QUESO", "role": "Líder"},
+            "league": "Team Queso Founder",
+            "clan": {"name": "Team Queso", "tag": "#QUESO", "role": "Leader"},
             "wins": 9400,
             "losses": 3800,
             "battleCount": 13200,
@@ -389,8 +389,8 @@ class ClashPlayerTracker:
             "tag": "#8Y20VR",
             "trophies": 8420,
             "bestTrophies": 9000,
-            "league": "Leyenda YouTube ES",
-            "clan": {"name": "Z-Squad", "tag": "#ZSQUAD", "role": "Líder"},
+            "league": "CRL Creator Legend",
+            "clan": {"name": "Z-Squad", "tag": "#ZSQUAD", "role": "Leader"},
             "wins": 8900,
             "losses": 3900,
             "battleCount": 12800,
@@ -405,7 +405,7 @@ class ClashPlayerTracker:
             "trophies": 8750,
             "bestTrophies": 9000,
             "league": "CRL LATAM Champion",
-            "clan": {"name": "SandStorm", "tag": "#SAND", "role": "Líder"},
+            "clan": {"name": "SandStorm", "tag": "#SAND", "role": "Leader"},
             "wins": 11800,
             "losses": 3950,
             "battleCount": 15750,
@@ -420,7 +420,7 @@ class ClashPlayerTracker:
             "trophies": 8800,
             "bestTrophies": 9000,
             "league": "World Champion 2017 (CCGS)",
-            "clan": {"name": "Nova Esports", "tag": "#NOVA", "role": "Veterano"},
+            "clan": {"name": "Nova Esports", "tag": "#NOVA", "role": "Elder"},
             "wins": 13500,
             "losses": 4100,
             "battleCount": 17600,
@@ -444,9 +444,9 @@ class ClashPlayerTracker:
     @classmethod
     def search_players(cls, query: str = "", api_key: Optional[str] = None) -> List[dict]:
         """
-        Busca jugadores por nombre o por tag de forma flexible y con soporte insensible a tildes/mayúsculas.
-        Devuelve todos los jugadores coincidentes con su información de perfil.
-        Si query está vacío o solo '#', devuelve la lista de jugadores destacados/populares.
+        Searches players by name or tag with accent/case-insensitive matching.
+        Returns all matching players with their profile metadata.
+        If query is empty or just '#', returns the featured player roster.
         """
         q = (query or "").strip()
         results = []
@@ -458,7 +458,7 @@ class ClashPlayerTracker:
                 seen_tags.add(tag)
                 results.append(p_data)
 
-        # 1. Si no hay query o solo '#' sin caracteres adicionales, mostrar jugadores destacados
+        # 1. If query is empty or bare '#', return featured players
         if not q or q == "#":
             for p in cls.KNOWN_PLAYERS.values():
                 add_result(p.copy())
@@ -468,17 +468,17 @@ class ClashPlayerTracker:
         q_tag = cls.clean_tag(q)
         q_tag_stripped = q.lstrip("#").upper()
 
-        # 2. Búsqueda en KNOWN_PLAYERS (por coincidencia parcial en nombre, clan o tag)
+        # 2. Search KNOWN_PLAYERS (partial match on name, clan, or tag)
         for tag, p in cls.KNOWN_PLAYERS.items():
             name_norm = normalize_query(p.get("name", ""))
             clan_norm = normalize_query(p.get("clan", {}).get("name", ""))
             p_tag_clean = p.get("tag", "").upper()
             p_tag_stripped = p_tag_clean.lstrip("#")
 
-            # Coincidencia por nombre o clan
+            # Match by name or clan
             name_match = (q_norm in name_norm) or (name_norm in q_norm) or (q_norm in clan_norm)
             
-            # Coincidencia por tag (con # o sin #)
+            # Match by tag (with or without '#')
             tag_match = (
                 (q_tag.upper() == p_tag_clean) or
                 (q.upper() in p_tag_clean) or
@@ -487,7 +487,7 @@ class ClashPlayerTracker:
             if name_match or tag_match:
                 add_result(p.copy())
 
-        # 3. Búsqueda en top_ladder_battles.json (si existe)
+        # 3. Search top_ladder_battles.json (if present)
         try:
             base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
             battles_file = os.path.join(base_dir, "top_ladder_battles.json")
@@ -504,8 +504,8 @@ class ClashPlayerTracker:
                                 "tag": opp_tag or f"#OPP_{hashlib.md5(opp_name.encode()).hexdigest()[:6].upper()}",
                                 "trophies": 8500,
                                 "bestTrophies": 9000,
-                                "league": "Liga Campeones (Path of Legends)",
-                                "clan": {"name": opp.get("clan", "Clan Rival"), "tag": "#", "role": "Miembro"},
+                                "league": "Champion League (Path of Legends)",
+                                "clan": {"name": opp.get("clan", "Opponent Clan"), "tag": "#", "role": "Member"},
                                 "wins": 3500,
                                 "losses": 1400,
                                 "battleCount": 4900,
@@ -513,12 +513,12 @@ class ClashPlayerTracker:
                                 "winRate": 71.4,
                                 "towerTroop": opp.get("towerTroop", "Princess Tower"),
                                 "currentDeck": opp.get("deck", ["Knight", "Musketeer", "The Log", "Fireball", "Hog Rider", "Skeletons", "Cannon", "Valkyrie"]),
-                                "source": "Historial de Batallas (Top Ladder)"
+                                "source": "Battle History (Top Ladder)"
                             })
         except Exception:
             pass
 
-        # 4. Búsqueda en clash_analytics.db
+        # 4. Search clash_analytics.db
         try:
             base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
             db_path = os.path.join(base_dir, "clash_analytics.db")
@@ -528,7 +528,7 @@ class ClashPlayerTracker:
                 try:
                     conn.row_factory = sqlite3.Row
                     cur = conn.cursor()
-                    # 4.1 Perfiles Reales Guardados en SQLite
+                    # 4.1 Real Profiles Saved in SQLite
                     try:
                         cur.execute("SELECT * FROM player_profiles")
                         for p_row in cur.fetchall():
@@ -559,7 +559,7 @@ class ClashPlayerTracker:
                     except Exception:
                         pass
 
-                    # 4.2 Jugadores en Historial de Auditorías
+                    # 4.2 Players in Audit History
                     cur.execute("SELECT DISTINCT player_name, player_tag, opponent_name FROM match_reviews")
                     for row in cur.fetchall():
                         r_name = row["player_name"] or ""
@@ -572,8 +572,8 @@ class ClashPlayerTracker:
                                     "tag": r_tag,
                                     "trophies": 8450,
                                     "bestTrophies": 9000,
-                                    "league": "Liga Campeones (Path of Legends)",
-                                    "clan": {"name": "Clan Registrado", "tag": "#", "role": "Miembro"},
+                                    "league": "Champion League (Path of Legends)",
+                                    "clan": {"name": "Registered Clan", "tag": "#", "role": "Member"},
                                     "wins": 3200,
                                     "losses": 1400,
                                     "battleCount": 4600,
@@ -581,14 +581,14 @@ class ClashPlayerTracker:
                                     "winRate": 69.5,
                                     "towerTroop": "Cannoneer",
                                     "currentDeck": ["Knight", "Musketeer", "The Log", "Fireball", "Hog Rider", "Skeletons", "Cannon", "Valkyrie"],
-                                    "source": "Base de Datos Local (Auditorías)"
+                                    "source": "Local Database (Audits)"
                                 })
                 finally:
                     conn.close()
         except Exception:
             pass
 
-        # 5. Si hay token oficial de Supercell y es un Tag válido
+        # 5. If official Supercell token is present and query is a valid Tag
         token = resolve_api_key(api_key)
         if token and (q.startswith("#") or len(q) >= 3):
             try:
@@ -599,19 +599,19 @@ class ClashPlayerTracker:
             except Exception:
                 pass
 
-        # 6. Si el query es un Tag explícito (empieza con '#' o parece tag alfanumérico)
+        # 6. If query looks like an explicit Tag (starts with '#' or alphanumeric tag format)
         is_tag_like = q.startswith("#") or (len(q) >= 4 and any(c.isdigit() for c in q) and any(c.isalpha() for c in q))
         if is_tag_like and q_tag not in seen_tags:
             custom_prof, _ = cls.get_player_profile(q_tag, player_name=None, api_key=token)
-            custom_prof["source"] = f"Tag de Jugador: {q_tag}"
+            custom_prof["source"] = f"Player Tag: {q_tag}"
             add_result(custom_prof)
 
-        # 7. Si no es un tag y no hay una coincidencia exacta de nombre, ofrecer crear perfil personalizado
+        # 7. If not a tag and no exact name match, offer custom profile generation
         if not is_tag_like and not any(normalize_query(p.get("name", "")) == q_norm for p in results):
             custom_tag = f"#{hashlib.md5(q.encode('utf-8')).hexdigest()[:8].upper()}"
             prof, _ = cls.get_player_profile(custom_tag, player_name=q, api_key=token)
             prof["name"] = q.title() if len(q) < 20 else q
-            prof["source"] = f"Perfil Personalizado: '{prof['name']}'"
+            prof["source"] = f"Custom Profile: '{prof['name']}'"
             add_result(prof)
 
         return results
@@ -622,7 +622,7 @@ class ClashPlayerTracker:
         token = resolve_api_key(api_key)
         api_status = ""
         
-        # 1. Intentar API oficial de Supercell si se detecta un token
+        # 1. Query official Supercell API if token is available
         if token:
             try:
                 encoded_tag = urllib.parse.quote(tag)
@@ -643,16 +643,18 @@ class ClashPlayerTracker:
                     for t in data.get("currentDeckSupportCards", []):
                         tower = t.get("name", "Princess Tower")
                     
+                    raw_clan_name = data.get("clan", {}).get("name")
+                    clean_clan_name = "No Clan" if (not raw_clan_name or raw_clan_name == "Sin Clan") else raw_clan_name
                     profile = {
-                        "name": data.get("name", player_name or "Jugador"),
+                        "name": data.get("name", player_name or "Player"),
                         "tag": tag,
                         "trophies": data.get("trophies", 0),
                         "bestTrophies": data.get("bestTrophies", 0),
-                        "league": data.get("arena", {}).get("name", "Arena Legendaria"),
+                        "league": data.get("arena", {}).get("name", "Legendary Arena"),
                         "clan": {
-                            "name": data.get("clan", {}).get("name", "Sin Clan"),
+                            "name": clean_clan_name,
                             "tag": data.get("clan", {}).get("tag", "#"),
-                            "role": data.get("role", "Miembro")
+                            "role": data.get("role", "Member")
                         },
                         "wins": wins,
                         "losses": losses,
@@ -662,7 +664,7 @@ class ClashPlayerTracker:
                         "towerTroop": tower,
                         "currentDeck": deck if deck else ["Knight", "Musketeer", "The Log", "Fireball", "Hog Rider", "Skeletons", "Cannon", "Valkyrie"],
                         "currentDeckCards": data.get("currentDeck", []),
-                        # Campos de huella social y progresion (usados por el analisis de integridad)
+                        # Social & progression footprint fields (used by integrity audit)
                         "expLevel": data.get("expLevel"),
                         "totalDonations": data.get("totalDonations"),
                         "donations": data.get("donations"),
@@ -670,7 +672,7 @@ class ClashPlayerTracker:
                         "challengeMaxWins": data.get("challengeMaxWins"),
                         "warDayWins": data.get("warDayWins"),
                         "hasClan": bool(data.get("clan")),
-                        "source": "Supercell Official API (En Vivo)"
+                        "source": "Supercell Official API (Live)"
                     }
                     return profile, "SUCCESS_LIVE"
             except urllib.error.HTTPError as he:
@@ -685,7 +687,7 @@ class ClashPlayerTracker:
         else:
             api_status = "NO_TOKEN_PROVIDED"
 
-        # 2. Perfil Personalizado Guardado en Base de Datos Local
+        # 2. Custom Profile Saved in Local SQLite DB
         try:
             from .storage import ClashStorageManager
             sm = ClashStorageManager()
@@ -695,13 +697,13 @@ class ClashPlayerTracker:
         except Exception:
             pass
 
-        # 3. Perfil Canónico Preconfigurado (Jugadores Top / Chuy)
+        # 3. Pre-configured Canonical Profile (Top Players / Chuy)
         if tag in cls.KNOWN_PLAYERS:
             p = cls.KNOWN_PLAYERS[tag].copy()
-            p["source"] = "Base Canónica Verificada (Top Ladder 2026)"
+            p["source"] = "Verified Canonical Baseline (Top Ladder 2026)"
             return p, ("LIVE_FALLBACK" if api_status.startswith("ERROR") else "LOCAL_CANONICAL")
 
-        # 3. Procedural Fallback Determinista para cualquier Tag nuevo
+        # 3. Deterministic Procedural Fallback for any new Tag
         tag_hash = int(hashlib.md5(tag.encode('utf-8')).hexdigest()[:6], 16)
         trophies = 7500 + (tag_hash % 1500)
         wins = 2000 + (tag_hash % 3000)
@@ -718,14 +720,14 @@ class ClashPlayerTracker:
         towers_pool = ["Princess Tower", "Cannoneer", "Dagger Duchess", "Royal Chef"]
         chosen_tower = towers_pool[tag_hash % len(towers_pool)]
 
-        assigned_name = player_name or (f"Jugador {tag.lstrip('#')[:6]}" if len(tag) > 1 else "Jugador")
+        assigned_name = player_name or (f"Player {tag.lstrip('#')[:6]}" if len(tag) > 1 else "Player")
         profile = {
             "name": assigned_name,
             "tag": tag,
             "trophies": trophies,
             "bestTrophies": max(trophies, trophies + (tag_hash % 200)),
-            "league": "Liga Campeones (Path of Legends)",
-            "clan": {"name": "Clan Competitivo", "tag": "#COMP99", "role": "Veterano"},
+            "league": "Champion League (Path of Legends)",
+            "clan": {"name": "Competitive Clan", "tag": "#COMP99", "role": "Elder"},
             "wins": wins,
             "losses": losses,
             "battleCount": wins + losses,
@@ -733,22 +735,22 @@ class ClashPlayerTracker:
             "winRate": wr,
             "towerTroop": chosen_tower,
             "currentDeck": chosen_deck,
-            "source": "Generador de Telemetría Realista (Demo / Offline)"
+            "source": "Realistic Telemetry Generator (Demo / Offline)"
         }
         return profile, ("LIVE_FALLBACK" if api_status.startswith("ERROR") else "PROCEDURAL")
 
     @classmethod
     def get_player_battles(cls, player_tag: str, player_name: Optional[str] = None, api_key: Optional[str] = None) -> List[dict]:
         """
-        Obtiene el historial de partidas recientes del jugador con secuencia táctica completa.
-        Cada jugador cuenta con batallas ÚNICAS, rivales ÚNICOS y métricas adaptadas a su mazo y nivel.
+        Fetches recent match history with full tactical event timelines.
+        Each player features UNIQUE opponents, battles, and metrics matched to their deck and level.
         """
         tag = cls.clean_tag(player_tag)
         profile, _ = cls.get_player_profile(tag, player_name=player_name, api_key=api_key)
         p_name = profile["name"]
         token = resolve_api_key(api_key)
 
-        # 1. Intentar API oficial de Supercell para battlelog en vivo si token está presente
+        # 1. Try official Supercell API for live battlelog if token is available
         if token:
             try:
                 encoded_tag = urllib.parse.quote(tag)
@@ -763,7 +765,7 @@ class ClashPlayerTracker:
                     if isinstance(raw_battles, list) and raw_battles:
                         parsed_list = []
                         for rb in raw_battles:
-                            # 1. Filtro estricto 1c1: descartar 2c2 o modos de multiples jugadores
+                            # 1. Strict 1v1 filter: exclude 2v2 or multi-player modes
                             teams = rb.get("team", [])
                             opponents = rb.get("opponent", [])
                             if len(teams) != 1 or len(opponents) != 1:
@@ -775,7 +777,7 @@ class ClashPlayerTracker:
                             if len(team_cards) < 4 or len(opp_cards) < 4:
                                 continue
 
-                            # 2. Filtro de tipo de batalla: descartar amistosas y 2c2
+                            # 2. Battle type filter: exclude friendly and 2v2 matches
                             b_type = str(rb.get("type", "")).lower()
                             if "friendly" in b_type or "2v2" in b_type:
                                 continue
@@ -791,11 +793,11 @@ class ClashPlayerTracker:
                             team_support = team.get("supportCard", {}).get("name") if isinstance(team.get("supportCard"), dict) else (team.get("supportCard") or "Princess Tower")
                             opp_support = opp.get("supportCard", {}).get("name") if isinstance(opp.get("supportCard"), dict) else (opp.get("supportCard") or "Princess Tower")
 
-                            res_str = f"VICTORIA ({team_crowns} - {opp_crowns})" if team_crowns > opp_crowns else f"DERROTA ({team_crowns} - {opp_crowns})"
+                            res_str = f"VICTORY ({team_crowns} - {opp_crowns})" if team_crowns > opp_crowns else f"DEFEAT ({team_crowns} - {opp_crowns})"
                             idx_num = len(parsed_list)
                             parsed_list.append({
                                 "battle_id": f"live_battle_{tag.lstrip('#')}_{idx_num}",
-                                "time_ago": f"Partida oficial #{idx_num+1}",
+                                "time_ago": f"Official Match #{idx_num+1}",
                                 "game_mode": rb.get("gameMode", {}).get("name", "Path of Legends / Top Ladder"),
                                 "result": res_str,
                                 "result_type": "win" if team_crowns > opp_crowns else "loss",
@@ -812,9 +814,9 @@ class ClashPlayerTracker:
                                 "opponent_princess_hp": opp_princess_hp,
                                 "towerTroop": team_support,
                                 "opponent": {
-                                    "name": opp.get("name", "Rival"),
+                                    "name": opp.get("name", "Opponent"),
                                     "tag": opp.get("tag", "#OPP"),
-                                    "clan": opp.get("clan", {}).get("name", "Clan Rival"),
+                                    "clan": opp.get("clan", {}).get("name", "Opponent Clan"),
                                     "deck": [c.get("name") for c in opp_cards if c.get("name")],
                                     "cards": opp_cards,
                                     "towerTroop": opp_support
@@ -838,28 +840,28 @@ class ClashPlayerTracker:
             except Exception:
                 pass
 
-        # 2. Batallas Específicas Canónicas por Jugador
+        # 2. Canonical Player-Specific Battles
         clean_p_tag = tag.upper()
         if clean_p_tag == "#2PP":
-            # Mohamed Light: CRL God Tier (96%+ precisión, rivales LucasXGamer, Ryley, Mugi)
+            # Mohamed Light: CRL God Tier (96%+ accuracy vs LucasXGamer, Ryley, Mugi)
             battles = cls._get_mohamed_battles(tag, p_name)
         elif clean_p_tag in ("#2CQUR982", "#CR_CHUY"):
-            # QLS CHUY: Líder Hunter X Hunter, 9000 Copas (Hog Tesla Firecracker Cycle)
+            # QLS CHUY: Hunter X Hunter Leader, 9000 Trophies (Hog Tesla Firecracker Cycle)
             battles = cls._get_qls_chuy_battles(tag, p_name)
         elif clean_p_tag == "#8V920P":
-            # Pedro: Gran nivel competitivo (88-91% precisión, rivales Beto, Anaban, JuicyJ)
+            # Pedro: High competitive tier (88-91% accuracy vs Beto, Anaban, JuicyJ)
             battles = cls._get_pedro_battles(tag, p_name)
         elif clean_p_tag == "#Y098V":
-            # Ryley: Log Bait Specialist (92-94% precisión, rivales Ian77, Pompeyo, Surgical Goblin)
+            # Ryley: Log Bait Specialist (92-94% accuracy vs Ian77, Pompeyo, Surgical Goblin)
             battles = cls._get_ryley_battles(tag, p_name)
         elif clean_p_tag == "#8L9L9GL":
-            # Ian77: Hog 2.6 Master (93-94% precisión, rivales LucasXGamer, Mohamed Light, Morten)
+            # Ian77: Hog 2.6 Master (93-94% accuracy vs LucasXGamer, Mohamed Light, Morten)
             battles = cls._get_ian77_battles(tag, p_name)
         else:
-            # 3. Generador Dinámico de Batallas adaptado al Mazo y Trofeos del Jugador
+            # 3. Dynamic Battle Generator adapted to player deck and trophies
             battles = cls._build_dynamic_battles_for_player(tag, profile)
 
-        # Enriquecer cualquier batalla con campos de telemetría si faltan
+        # Enrich any battle missing server telemetry fields
         for b in battles:
             p_crowns = b.get("player_crowns", 0)
             o_crowns = b.get("opponent_crowns", 0)
@@ -885,7 +887,7 @@ class ClashPlayerTracker:
 
     @classmethod
     def _get_mohamed_battles(cls, tag: str, player_name: str) -> List[dict]:
-        """Batallas de élite mundial para Mohamed Light."""
+        """World-elite battles for Mohamed Light."""
         m_deck = ["Knight", "Musketeer", "The Log", "Poison", "Skeletons", "Cannon", "Mini P.E.K.K.A.", "Archers"]
         opp1_deck = ["P.E.K.K.A", "Mini P.E.K.K.A.", "Zap", "Poison", "Dart Goblin", "Valkyrie", "Goblins", "Golden Knight"]
         opp2_deck = ["Goblin Barrel", "Dart Goblin", "The Log", "Rocket", "Goblins", "Knight", "Tesla", "Valkyrie"]
@@ -893,9 +895,9 @@ class ClashPlayerTracker:
         return [
             {
                 "battle_id": "battle_mohamed_01",
-                "time_ago": "Hace 8 minutos",
+                "time_ago": "8 minutes ago",
                 "game_mode": "CRL Grand Finals (Top 1 Global)",
-                "result": "VICTORIA (2 - 1)",
+                "result": "VICTORY (2 - 1)",
                 "result_type": "win",
                 "player_crowns": 2,
                 "opponent_crowns": 1,
@@ -913,9 +915,9 @@ class ClashPlayerTracker:
             },
             {
                 "battle_id": "battle_mohamed_02",
-                "time_ago": "Hace 35 minutos",
+                "time_ago": "35 minutes ago",
                 "game_mode": "Path of Legends (Top 5 Ranked)",
-                "result": "VICTORIA (1 - 0)",
+                "result": "VICTORY (1 - 0)",
                 "result_type": "win",
                 "player_crowns": 1,
                 "opponent_crowns": 0,
@@ -933,9 +935,9 @@ class ClashPlayerTracker:
             },
             {
                 "battle_id": "battle_mohamed_03",
-                "time_ago": "Hace 2 horas",
-                "game_mode": "Desafío de 20 Victorias CRL",
-                "result": "VICTORIA (2 - 1)",
+                "time_ago": "2 hours ago",
+                "game_mode": "CRL 20-Win Challenge",
+                "result": "VICTORY (2 - 1)",
                 "result_type": "win",
                 "player_crowns": 2,
                 "opponent_crowns": 1,
@@ -955,7 +957,7 @@ class ClashPlayerTracker:
 
     @classmethod
     def _get_pedro_battles(cls, tag: str, player_name: str) -> List[dict]:
-        """Batallas de Pedro con su mazo de Hog Rider / Poison."""
+        """Battles for Pedro using Hog Rider / Poison."""
         p_deck = ["Hog Rider", "Poison", "The Log", "Musketeer", "Knight", "Cannon", "Skeletons", "Fireball"]
         opp1_deck = ["Hog Rider", "Earthquake", "Firecracker", "The Log", "Tesla", "Knight", "Skeletons", "Ice Spirit"]
         opp2_deck = ["P.E.K.K.A", "Mini P.E.K.K.A.", "Bandit", "Royal Ghost", "Poison", "Zap", "Dark Prince", "Electro Wizard"]
@@ -963,9 +965,9 @@ class ClashPlayerTracker:
         return [
             {
                 "battle_id": "battle_pedro_01",
-                "time_ago": "Hace 14 minutos",
-                "game_mode": "Path of Legends (Liga Campeones)",
-                "result": "VICTORIA (2 - 1)",
+                "time_ago": "14 minutes ago",
+                "game_mode": "Path of Legends (Champion League)",
+                "result": "VICTORY (2 - 1)",
                 "result_type": "win",
                 "player_crowns": 2,
                 "opponent_crowns": 1,
@@ -983,9 +985,9 @@ class ClashPlayerTracker:
             },
             {
                 "battle_id": "battle_pedro_02",
-                "time_ago": "Hace 50 minutos",
-                "game_mode": "Gran Desafío Clásico",
-                "result": "DERROTA (1 - 2)",
+                "time_ago": "50 minutes ago",
+                "game_mode": "Classic Grand Challenge",
+                "result": "DEFEAT (1 - 2)",
                 "result_type": "loss",
                 "player_crowns": 1,
                 "opponent_crowns": 2,
@@ -1003,9 +1005,9 @@ class ClashPlayerTracker:
             },
             {
                 "battle_id": "battle_pedro_03",
-                "time_ago": "Hace 3 horas",
-                "game_mode": "Torneo Mundial Top 1000",
-                "result": "VICTORIA (1 - 0)",
+                "time_ago": "3 hours ago",
+                "game_mode": "Global Tournament Top 1000",
+                "result": "VICTORY (1 - 0)",
                 "result_type": "win",
                 "player_crowns": 1,
                 "opponent_crowns": 0,
@@ -1025,7 +1027,7 @@ class ClashPlayerTracker:
 
     @classmethod
     def _get_ryley_battles(cls, tag: str, player_name: str) -> List[dict]:
-        """Batallas de Ryley con su mazo maestro de Log Bait."""
+        """Battles for Ryley using classic Log Bait."""
         r_deck = ["Goblin Barrel", "Princess", "The Log", "Rocket", "Goblins", "Knight", "Tesla", "Valkyrie"]
         opp1_deck = ["Hog Rider", "Knight", "Musketeer", "Fireball", "The Log", "Skeletons", "Cannon", "Archers"]
         opp2_deck = ["Valkyrie", "Mini P.E.K.K.A.", "Tornado", "Baby Dragon", "The Log", "Fireball", "Musketeer", "Knight"]
@@ -1033,9 +1035,9 @@ class ClashPlayerTracker:
         return [
             {
                 "battle_id": "battle_ryley_01",
-                "time_ago": "Hace 10 minutos",
+                "time_ago": "10 minutes ago",
                 "game_mode": "CRL Golden Ticket Match",
-                "result": "VICTORIA (1 - 0)",
+                "result": "VICTORY (1 - 0)",
                 "result_type": "win",
                 "player_crowns": 1,
                 "opponent_crowns": 0,
@@ -1053,9 +1055,9 @@ class ClashPlayerTracker:
             },
             {
                 "battle_id": "battle_ryley_02",
-                "time_ago": "Hace 45 minutos",
+                "time_ago": "45 minutes ago",
                 "game_mode": "Path of Legends Top 5",
-                "result": "VICTORIA (2 - 1)",
+                "result": "VICTORY (2 - 1)",
                 "result_type": "win",
                 "player_crowns": 2,
                 "opponent_crowns": 1,
@@ -1073,9 +1075,9 @@ class ClashPlayerTracker:
             },
             {
                 "battle_id": "battle_ryley_03",
-                "time_ago": "Hace 2 horas",
-                "game_mode": "Gran Desafío Clásico",
-                "result": "DERROTA (1 - 2)",
+                "time_ago": "2 hours ago",
+                "game_mode": "Classic Grand Challenge",
+                "result": "DEFEAT (1 - 2)",
                 "result_type": "loss",
                 "player_crowns": 1,
                 "opponent_crowns": 2,
@@ -1095,7 +1097,7 @@ class ClashPlayerTracker:
 
     @classmethod
     def _get_ian77_battles(cls, tag: str, player_name: str) -> List[dict]:
-        """Batallas de Ian77 con Hog 2.6 Cycle."""
+        """Battles for Ian77 using Hog 2.6 Cycle."""
         ian_deck = ["Hog Rider", "Cannon", "Fireball", "The Log", "Musketeer", "Skeletons", "Ice Spirit", "Knight"]
         opp1_deck = ["P.E.K.K.A", "Mini P.E.K.K.A.", "Zap", "Poison", "Dart Goblin", "Valkyrie", "Goblins", "Golden Knight"]
         opp2_deck = ["Knight", "Musketeer", "The Log", "Poison", "Skeletons", "Cannon", "Mini P.E.K.K.A.", "Archers"]
@@ -1103,9 +1105,9 @@ class ClashPlayerTracker:
         return [
             {
                 "battle_id": "battle_ian77_01",
-                "time_ago": "Hace 15 minutos",
+                "time_ago": "15 minutes ago",
                 "game_mode": "Path of Legends (Top 10 Ranked)",
-                "result": "VICTORIA (2 - 0)",
+                "result": "VICTORY (2 - 0)",
                 "result_type": "win",
                 "player_crowns": 2,
                 "opponent_crowns": 0,
@@ -1123,9 +1125,9 @@ class ClashPlayerTracker:
             },
             {
                 "battle_id": "battle_ian77_02",
-                "time_ago": "Hace 40 minutos",
+                "time_ago": "40 minutes ago",
                 "game_mode": "CRL World Championship Match",
-                "result": "DERROTA (1 - 2)",
+                "result": "DEFEAT (1 - 2)",
                 "result_type": "loss",
                 "player_crowns": 1,
                 "opponent_crowns": 2,
@@ -1143,9 +1145,9 @@ class ClashPlayerTracker:
             },
             {
                 "battle_id": "battle_ian77_03",
-                "time_ago": "Hace 2 horas",
-                "game_mode": "Gran Desafío Clásico",
-                "result": "VICTORIA (1 - 0)",
+                "time_ago": "2 hours ago",
+                "game_mode": "Classic Grand Challenge",
+                "result": "VICTORY (1 - 0)",
                 "result_type": "win",
                 "player_crowns": 1,
                 "opponent_crowns": 0,
@@ -1165,7 +1167,7 @@ class ClashPlayerTracker:
 
     @classmethod
     def _get_qls_chuy_battles(cls, tag: str, player_name: str) -> List[dict]:
-        """Batallas de élite Top Ladder para QLS CHUY (Líder Hunter X Hunter, 9000 Copas)."""
+        """Top Ladder battles for QLS CHUY (Hunter X Hunter Leader, 9000 Trophies)."""
         chuy_deck = ["Hog Rider", "Tesla", "Firecracker", "The Log", "Earthquake", "Skeletons", "Knight", "Mini P.E.K.K.A."]
         opp1_deck = ["Golem", "Electro Dragon", "Skeleton Dragons", "Tornado", "Elixir Collector", "Elite Barbarians", "Barbarian Barrel", "Baby Dragon"]
         opp2_deck = ["P.E.K.K.A", "Mini P.E.K.K.A.", "Zap", "Poison", "Dart Goblin", "Valkyrie", "Goblins", "Golden Knight"]
@@ -1173,9 +1175,9 @@ class ClashPlayerTracker:
         return [
             {
                 "battle_id": "battle_qls_chuy_01",
-                "time_ago": "Hace 10 minutos",
-                "game_mode": "Path of Legends (Top Ladder 9000 Copas)",
-                "result": "VICTORIA (2 - 1)",
+                "time_ago": "10 minutes ago",
+                "game_mode": "Path of Legends (Top Ladder 9000 Trophies)",
+                "result": "VICTORY (2 - 1)",
                 "result_type": "win",
                 "player_crowns": 2,
                 "opponent_crowns": 1,
@@ -1193,9 +1195,9 @@ class ClashPlayerTracker:
             },
             {
                 "battle_id": "battle_qls_chuy_02",
-                "time_ago": "Hace 42 minutos",
-                "game_mode": "Gran Desafío 12 Victorias (CRL Meta)",
-                "result": "VICTORIA (1 - 0)",
+                "time_ago": "42 minutes ago",
+                "game_mode": "12-Win Grand Challenge (CRL Meta)",
+                "result": "VICTORY (1 - 0)",
                 "result_type": "win",
                 "player_crowns": 1,
                 "opponent_crowns": 0,
@@ -1213,9 +1215,9 @@ class ClashPlayerTracker:
             },
             {
                 "battle_id": "battle_qls_chuy_03",
-                "time_ago": "Hace 1 hora",
-                "game_mode": "Guerra de Clanes (Coliseo)",
-                "result": "VICTORIA (2 - 0)",
+                "time_ago": "1 hour ago",
+                "game_mode": "Clan Wars (Colosseum)",
+                "result": "VICTORY (2 - 0)",
                 "result_type": "win",
                 "player_crowns": 2,
                 "opponent_crowns": 0,
@@ -1235,14 +1237,14 @@ class ClashPlayerTracker:
 
     @classmethod
     def _get_chuy_battles(cls, tag: str, player_name: str) -> List[dict]:
-        """Alias retrocompatible para las partidas de QLS CHUY."""
+        """Backward-compatible alias for QLS CHUY battles."""
         return cls._get_qls_chuy_battles(tag, player_name)
 
     @classmethod
     def _build_dynamic_battles_for_player(cls, tag: str, profile: dict) -> List[dict]:
         """
-        Generador dinámico de batallas realistas para cualquier jugador registrado o personalizado.
-        Extrae y despliega cartas de su propio mazo activo (`currentDeck`).
+        Dynamic battle generator for any registered or custom player.
+        Extracts and deploys cards from their active deck (`currentDeck`).
         """
         tag_hash = int(hashlib.md5(tag.encode('utf-8')).hexdigest()[:6], 16)
         deck = profile.get("currentDeck", ["Knight", "Musketeer", "Hog Rider", "The Log", "Fireball", "Cannon", "Skeletons", "Archers"])
@@ -1265,7 +1267,7 @@ class ClashPlayerTracker:
         opp2 = opponents_pool[(tag_hash + 1) % len(opponents_pool)]
         opp3 = opponents_pool[(tag_hash + 2) % len(opponents_pool)]
 
-        # Determinar si tiene blunders o fugas según su rango de trofeos
+        # Assign blunder/leak tendency based on trophy range
         trophies = profile.get("trophies", 8000)
         has_blunder = trophies < 8800
 
@@ -1276,9 +1278,9 @@ class ClashPlayerTracker:
         return [
             {
                 "battle_id": f"battle_{tag.lstrip('#')[:8]}_01",
-                "time_ago": "Hace 15 minutos",
-                "game_mode": "Path of Legends (Liga Ranked)",
-                "result": "VICTORIA (2 - 1)",
+                "time_ago": "15 minutes ago",
+                "game_mode": "Path of Legends (Ranked League)",
+                "result": "VICTORY (2 - 1)",
                 "result_type": "win",
                 "player_crowns": 2,
                 "opponent_crowns": 1,
@@ -1296,9 +1298,9 @@ class ClashPlayerTracker:
             },
             {
                 "battle_id": f"battle_{tag.lstrip('#')[:8]}_02",
-                "time_ago": "Hace 45 minutos",
-                "game_mode": "Gran Desafío Clásico (12 Victorias)",
-                "result": "DERROTA (1 - 2)" if has_blunder else "VICTORIA (2 - 1)",
+                "time_ago": "45 minutes ago",
+                "game_mode": "Classic Grand Challenge (12 Wins)",
+                "result": "DEFEAT (1 - 2)" if has_blunder else "VICTORY (2 - 1)",
                 "result_type": "loss" if has_blunder else "win",
                 "player_crowns": 1 if has_blunder else 2,
                 "opponent_crowns": 2 if has_blunder else 1,
@@ -1316,9 +1318,9 @@ class ClashPlayerTracker:
             },
             {
                 "battle_id": f"battle_{tag.lstrip('#')[:8]}_03",
-                "time_ago": "Hace 2 horas",
-                "game_mode": "Torneo Mundial Top 1000",
-                "result": "VICTORIA (1 - 0)",
+                "time_ago": "2 hours ago",
+                "game_mode": "Global Tournament Top 1000",
+                "result": "VICTORY (1 - 0)",
                 "result_type": "win",
                 "player_crowns": 1,
                 "opponent_crowns": 0,
@@ -1352,8 +1354,8 @@ class ClashPlayerTracker:
         opp_princess_hp: Optional[list] = None
     ) -> list:
         """
-        Genera una secuencia continua y realista de eventos tácticos que abarcan toda la duración
-        de la partida (180s+), delegando al simulador restringido por servidor ServerConstrainedMatchSimulator.
+        Generates a continuous, realistic tactical event timeline covering match duration
+        (180s+), delegating to ServerConstrainedMatchSimulator.
         """
         return ServerConstrainedMatchSimulator.simulate(
             team_cards=team_cards,
@@ -1372,12 +1374,12 @@ class ClashPlayerTracker:
 
 class ServerConstrainedMatchSimulator:
     """
-    Motor de Simulación y Reconstrucción Restringida por Telemetría Oficial de Supercell.
-    Reconstruye una línea de tiempo determinista segundo a segundo (0 a 180s o 210s)
-    utilizando exclusivamente los 8 naipes reales de cada jugador, asegurando que:
-    1. La suma de fugas de elíxir del jugador coincida exactamente con 'elixirLeaked' devuelto por la API.
-    2. El desgaste progresivo y final de torres coincida con 'princessTowerHitPoints', 'kingTowerHitPoints' y 'crowns'.
-    3. Se generen las rotaciones reales FIFO de 4 cartas en mano + 4 en cola para ambos jugadores.
+    Simulation & Reconstruction Engine Constrained by Official Supercell Telemetry.
+    Reconstructs a deterministic second-by-second timeline (0 to 180s or 210s)
+    using strictly each player's 8 verified deck cards, ensuring:
+    1. Sum of player elixir leaks matches official API 'elixirLeaked'.
+    2. Progressive and final tower damage converges with 'princessTowerHitPoints', 'kingTowerHitPoints', and 'crowns'.
+    3. Authentic 8-card FIFO rotation queues (4 in hand + 4 in queue) for both players.
     """
     CARD_COSTS = {
         "Skeletons": 1, "Ice Spirit": 1, "Electro Spirit": 1, "Fire Spirit": 1,
@@ -1428,7 +1430,7 @@ class ServerConstrainedMatchSimulator:
         opp_king_hp: Optional[int] = None,
         opp_princess_hp: Optional[list] = None
     ) -> list:
-        # 1. Normalizar cartas a listas de 8 naipes canónicos
+        # 1. Normalize cards to canonical 8-card decks
         team_names = [c.get("name") if isinstance(c, dict) else str(c) for c in team_cards if (c.get("name") if isinstance(c, dict) else str(c))]
         opp_names = [c.get("name") if isinstance(c, dict) else str(c) for c in opp_cards if (c.get("name") if isinstance(c, dict) else str(c))]
 
@@ -1449,7 +1451,7 @@ class ServerConstrainedMatchSimulator:
         team_names = team_names[:8]
         opp_names = opp_names[:8]
 
-        # 2. Configurar colas FIFO de 8 cartas (4 en mano, 4 en cola)
+        # 2. Configure 8-card FIFO queues (4 in hand, 4 in rotation queue)
         u_hand = list(team_names[:4])
         u_queue = list(team_names[4:8])
         o_hand = list(opp_names[:4])
@@ -1485,7 +1487,7 @@ class ServerConstrainedMatchSimulator:
                 o_queue.append(next_c)
             return h_copy
 
-        # 3. Conciliación de fugas de elíxir oficiales de Supercell
+        # 3. Reconcile official Supercell elixir leaks
         target_player_leak = float(player_elixir_leaked or 0.0)
         is_loss = team_crowns < opp_crowns
         is_hard_loss = (team_crowns == 0 and opp_crowns >= 2)
@@ -1496,7 +1498,7 @@ class ServerConstrainedMatchSimulator:
             elif is_loss:
                 target_player_leak = 1.6
 
-        # Planificar las fugas en momentos realistas
+        # Schedule leaks at realistic timestamps
         leak_plan = {}
         if target_player_leak > 0.0:
             if target_player_leak >= 3.0:
@@ -1507,7 +1509,7 @@ class ServerConstrainedMatchSimulator:
             else:
                 leak_plan[26.0] = round(target_player_leak, 2)
 
-        # 4. Conciliación de daño a torres según telemetría oficial
+        # 4. Reconcile tower damage against official server telemetry
         p_left_target = player_princess_hp[0] if (player_princess_hp and len(player_princess_hp) > 0) else (0 if opp_crowns >= 1 else 2350)
         p_right_target = player_princess_hp[1] if (player_princess_hp and len(player_princess_hp) > 1) else (0 if opp_crowns >= 2 else 3052)
         p_king_target = player_king_hp if player_king_hp is not None else (0 if opp_crowns >= 3 else 4008)
@@ -1524,7 +1526,7 @@ class ServerConstrainedMatchSimulator:
         total_dmg_to_opp_right = max(0, 3052 - o_right_target)
         total_dmg_to_opp_king = max(0, 4008 - o_king_target)
 
-        # 5. Generar línea de tiempo
+        # 5. Generate event timeline
         u_timeline = [
             10.0, 18.0, 26.0, 35.0, 44.0, 52.0, 60.0, 68.0, 76.0, 84.0, 92.0, 100.0, 108.0, 116.0,
             122.0, 126.0, 130.0, 134.0, 138.0, 142.0, 146.0, 150.0, 154.0, 158.0, 162.0, 166.0, 170.0, 174.0, 178.0
@@ -1552,7 +1554,7 @@ class ServerConstrainedMatchSimulator:
         rem_opp_left_dmg = total_dmg_to_opp_left
         rem_opp_right_dmg = total_dmg_to_opp_right
 
-        # 5.1 Eventos del rival
+        # 5.1 Opponent events
         for idx, t in enumerate(o_timeline):
             dt = t - last_t
             opp_elixir_tracker = min(10.0, opp_elixir_tracker + dt * cls.get_elixir_rate(t))
@@ -1583,7 +1585,7 @@ class ServerConstrainedMatchSimulator:
 
             events.append(ev_data)
 
-        # 5.2 Eventos del usuario sincronizados con restricciones
+        # 5.2 User events constrained by server telemetry
         u_last_t = 0.0
         for idx, t in enumerate(u_timeline):
             dt = t - u_last_t
@@ -1662,7 +1664,7 @@ class ServerConstrainedMatchSimulator:
 
             events.append(ev_data)
 
-        # Ordenar cronológicamente todos los eventos
+        # Sort all events chronologically
         events.sort(key=lambda x: x["time"])
         return events
 

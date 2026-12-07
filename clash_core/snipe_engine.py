@@ -9,128 +9,128 @@ from .data_loader import get_card
 
 class TacticalSnipeRecommender:
     """
-    Motor de Inteligencia Competitiva, Scouting de Jugadores y Recomendacion de Mazos Snipe (Hard-Counters).
+    Competitive Intelligence, Player Scouting, and Hard-Counter Snipe Engine.
 
-    Combina el espacio vectorial de 16 dimensiones de Card2VecEngine con el simulador determinista
-    ClashPhysicsEngine para:
-    1. Auditar el mazo y habitos de rotacion de una persona especifica (Target Player).
-    2. Detectar las vulnerabilidades estructurales de su mazo (defensa aerea, falta de reseteo, ciclo lento, etc.).
-    3. Clasificar y ordenar el Top de Mazos y Arquetipos para hacerle Snipe con la mayor probabilidad de victoria.
-    4. Recomendar sustituciones quirurgicas (Cartas Tech) sobre el propio mazo del usuario.
+    Combines Card2VecEngine 16D latent space with the deterministic ClashPhysicsEngine
+    simulator to:
+    1. Audit a specific target player's deck and card rotation habits.
+    2. Detect structural deck vulnerabilities (weak anti-air, no reset, slow cycle, etc.).
+    3. Rank top Hard-Counter decks and archetypes with expected win rates and gameplans.
+    4. Recommend surgical single-card Tech Swaps for the user's current deck.
     """
 
     META_SNIPE_CATALOG: List[Dict[str, Any]] = [
         {
             "id": "lavaloon_lightning",
-            "name": "LavaLoon Lightning (Dominio Aereo)",
-            "archetype": "Beatdown Aereo",
+            "name": "LavaLoon Lightning (Air Dominance)",
+            "archetype": "Air Beatdown",
             "tower_troop": "Dagger Duchess",
             "cards": ["Lava Hound", "Balloon", "Mega Minion", "Skeleton Dragons", "Barbarians", "Lightning", "Zap", "Tombstone"],
             "win_condition": "Balloon",
-            "primary_strengths": ["Ataque 100% aereo", "Rayo anula estructuras y antiaereos de cristal", "Inmune a ataques terrestres puros"]
+            "primary_strengths": ["100% air offense", "Lightning destroys defensive buildings and glass anti-air", "Immune to pure ground attacks"]
         },
         {
             "id": "splashyard_bowler",
-            "name": "Splashyard Bowler Control (Anti-Terrestre & Anti-Bait)",
+            "name": "Splashyard Bowler Control (Anti-Ground & Anti-Bait)",
             "archetype": "Graveyard Control",
             "tower_troop": "Cannoneer",
             "cards": ["Graveyard", "Bowler", "Baby Dragon", "Knight", "Tornado", "Poison", "Tombstone", "Barbarian Barrel"],
             "win_condition": "Graveyard",
-            "primary_strengths": ["Triple salpicadura neutraliza cualquier enjambre o puente", "Bowler detiene Montapuercos y Arietes", "Veneno + Tornado limpia soportes"]
+            "primary_strengths": ["Triple splash shuts down any swarm or bridge push", "Bowler shuts down Hog Rider and Battle Ram", "Poison + Tornado clears support troops"]
         },
         {
             "id": "logbait_inferno_rocket",
-            "name": "Log Bait Clasico Inferno Rocket (Castigo de Ciclo & Anti-Tanque)",
+            "name": "Classic Log Bait Inferno Rocket (Cycle Punish & Anti-Tank)",
             "archetype": "Log Bait / Spell Bait",
             "tower_troop": "Princess Tower",
             "cards": ["Goblin Barrel", "Princess", "Knight", "Goblin Gang", "Inferno Tower", "Rocket", "The Log", "Ice Spirit"],
             "win_condition": "Goblin Barrel",
-            "primary_strengths": ["Torre Infernal derrite Golem, Gigante y P.E.K.K.A", "Satura mazos con un solo hechizo ligero", "Cierre seguro de partida con Cohete"]
+            "primary_strengths": ["Inferno Tower melts Golem, Giant, and P.E.K.K.A", "Overwhelms single-small-spell decks", "Guaranteed Rocket cycle finish"]
         },
         {
             "id": "pekka_bridgespam_poison",
-            "name": "P.E.K.K.A Bridge Spam Poison (Anti-Beatdown & Presion Dual)",
+            "name": "P.E.K.K.A Bridge Spam Poison (Anti-Beatdown & Dual Pressure)",
             "archetype": "Bridge Spam",
             "tower_troop": "Dagger Duchess",
             "cards": ["P.E.K.K.A", "Battle Ram", "Bandit", "Royal Ghost", "Electro Wizard", "Magic Archer", "Poison", "Zap"],
             "win_condition": "Battle Ram",
-            "primary_strengths": ["P.E.K.K.A aniquila tanques terrestres y Mega Caballero", "Castigo letal en ambos carriles al menor gasto rival", "Doble reseteo electrico"]
+            "primary_strengths": ["P.E.K.K.A annihilates ground tanks and Mega Knight", "Lethal opposite-lane punish whenever opponent invests in back", "Double electric reset"]
         },
         {
             "id": "hog_eq_firecracker",
-            "name": "Hog Earthquake Tesla 2.8 (Anti-Estructuras & Ciclo Ultrarrapido)",
+            "name": "Hog Earthquake Tesla 2.8 (Anti-Building & Ultra-Fast Cycle)",
             "archetype": "Fast Cycle",
             "tower_troop": "Princess Tower",
             "cards": ["Hog Rider", "Earthquake", "Tesla", "Firecracker", "Knight", "The Log", "Skeletons", "Ice Spirit"],
             "win_condition": "Hog Rider",
-            "primary_strengths": ["Supera en velocidad de rotacion a cualquier mazo pesado", "Terremoto destruye Canon, Tesla y Choza", "Defensa elastica de bajo coste"]
+            "primary_strengths": ["Out-cycles any heavy beatdown deck", "Earthquake demolishes Cannon, Tesla, and Huts", "Low-cost elastic defense"]
         },
         {
             "id": "recruits_hogs_split",
-            "name": "Royal Recruits & Royal Hogs Split (Sobrecarga de Doble Carril)",
+            "name": "Royal Recruits & Royal Hogs Split (Dual-Lane Overload)",
             "archetype": "Split-Lane",
             "tower_troop": "Princess Tower",
             "cards": ["Royal Hogs", "Royal Recruits", "Flying Machine", "Goblin Cage", "Barbarian Barrel", "Fireball", "Electro Spirit", "Archers"],
             "win_condition": "Royal Hogs",
-            "primary_strengths": ["Fuerza a defender ambas lineas simultaneamente", "Castiga mazos sin dano de salpicadura pesado", "Maquina Voladora domina el centro"]
+            "primary_strengths": ["Forces simultaneous defense on both lanes", "Punishes decks lacking heavy splash damage", "Flying Machine snipes center buildings"]
         },
         {
             "id": "golem_edragon_beatdown",
-            "name": "Golem Electro Dragon Tornado (Aplastamiento en Doble Elixir)",
-            "archetype": "Beatdown Pesado",
+            "name": "Golem Electro Dragon Tornado (Double-Elixir Crush)",
+            "archetype": "Heavy Beatdown",
             "archetype_tag": "Beatdown",
             "tower_troop": "Cannoneer",
             "cards": ["Golem", "Electro Dragon", "Baby Dragon", "Mini P.E.K.K.A.", "Lumberjack", "Tornado", "Lightning", "Barbarian Barrel"],
             "win_condition": "Golem",
-            "primary_strengths": ["Dragon Electrico + Tornado neutraliza defensas enteras", "Imparable contra mazos de ciclo sin Torre Infernal", "Rayo elimina estructuras defensivas"]
+            "primary_strengths": ["Electro Dragon + Tornado neutralizes entire defensive clusters", "Unstoppable against cycle decks without Inferno Tower", "Lightning clears defensive structures"]
         },
         {
             "id": "mortar_miner_poison",
-            "name": "Mortar Miner Poison Control (Asedio Defensivo)",
+            "name": "Mortar Miner Poison Control (Defensive Siege)",
             "archetype": "Siege / Control",
             "tower_troop": "Princess Tower",
             "cards": ["Mortar", "Miner", "Poison", "Musketeer", "Knight", "The Log", "Skeletons", "Bats"],
             "win_condition": "Mortar",
-            "primary_strengths": ["ataca desde tu propio lado de la arena sin cruzar el puente", "Anula Montapuercos y Cebo de Hechizos con doble defensa", "Desgaste garantizado con Minero + Veneno"]
+            "primary_strengths": ["Applies tower pressure without crossing the bridge", "Hard-counters Hog Rider and Spell Bait with double defense", "Reliable Miner + Poison chip"]
         }
     ]
 
     DUEL_VARIANT_CATALOG: List[Dict[str, Any]] = [
         {
             "id": "xbow_tesla_cycle",
-            "name": "X-Bow 3.0 Siege Cycle (Asedio de Precision)",
+            "name": "X-Bow 3.0 Siege Cycle (Precision Siege)",
             "archetype": "Siege",
             "tower_troop": "Princess Tower",
             "cards": ["X-Bow", "Tesla", "Archers", "Knight", "Fireball", "The Log", "Skeletons", "Ice Spirit"],
             "win_condition": "X-Bow",
-            "primary_strengths": ["Bloqueo total de puente con Tesla + Ballesta", "Cierre con ciclo de Bola de Fuego", "Defensa barata y continua"]
+            "primary_strengths": ["Full bridge lock with Tesla + X-Bow", "Fireball cycle closing power", "Cheap continuous defense"]
         },
         {
             "id": "giant_double_prince",
-            "name": "Giant Double Prince Beatdown (Presion Dual Terrestre)",
+            "name": "Giant Double Prince Beatdown (Dual Ground Pressure)",
             "archetype": "Beatdown",
             "tower_troop": "Dagger Duchess",
             "cards": ["Giant", "Prince", "Dark Prince", "Mega Minion", "Electro Wizard", "Zap", "Fireball", "Miner"],
             "win_condition": "Giant",
-            "primary_strengths": ["Doble embestida aplasta estructuras de ciclo", "Mago Electrico reinicia Torres Infernales", "Minero castiga recolectores y soportes"]
+            "primary_strengths": ["Double charge crushes light cycle structures", "Electro Wizard resets Inferno Towers", "Miner punishes Collectors and backline support"]
         },
         {
             "id": "elixir_golem_edrag_tornado",
-            "name": "Elixir Golem E-Dragon Tornado (Avalancha en Cadena)",
+            "name": "Elixir Golem E-Dragon Tornado (Chain Avalanche)",
             "archetype": "Beatdown",
             "tower_troop": "Cannoneer",
             "cards": ["Elixir Golem", "Electro Dragon", "Baby Dragon", "Lumberjack", "Tornado", "Arrows", "Bats", "Goblin Cage"],
             "win_condition": "Elixir Golem",
-            "primary_strengths": ["Push masivo de 3 de elixir con cadena electrica", "Flechas + Tornado barre defensas de enjambre", "Jaula de Duende genera contraataque"]
+            "primary_strengths": ["Massive 3-elixir beatdown push with chain stun", "Arrows + Tornado sweeps swarm defenses", "Goblin Cage generates immediate counter-push"]
         },
         {
             "id": "ram_rider_mk_snowball",
-            "name": "Ram Rider Mega Knight Bridge Spam (Control Aereo/Terrestre)",
+            "name": "Ram Rider Mega Knight Bridge Spam (Air/Ground Control)",
             "archetype": "Bridge Spam",
             "tower_troop": "Dagger Duchess",
             "cards": ["Ram Rider", "Mega Knight", "Bandit", "Royal Ghost", "Inferno Dragon", "Magic Archer", "Giant Snowball", "Arrows"],
             "win_condition": "Ram Rider",
-            "primary_strengths": ["Mega Caballero detiene pushes divididos", "Bola de Nieve + Montacarneros garantiza conexion", "Dragon Infernal funde tanques"]
+            "primary_strengths": ["Mega Knight halts split pushes", "Giant Snowball + Ram Rider guarantees tower connections", "Inferno Dragon melts tanks"]
         }
     ]
 
@@ -144,7 +144,7 @@ class TacticalSnipeRecommender:
         target_battles: Optional[List[Dict[str, Any]]] = None
     ) -> Dict[str, Any]:
         """
-        Analiza el mazo y el historial reciente del objetivo para identificar sus puntos ciegos tacticos.
+        Analyzes the target player's deck and recent battle history to identify tactical blind spots.
         """
         clean_deck = [c.replace("Hero ", "").strip() for c in target_deck[:8]]
         if not clean_deck:
@@ -154,14 +154,14 @@ class TacticalSnipeRecommender:
         synergy_info = Card2VecEngine.evaluate_deck_synergy(clean_deck)
         matrix = np.array([Card2VecEngine.get_card_vector(c) for c in clean_deck])
 
-        # Calcular coste promedio de elixir
+        # Compute average elixir cost
         costs = []
         for c in clean_deck:
             c_obj = get_card(self.db, c)
             costs.append(float(c_obj.get("elixir", 3.5)) if c_obj else 3.5)
         avg_elixir = round(sum(costs) / max(1, len(costs)), 2)
 
-        # Medir capacidades defensivas del objetivo en el espacio latente
+        # Measure target defensive capabilities in latent space
         air_def_sum = float(np.sum(matrix[:, 9]))
         splash_sum = float(np.sum(matrix[:, 5]))
         building_max = float(np.max(matrix[:, 6]))
@@ -176,68 +176,68 @@ class TacticalSnipeRecommender:
 
         if air_def_sum < 1.15:
             weaknesses.append({
-                "vector": "Defensa Antiaerea Deficiente",
-                "severity": "CRITICA",
-                "detail": "Pocas unidades con ataque al aire solido. Altamente vulnerable a LavaLoon o Globo con Rayo/Furia."
+                "vector": "Deficient Air Defense",
+                "severity": "CRITICAL",
+                "detail": "Very few reliable anti-air units. Highly vulnerable to LavaLoon or Balloon + Lightning/Rage."
             })
             vulnerability_tags.append("WEAK_AIR_DEFENSE")
 
         if building_max < 0.35:
             weaknesses.append({
-                "vector": "Ausencia de Estructura Defensiva",
-                "severity": "ALTA",
-                "detail": "No dispone de edificio para distraer tanques ni Montapuercos o Cerdos Reales."
+                "vector": "No Defensive Building",
+                "severity": "HIGH",
+                "detail": "Lacks a defensive structure to kite tanks, Hog Rider, or Royal Hogs."
             })
             vulnerability_tags.append("NO_BUILDING")
         else:
             weaknesses.append({
-                "vector": "Dependencia de Estructura Central",
-                "severity": "MEDIA",
-                "detail": "Su defensa gira en torno a una estructura fija; vulnerable a Terremoto o Rayo."
+                "vector": "Central Building Dependency",
+                "severity": "MEDIUM",
+                "detail": "Defense relies on a static structure; vulnerable to Earthquake or Lightning."
             })
             vulnerability_tags.append("BUILDING_DEPENDENT")
 
         if splash_sum < 1.10:
             weaknesses.append({
-                "vector": "Bajo Dano de Salpicadura (Splash)",
-                "severity": "ALTA",
-                "detail": "Sufre para limpiar ataques divididos (Reclutas + Cerdos) o acumulacion de enjambres (Cementerio / Bait)."
+                "vector": "Low Splash Damage",
+                "severity": "HIGH",
+                "detail": "Struggles to clear split pushes (Recruits + Royal Hogs) or swarm stacking (Graveyard / Bait)."
             })
             vulnerability_tags.append("LOW_SPLASH")
 
         if tank_killer_max < 0.45:
             weaknesses.append({
-                "vector": "Falta de Destructor de Tanques (DPS Puro)",
-                "severity": "ALTA",
-                "detail": "Carece de P.E.K.K.A, Mini P.E.K.K.A o Torre Infernal para frenar pushes pesados de Golem o Gigante."
+                "vector": "Lack of Tank Killer (Pure DPS)",
+                "severity": "HIGH",
+                "detail": "Missing P.E.K.K.A, Mini P.E.K.K.A., or Inferno Tower to halt heavy Golem or Giant pushes."
             })
             vulnerability_tags.append("LOW_TANK_DPS")
 
         if small_spell_sum < 0.45:
             weaknesses.append({
-                "vector": "Escasez de Hechizos Ligeros",
-                "severity": "ALTA",
-                "detail": "Vulnerable a Barril de Duendes, Princesa y mazos de Cebo (Spell Bait)."
+                "vector": "Light Spell Scarcity",
+                "severity": "HIGH",
+                "detail": "Vulnerable to Goblin Barrel, Princess, and Spell Bait pressure."
             })
             vulnerability_tags.append("WEAK_VS_BAIT")
 
         if avg_elixir >= 3.9:
             weaknesses.append({
-                "vector": "Ciclo Lento y Coste Elevado",
-                "severity": "MEDIA",
-                "detail": f"Coste medio de {avg_elixir} de elixir; facil de superar en rotacion (Out-Cycle) en el primer minuto."
+                "vector": "Slow Cycle & High Cost",
+                "severity": "MEDIUM",
+                "detail": f"Average elixir cost of {avg_elixir}; easy to out-cycle in single elixir."
             })
             vulnerability_tags.append("SLOW_CYCLE")
 
         if reset_stun_sum < 0.45:
             weaknesses.append({
-                "vector": "Sin Reseteo Electrico Confiable",
-                "severity": "MEDIA",
-                "detail": "Torre Infernal o Dragon Infernal rival pueden derretir sus tropas sin ser reiniciados."
+                "vector": "No Reliable Electric Reset",
+                "severity": "MEDIUM",
+                "detail": "Enemy Inferno Tower or Inferno Dragon can melt troops without interruption."
             })
             vulnerability_tags.append("NO_RESET")
 
-        # Evaluar consistencia de mazo en el historial (One-Trick Index)
+        # Evaluate historical deck consistency (One-Trick Index)
         one_trick_pct = 100.0
         if target_battles and len(target_battles) >= 2:
             same_deck_cnt = 0
@@ -286,83 +286,83 @@ class TacticalSnipeRecommender:
             if cand_id == "lavaloon_lightning":
                 if "WEAK_AIR_DEFENSE" in vuln_tags:
                     score += 16.5
-                    reasons.append("Explota criticamente la baja defensa antiaerea del objetivo con Sabueso + Globo.")
+                    reasons.append("Critically exploits target's weak air defense with Lava Hound + Balloon.")
                 if "BUILDING_DEPENDENT" in vuln_tags:
                     score += 5.5
-                    reasons.append("Rayo destruye su estructura defensiva y tropa antiaerea al mismo tiempo.")
+                    reasons.append("Lightning removes defensive building and anti-air support simultaneously.")
 
             if cand_id == "splashyard_bowler":
                 if "Hog Rider" in target_deck or "Battle Ram" in target_deck or "Royal Hogs" in target_deck:
                     score += 14.0
-                    reasons.append(f"Bowler + Lapida neutralizan por completo su condicion de victoria ({target_win_con}) generando contraataque.")
+                    reasons.append(f"Bowler + Tombstone completely neutralize their win condition ({target_win_con}) while generating counter-push.")
                 if "Log Bait" in target_arch or "Fast Cycle" in target_arch:
                     score += 7.5
-                    reasons.append("Triple salpicadura (Bowler, Baby Dragon, Tornado) anula su dano de ciclo.")
+                    reasons.append("Triple splash (Bowler, Baby Dragon, Tornado) shuts down cycle chip damage.")
 
             if cand_id == "logbait_inferno_rocket":
                 if "NO_RESET" in vuln_tags or "Beatdown" in target_arch:
                     score += 13.5
-                    reasons.append("Torre Infernal derrite sus tanques sin oposicion al carecer de reseteo solido.")
+                    reasons.append("Inferno Tower melts heavy tanks unopposed without reliable reset spells.")
                 if "WEAK_VS_BAIT" in vuln_tags or "SLOW_CYCLE" in target_arch:
                     score += 9.0
-                    reasons.append("Rota Barril de Duendes mas rapido que su unico hechizo de respuesta.")
+                    reasons.append("Out-cycles their sole small spell answer with repeated Goblin Barrels.")
 
             if cand_id == "pekka_bridgespam_poison":
                 if "Golem" in target_deck or "Giant" in target_deck or "Mega Knight" in target_deck or "Goblin Giant" in target_deck:
                     score += 15.0
-                    reasons.append("P.E.K.K.A destruye su tanque principal en defensa y obliga a gastar todo su elixir.")
+                    reasons.append("P.E.K.K.A shreds their main tank on defense and forces massive elixir responses.")
                 if "SLOW_CYCLE" in vuln_tags:
                     score += 6.5
-                    reasons.append("Castiga en el carril opuesto con Bandida / Ariete cada vez que invierte elixir atras.")
+                    reasons.append("Punishes opposite lane with Bandit / Battle Ram whenever elixir is invested in back.")
 
             if cand_id == "hog_eq_firecracker":
                 if "BUILDING_DEPENDENT" in vuln_tags:
                     score += 13.0
-                    reasons.append("Terremoto demuele su estructura defensiva garantizando golpes de Montapuercos.")
+                    reasons.append("Earthquake demolishes defensive buildings guaranteeing Hog Rider hits.")
                 if scouting["avg_elixir"] >= 3.6:
                     score += 8.0
-                    reasons.append(f"Ciclo de 2.8 supera la rotacion de {scouting['avg_elixir']} de elixir del objetivo (Out-Cycle constante).")
+                    reasons.append(f"2.8 rotation cleanly out-cycles opponent's {scouting['avg_elixir']} average elixir.")
 
             if cand_id == "recruits_hogs_split":
                 if "LOW_SPLASH" in vuln_tags or "NO_BUILDING" in vuln_tags:
                     score += 14.5
-                    reasons.append("Ataque dividido en ambos carriles colapsa su defensa por falta de dano en area o estructura.")
+                    reasons.append("Dual-lane split attack overwhelms defenses lacking splash damage or buildings.")
                 if "Control" in target_arch or "Siege" in target_arch:
                     score += 7.0
-                    reasons.append("Reclutas Reales bloquean asedio y presionan ambas torres simultaneamente.")
+                    reasons.append("Royal Recruits block Siege setups and pressure both towers simultaneously.")
 
             if cand_id == "golem_edragon_beatdown":
                 if "LOW_TANK_DPS" in vuln_tags:
                     score += 15.5
-                    reasons.append("El objetivo carece de DPS suficiente para detener un push de Golem + Dragon Electrico.")
+                    reasons.append("Target lacks sufficient single-target DPS to stop a Golem + Electro Dragon push.")
                 if "Fast Cycle" in target_arch and "Inferno Tower" not in target_deck:
                     score += 6.0
-                    reasons.append("Absorbe el dano en simple elixir y arrolla en x2 con Tornado + Rayo.")
+                    reasons.append("Absorbs early chip and overwhelms in 2x elixir with Tornado + Lightning.")
 
             if cand_id == "mortar_miner_poison":
                 if "Hog Rider" in target_deck or "Log Bait" in target_arch:
                     score += 12.5
-                    reasons.append("Mortero defensivo desvia a su condicion de victoria mientras Minero + Veneno desgasta su torre.")
+                    reasons.append("Defensive Mortar pulls their win condition while Miner + Poison chips tower.")
 
             if cand_id == "xbow_tesla_cycle":
                 if "NO_BUILDING" in vuln_tags or "Log Bait" in target_arch:
                     score += 11.5
-                    reasons.append("Ballesta + Tesla castiga la falta de tanques distractores y cierra con Bola de Fuego.")
+                    reasons.append("X-Bow + Tesla punishes lack of distraction tanks and finishes via Fireball cycle.")
 
             if cand_id == "giant_double_prince":
                 if "LOW_SPLASH" in vuln_tags or "BUILDING_DEPENDENT" in vuln_tags:
                     score += 12.0
-                    reasons.append("Doble Principe arrasa defensas terrestres ligeras y Mago Electrico anula Torre Infernal.")
+                    reasons.append("Double Prince smashes light ground defenses while Electro Wizard resets Inferno Tower.")
 
             if cand_id == "elixir_golem_edrag_tornado":
                 if "LOW_TANK_DPS" in vuln_tags or "WEAK_AIR_DEFENSE" in vuln_tags:
                     score += 13.0
-                    reasons.append("Avalancha de Golem de Elixir + Dragon Electrico colapsa defensas sin alto DPS.")
+                    reasons.append("Elixir Golem + Electro Dragon snowball collapses low-DPS defenses.")
 
             if cand_id == "ram_rider_mk_snowball":
                 if "WEAK_VS_BAIT" in vuln_tags or "Hog Rider" in target_deck or "Royal Hogs" in target_deck:
                     score += 12.5
-                    reasons.append("Mega Caballero frena pushes en el puente mientras Montacarneros + Bola de Nieve castigan sin cesar.")
+                    reasons.append("Mega Knight crushes bridge pushes while Ram Rider + Giant Snowball break through relentlessly.")
 
             favorable_duels = []
             for cand_c in cand_cards:
@@ -370,32 +370,32 @@ class TacticalSnipeRecommender:
                     sim = self.physics.simulate_troop_combat(cand_c, tgt_c, with_tower_for_b=True)
                     if sim and sim["winner"] == cand_c and sim["elixir_advantage_for_a"] >= 1.5:
                         favorable_duels.append(
-                            f"{cand_c} gana el duelo contra {tgt_c} (+{sim['elixir_advantage_for_a']} ventaja de elixir)"
+                            f"{cand_c} wins 1v1 duel vs {tgt_c} (+{sim['elixir_advantage_for_a']} elixir advantage)"
                         )
                         score += 0.6
                         break
 
             win_rate_est = round(min(78.5, max(53.5, score)), 1)
             if win_rate_est >= 70.0:
-                grade = "HARD COUNTER ABSOLUTO (SNIPE OPTIMO)"
+                grade = "ABSOLUTE HARD COUNTER (OPTIMAL SNIPE)"
             elif win_rate_est >= 62.0:
-                grade = "VENTAJA CLARA DE ARQUETIPO"
+                grade = "CLEAR ARCHETYPE ADVANTAGE"
             else:
-                grade = "MATCHUP FAVORABLE"
+                grade = "FAVORABLE MATCHUP"
 
             if not reasons:
-                reasons.append(f"Estructura equilibrada con respuestas positivas frente a {target_win_con}.")
+                reasons.append(f"Balanced structure with favorable defensive answers against {target_win_con}.")
 
             gameplan = {
                 "single_elixir_plan": (
-                    f"Juega pasivo identificando la rotacion de {target_win_con}. "
-                    f"Usa tu estructura o tropa defensiva principal solo en respuesta directa para acumular ventaja de elixir."
+                    f"Play passively in 1x to map their {target_win_con} rotation. "
+                    f"Hold your primary defensive card exclusively as a direct counter to build elixir leads."
                 ),
                 "double_elixir_plan": (
-                    f"Activa presion constante con {candidate['win_condition']}. "
-                    f"Aprovecha que su mazo ({target_arch}) sufre ante {candidate['primary_strengths'][0].lower()}."
+                    f"Launch sustained pressure with {candidate['win_condition']}. "
+                    f"Exploit how their archetype ({target_arch}) breaks down against {candidate['primary_strengths'][0].lower()}."
                 ),
-                "key_card_to_track": f"Rastrea siempre el ciclo de {target_win_con} y su hechizo principal antes de comprometer elixir en el puente."
+                "key_card_to_track": f"Track their {target_win_con} and primary counter spell before committing elixir at the bridge."
             }
 
             ranked_counters.append({
@@ -421,9 +421,9 @@ class TacticalSnipeRecommender:
         target_battles: Optional[List[Dict[str, Any]]] = None
     ) -> Dict[str, Any]:
         """
-        Calcula que carta del objetivo conviene banear en formato CRL / Torneo:
-        Simula la caida de sinergia del mazo al retirar cada carta, pondera su rol estructural
-        y evalua si existen sustitutos cercanos en Card2VecEngine.
+        Computes which target card yields maximum ban impact in CRL / Tournament formats:
+        Simulates synergy collapse upon removal, weights structural role criticality,
+        and checks replacement scarcity via Card2VecEngine.
         """
         clean_deck = [c.replace("Hero ", "").strip() for c in target_deck[:8]]
         if not clean_deck:
@@ -451,20 +451,20 @@ class TacticalSnipeRecommender:
             priority_score = round(min(99.0, 22.0 + synergy_drop * 1.4 + role_criticality + replacement_difficulty), 1)
 
             if float(vec[0]) >= 0.65:
-                role_tag = "Condicion de Victoria Principal"
+                role_tag = "Primary Win Condition"
             elif float(vec[6]) >= 0.70:
-                role_tag = "Estructura Defensiva Ancla"
+                role_tag = "Anchor Defensive Building"
             elif float(vec[9]) >= 0.70:
-                role_tag = "Defensa Antiaerea Unica"
+                role_tag = "Sole Air Defense"
             elif float(vec[2]) >= 0.75:
-                role_tag = "Destructor de Tanques (DPS)"
+                role_tag = "Tank Killer (DPS)"
             else:
-                role_tag = "Soporte / Hechizo de Ciclo"
+                role_tag = "Support / Cycle Spell"
 
             sub_names = [f"{s['card']} ({s['similarity_pct']}%)" for s in subs[:2]]
             ban_reason = (
-                f"Al banear '{card}' ({role_tag}), la sinergia funcional del objetivo cae {synergy_drop:.1f} pts; "
-                f"sustitutos inferiores forzados: {', '.join(sub_names) if sub_names else 'sin reemplazo directo'}."
+                f"Banning '{card}' ({role_tag}) drops deck synergy by {synergy_drop:.1f} pts; "
+                f"forced inferior substitutes: {', '.join(sub_names) if sub_names else 'no direct replacement'}."
             )
 
             ban_impacts.append({
@@ -490,8 +490,8 @@ class TacticalSnipeRecommender:
         target_battles: Optional[List[Dict[str, Any]]] = None
     ) -> Dict[str, Any]:
         """
-        Construye un Lineup de Duelo CRL (Best-of-3) con 3 mazos hard-counter que no repiten
-        ninguna carta entre si (24 cartas estrictamente unicas).
+        Builds a CRL Best-of-3 Duel Lineup with 3 disjoint hard-counter decks
+        sharing zero cards (strictly 24 unique cards).
         """
         target_deck = target_profile.get("currentDeck", ["Knight", "Musketeer", "Hog Rider", "The Log", "Fireball", "Cannon", "Skeletons", "Ice Spirit"])
         scouting = self.analyze_target_vulnerabilities(target_deck, target_battles)
@@ -527,7 +527,7 @@ class TacticalSnipeRecommender:
         series_wr = (p1 * p2) + (p1 * (1.0 - p2) * p3) + ((1.0 - p1) * p2 * p3)
 
         return {
-            "format": "CRL Best-of-3 Duel (24 Cartas Unicas / 0 Repetidas)",
+            "format": "CRL Best-of-3 Duel (24 Unique Cards / 0 Duplicates)",
             "is_strictly_disjoint": is_disjoint,
             "unique_card_count": len(unique_cards),
             "series_win_probability_pct": round(series_wr * 100.0, 1),
@@ -541,11 +541,11 @@ class TacticalSnipeRecommender:
         user_current_deck: Optional[List[str]] = None
     ) -> Dict[str, Any]:
         """
-        Genera el reporte completo de Snipe contra un jugador especifico:
-        - Perfilado de vulnerabilidades.
-        - Top 3 Arquetipos / Mazos Hard-Counter con probabilidad de victoria y plan de juego.
-        - Recomendaciones de Cartas Tech para el mazo actual del usuario.
-        - Baneo Optimo (Keystone Ban) y Lineup de Duelo CRL Bo3 de 24 cartas disjuntas.
+        Generates a complete competitive Snipe report against a target player:
+        - Structural vulnerability profile.
+        - Top 3 Hard-Counter archetypes/decks with estimated win rate and tactical gameplan.
+        - Single-card Tech Swap recommendations for the user's active deck.
+        - Optimal CRL Ban (Keystone Ban) and 24-card disjoint CRL Bo3 Duel Lineup.
         """
         target_deck = target_profile.get("currentDeck", ["Knight", "Musketeer", "Hog Rider", "The Log", "Fireball", "Cannon", "Skeletons", "Ice Spirit"])
         scouting = self.analyze_target_vulnerabilities(target_deck, target_battles)
@@ -563,16 +563,16 @@ class TacticalSnipeRecommender:
             self.META_SNIPE_CATALOG, target_deck, scouting, target_win_con
         )
 
-        # 4. Recomendacion de Cartas Tech sobre el mazo actual del usuario
+        # 4. Single-card Tech Swap recommendations for user's active deck
         tech_swaps = []
         if user_current_deck and len(user_current_deck) >= 4:
             tech_candidates = [
-                ("Earthquake", "BUILDING_DEPENDENT", "Destruye estructuras defensivas del objetivo y acelera el dano a torre."),
-                ("Lightning", "WEAK_AIR_DEFENSE", "Elimina tropas de soporte (Mosquetera, Mago) y estructuras de un impacto."),
-                ("Inferno Tower", "LOW_TANK_DPS", "Frena en seco cualquier tanque pesado o condicion de victoria terrestre del objetivo."),
-                ("Bowler", "LOW_SPLASH", "Neutraliza ataques terrestres y Montapuercos con empuje lineal."),
-                ("The Log", "WEAK_VS_BAIT", "Garantiza intercambio positivo de elixir contra Barril de Duendes y enjambres."),
-                ("Poison", "LOW_SPLASH", "Controla zonas amplias y elimina unidades de apoyo detras del tanque.")
+                ("Earthquake", "BUILDING_DEPENDENT", "Destroys target's defensive structures and accelerates tower chip."),
+                ("Lightning", "WEAK_AIR_DEFENSE", "Eliminates support troops (Musketeer, Wizard) and buildings in one strike."),
+                ("Inferno Tower", "LOW_TANK_DPS", "Hard-stops any heavy tank or ground win condition."),
+                ("Bowler", "LOW_SPLASH", "Shuts down ground swarm pushes and Hog Rider with knockback."),
+                ("The Log", "WEAK_VS_BAIT", "Guarantees positive elixir trades vs Goblin Barrel and swarms."),
+                ("Poison", "LOW_SPLASH", "Controls wide zones and melts support units behind tanks.")
             ]
             for tech_card, req_tag, reason_txt in tech_candidates:
                 if tech_card not in user_current_deck:
@@ -596,7 +596,7 @@ class TacticalSnipeRecommender:
         duel_lineup = self.build_duel_snipe_lineup(target_profile, target_battles)
 
         return {
-            "target_name": target_profile.get("name", "Jugador Objetivo"),
+            "target_name": target_profile.get("name", "Target Player"),
             "target_tag": target_profile.get("tag", "#TAG"),
             "target_trophies": target_profile.get("trophies", 9000),
             "target_tower_troop": target_profile.get("towerTroop", "Princess Tower"),

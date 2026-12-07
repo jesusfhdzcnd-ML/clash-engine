@@ -4,8 +4,8 @@ from typing import Dict, Any, Optional
 
 class ExecutiveDossierBuilder:
     """
-    Generador de Dossier Ejecutivo de Inteligencia Competitiva (Scouting, Anti-Cheat y Snipe)
-    en formato estructurado JSON y Markdown limpio listo para analistas o entrenadores CRL.
+    Competitive Intelligence Executive Dossier Builder (Scouting, Anti-Cheat, and Snipe)
+    outputting structured JSON and clean Markdown ready for CRL analysts or coaches.
     """
 
     @classmethod
@@ -19,15 +19,17 @@ class ExecutiveDossierBuilder:
         snipe_report: Optional[Dict[str, Any]] = None
     ) -> Dict[str, Any]:
         generated_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+        raw_clan = player_profile.get("clan", {}).get("name")
+        clean_clan = "No Clan" if (not raw_clan or raw_clan == "Sin Clan") else raw_clan
         return {
             "dossier_version": "2.0",
             "generated_at": generated_utc,
             "subject": {
-                "name": player_profile.get("name", "Jugador"),
+                "name": player_profile.get("name", "Player"),
                 "tag": player_profile.get("tag", "#TAG"),
                 "trophies": player_profile.get("trophies", 0),
-                "league": player_profile.get("league", "Arena Legendaria"),
-                "clan": player_profile.get("clan", {}).get("name", "Sin Clan"),
+                "league": player_profile.get("league", "Legendary Arena"),
+                "clan": clean_clan,
                 "win_rate_pct": player_profile.get("winRate", 50.0),
                 "tower_troop": player_profile.get("towerTroop", "Princess Tower"),
                 "current_deck": player_profile.get("currentDeck", [])
@@ -48,17 +50,17 @@ class ExecutiveDossierBuilder:
     def render_markdown_dossier(cls, payload: Dict[str, Any]) -> str:
         subj = payload.get("subject", {})
         lines = [
-            f"# Dossier Ejecutivo de Inteligencia Táctica: {subj.get('name')} ({subj.get('tag')})",
-            f"**Generado:** {payload.get('generated_at')} | **Motor:** Clash Analytics & Physics Core v2.0",
+            f"# Tactical Intelligence Executive Dossier: {subj.get('name')} ({subj.get('tag')})",
+            f"**Generated:** {payload.get('generated_at')} | **Engine:** Clash Analytics & Physics Core v2.0",
             "",
             "---",
             "",
-            "## 1. Ficha Técnica del Jugador Objetivo",
-            f"- **Trofeos:** {subj.get('trophies')} ({subj.get('league')})",
+            "## 1. Target Player Profile",
+            f"- **Trophies:** {subj.get('trophies')} ({subj.get('league')})",
             f"- **Clan:** {subj.get('clan')}",
-            f"- **Win Rate Histórico:** {subj.get('win_rate_pct')}%",
-            f"- **Tropa de Torre:** {subj.get('tower_troop')}",
-            f"- **Mazo Activo:** {', '.join(subj.get('current_deck', []))}",
+            f"- **Career Win Rate:** {subj.get('win_rate_pct')}%",
+            f"- **Tower Troop:** {subj.get('tower_troop')}",
+            f"- **Active Deck:** {', '.join(subj.get('current_deck', []))}",
             ""
         ]
 
@@ -67,8 +69,8 @@ class ExecutiveDossierBuilder:
             lines.extend([
                 "---",
                 "",
-                "## 2. Evaluación Multidimensional de Habilidad (Radar 5D)",
-                f"- **Índice Global:** {radar.get('overall_skill_score', 'N/A')} / 100 | **Rango Equivalente:** {radar.get('benchmark_label', 'N/A')}"
+                "## 2. Multidimensional Skill Evaluation (5D Radar)",
+                f"- **Overall Score:** {radar.get('overall_skill_score', 'N/A')} / 100 | **Benchmark Tier:** {radar.get('benchmark_label', 'N/A')}"
             ])
             for axis_name, axis_val in radar.get("axes", {}).items():
                 lines.append(f"  - **{axis_name}:** {axis_val}")
@@ -79,17 +81,17 @@ class ExecutiveDossierBuilder:
             lines.extend([
                 "---",
                 "",
-                "## 3. Dictamen Forense Anti-Cheat & Fair Play (Perfil Completo)",
-                f"- **Veredicto:** {ac.get('verdict')}",
-                f"- **Nivel de Riesgo:** {ac.get('risk_level')} ({ac.get('bot_probability_pct')}% Probabilidad IA/Bot)",
-                "- **Desglose de Vectores Biométricos y Sociales:**"
+                "## 3. Anti-Cheat & Fair Play Forensic Verdict (Full Profile)",
+                f"- **Verdict:** {ac.get('verdict')}",
+                f"- **Risk Level:** {ac.get('risk_level')} ({ac.get('bot_probability_pct')}% AI/Bot Probability)",
+                "- **Biometric & Social Vector Breakdown:**"
             ])
             for v_name, v_val in ac.get("vectors", {}).items():
                 lines.append(f"  - {v_name}: `{v_val}%`")
             tm = ac.get("telemetry_metrics", {})
             lines.append(
-                f"- **Métricas Clave:** CV=`{tm.get('cv_inter_arrival')}`, Entropía=`{tm.get('shannon_spatial_entropy_bits')} bits`, "
-                f"Reacción Mín=`{tm.get('min_reaction_time_ms')} ms`, Predicts Humanos Exentos=`{tm.get('human_predicts_detected', 0)}`"
+                f"- **Key Metrics:** CV=`{tm.get('cv_inter_arrival')}`, Entropy=`{tm.get('shannon_spatial_entropy_bits')} bits`, "
+                f"Min Reaction=`{tm.get('min_reaction_time_ms')} ms`, Exempt Human Predicts=`{tm.get('human_predicts_detected', 0)}`"
             )
             for f_txt in ac.get("forensic_findings", []):
                 lines.append(f"  - {f_txt}")
@@ -100,16 +102,16 @@ class ExecutiveDossierBuilder:
             lines.extend([
                 "---",
                 "",
-                "## 4. Auditoría Forense Aislada de Una Sola Partida",
-                f"- **Partida:** `{sm_ac.get('battle_id')}` ({sm_ac.get('game_mode')}) — Resultado: **{sm_ac.get('result')}**"
+                "## 4. Isolated Single-Match Forensic Audit",
+                f"- **Match:** `{sm_ac.get('battle_id')}` ({sm_ac.get('game_mode')}) -- Result: **{sm_ac.get('result')}**"
             ])
             if sm_ac.get("audit_mode") == "SINGLE_MATCH_BOTH":
                 u_rep = sm_ac.get("user_audit", {})
                 o_rep = sm_ac.get("opponent_audit", {})
-                lines.append(f"- **Jugador ({u_rep.get('target_name')}):** {u_rep.get('verdict')} ({u_rep.get('bot_probability_pct')}%)")
-                lines.append(f"- **Rival ({o_rep.get('target_name')}):** {o_rep.get('verdict')} ({o_rep.get('bot_probability_pct')}%)")
+                lines.append(f"- **Player ({u_rep.get('target_name')}):** {u_rep.get('verdict')} ({u_rep.get('bot_probability_pct')}%)")
+                lines.append(f"- **Opponent ({o_rep.get('target_name')}):** {o_rep.get('verdict')} ({o_rep.get('bot_probability_pct')}%)")
             else:
-                lines.append(f"- **Resultado:** {sm_ac.get('verdict')} ({sm_ac.get('bot_probability_pct')}%)")
+                lines.append(f"- **Result:** {sm_ac.get('verdict')} ({sm_ac.get('bot_probability_pct')}%)")
             lines.append("")
 
         snipe = payload.get("snipe_and_bans")
@@ -122,21 +124,21 @@ class ExecutiveDossierBuilder:
             lines.extend([
                 "---",
                 "",
-                "## 5. Scouting de Vulnerabilidades, Baneo CRL y Mazos Snipe",
-                f"- **Arquetipo del Objetivo:** {scouting.get('primary_archetype')} ({scouting.get('archetype_confidence_pct')}% confianza)",
-                f"- **Fidelidad One-Trick:** {scouting.get('one_trick_predictability_pct')}% | **Elixir Medio:** {scouting.get('avg_elixir')}",
-                f"- **Baneo Óptimo Recomendado (Carta Pilar):** `{keystone.get('card', 'N/A')}` (Prioridad: {keystone.get('ban_priority_score', 'N/A')}/100) — {keystone.get('ban_reason', '')}",
+                "## 5. Vulnerability Scouting, CRL Banning & Snipe Decks",
+                f"- **Target Archetype:** {scouting.get('primary_archetype')} ({scouting.get('archetype_confidence_pct')}% confidence)",
+                f"- **One-Trick Loyalty:** {scouting.get('one_trick_predictability_pct')}% | **Average Elixir:** {scouting.get('avg_elixir')}",
+                f"- **Recommended Optimal Ban (Keystone Card):** `{keystone.get('card', 'N/A')}` (Priority: {keystone.get('ban_priority_score', 'N/A')}/100) -- {keystone.get('ban_reason', '')}",
                 "",
-                "### Top Mazos Hard-Counter 1c1:"
+                "### Top 1v1 Hard-Counter Decks:"
             ])
             for idx, d in enumerate(snipe.get("top_snipe_decks", [])[:3], 1):
-                lines.append(f"{idx}. **{d['name']}** — Win Rate Estimado: `{d['expected_win_rate_pct']}%` [{d['dominance_grade']}]")
-                lines.append(f"   - Cartas: {', '.join(d['cards'])}")
+                lines.append(f"{idx}. **{d['name']}** -- Estimated Win Rate: `{d['expected_win_rate_pct']}%` [{d['dominance_grade']}]")
+                lines.append(f"   - Cards: {', '.join(d['cards'])}")
 
             if duel and duel.get("duel_decks"):
                 lines.extend([
                     "",
-                    f"### Lineup de Duelo CRL Bo3 ({duel.get('unique_card_count', 24)} Cartas Únicas — Win Rate Serie: `{duel.get('series_win_probability_pct')}%`):"
+                    f"### CRL Bo3 Duel Lineup ({duel.get('unique_card_count', 24)} Unique Cards -- Series Win Prob: `{duel.get('series_win_probability_pct')}%`):"
                 ])
                 for idx, d in enumerate(duel.get("duel_decks", []), 1):
                     lines.append(f"{idx}. **{d['name']}** ({d['expected_win_rate_pct']}%): {', '.join(d['cards'])}")

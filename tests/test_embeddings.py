@@ -3,7 +3,7 @@ import sys
 import os
 import numpy as np
 
-# Configurar path base
+# Configure base path
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from clash_core import Card2VecEngine
@@ -37,17 +37,17 @@ class TestCard2VecEngine(unittest.TestCase):
         self.assertEqual(len(v_log), Card2VecEngine.DIMENSIONS)
         self.assertAlmostEqual(float(np.linalg.norm(v_log)), 1.0, places=4)
 
-        # Carta desconocida o con prefijo Hero
+        # Unknown card or card with Hero prefix
         v_hero = Card2VecEngine.get_card_vector("Hero Bowler")
         self.assertEqual(len(v_hero), Card2VecEngine.DIMENSIONS)
         self.assertAlmostEqual(float(np.linalg.norm(v_hero)), 1.0, places=4)
 
     def test_semantic_cosine_similarity(self):
-        # 1. The Log vs Barbarian Barrel debe ser alta
+        # 1. The Log vs Barbarian Barrel should be high
         sim_log_barb = Card2VecEngine.cosine_similarity("The Log", "Barbarian Barrel")
-        # 2. Cannon vs Tesla (ambas estructuras defensivas antitanque)
+        # 2. Cannon vs Tesla (both anti-tank defensive structures)
         sim_cannon_tesla = Card2VecEngine.cosine_similarity("Cannon", "Tesla")
-        # 3. Golem vs Skeletons (conceptualmente opuestos)
+        # 3. Golem vs Skeletons (conceptually opposite)
         sim_golem_skellies = Card2VecEngine.cosine_similarity("Golem", "Skeletons")
 
         self.assertGreater(sim_log_barb, 0.70)
@@ -58,7 +58,7 @@ class TestCard2VecEngine(unittest.TestCase):
         subs = Card2VecEngine.find_substitutes("The Log", top_k=3)
         self.assertEqual(len(subs), 3)
         sub_names = [s["card"] for s in subs]
-        # Reemplazos logicos para The Log deben incluir hechizos ligeros o de reseteo
+        # Logical replacements for The Log should include light or reset spells
         self.assertTrue(any(c in sub_names for c in ["Barbarian Barrel", "Giant Snowball", "Zap", "Arrows"]))
         for s in subs:
             self.assertGreaterEqual(s["similarity_pct"], 50.0)
@@ -80,23 +80,23 @@ class TestCard2VecEngine(unittest.TestCase):
         self.assertGreater(res_bait["confidence_pct"], 25.0)
 
     def test_deck_synergy_evaluation(self):
-        # Mazo 2.6 esta balanceado y cubre los roles fundamentales
+        # The 2.6 deck is balanced and covers the core roles
         syn_26 = Card2VecEngine.evaluate_deck_synergy(self.hog_26_deck)
         self.assertGreater(syn_26["synergy_score"], 70.0)
         self.assertTrue(syn_26["is_balanced"])
 
-        # Mazo de 8 hechizos debe reportar carencias criticas
+        # An 8-spell deck must report critical gaps
         syn_spells = Card2VecEngine.evaluate_deck_synergy(self.unbalanced_all_spells)
         self.assertLess(syn_spells["synergy_score"], 60.0)
         missing_role_names = [m["role"] for m in syn_spells["missing_roles"]]
-        self.assertIn("Condición de Victoria", missing_role_names)
-        self.assertIn("Enjambre / Distracción", missing_role_names)
+        self.assertIn("Win Condition", missing_role_names)
+        self.assertIn("Swarm / Distraction", missing_role_names)
 
     def test_deck_2d_projection(self):
         x_26, y_26 = Card2VecEngine.project_deck_2d(self.hog_26_deck)
         x_golem, y_golem = Card2VecEngine.project_deck_2d(self.golem_beatdown_deck)
 
-        # 2.6 es rapido (x negativo), Golem es pesado (x positivo)
+        # 2.6 is fast (negative x), Golem is heavy (positive x)
         self.assertLess(x_26, 0.0)
         self.assertGreater(x_golem, 0.0)
 

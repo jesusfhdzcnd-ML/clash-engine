@@ -6,11 +6,11 @@ from .physics import ClashPhysicsEngine
 
 class CardCycleTracker:
     """
-    Rastreador de Ciclo de 8 Cartas (4 en mano activa + 4 en cola FIFO) y Conteo de Elíxir en tiempo real.
-    Fases de generación oficiales:
-    - 1x (0 a 120s): 1 gota cada 2.8s (~0.3571 gotas/s)
-    - 2x (120 a 180s): 1 gota cada 1.4s (~0.7143 gotas/s)
-    - 3x (180s en adelante): 1 gota cada 0.9s (~1.1111 gotas/s)
+    8-Card Cycle Tracker (4 active hand + 4 FIFO rotation queue) and real-time Elixir Counter.
+    Official elixir generation phases:
+    - 1x (0 to 120s): 1 drop per 2.8s (~0.3571 drops/s)
+    - 2x (120 to 180s): 1 drop per 1.4s (~0.7143 drops/s)
+    - 3x (180s onward): 1 drop per 0.9s (~1.1111 drops/s)
     """
     def __init__(self, user_deck: List[str], opp_deck: List[str]):
         u_norm = list(user_deck[:8]) if user_deck else ["Knight", "Musketeer", "Hog Rider", "The Log", "Fireball", "Cannon", "Skeletons", "Archers"]
@@ -99,12 +99,12 @@ class CardCycleTracker:
 
 class ClashMatchReviewer:
     """
-    Motor de Evaluacion Tactica Avanzada Tipo Stockfish / CAPS2 para Clash Royale.
-    Aplica:
-    1. Espacio de estados S_t y CardCycleTracker (colas FIFO de 4 en mano + 4 en cola).
-    2. Taxonomia completa de Chess.com (Brillante !!, Gran Jugada !, Mejor Jugada [BEST], Imprecision ?!, Error ?, Blunder ??).
-    3. Cuatro blunders tacticos espaciales (Placement Blunder, Spell-Value Blunder, Opposite-Lane Neglect, Critical Elixir Leak).
-    4. Formula matematica exponencial CAPS2 con ponderacion de criticidad (1.5x en 2x/3x o torre < 1000 HP).
+    Stockfish / CAPS2-Style Advanced Tactical Evaluation Engine for Clash Royale.
+    Implements:
+    1. State space S_t and CardCycleTracker (4-card active hand + 4-card FIFO rotation queue).
+    2. Full Chess.com-style taxonomy (Brilliant !!, Great !, Best [BEST], Inaccuracy ?!, Mistake ?, Blunder ??).
+    3. Four spatial tactical blunders (Placement Blunder, Spell-Value Blunder, Opposite-Lane Neglect, Critical Elixir Leak).
+    4. CAPS2 exponential accuracy formula with criticality weighting (1.5x in 2x/3x or tower < 1000 HP).
     """
     WIN_CONDITIONS = {
         "Hog Rider", "Goblin Barrel", "Giant", "Golem", "Balloon", "Battle Ram", "Royal Hogs",
@@ -132,7 +132,7 @@ class ClashMatchReviewer:
     @staticmethod
     def calculate_caps2_accuracy(lost_value: float, trophy_multiplier: float = 1.0) -> float:
         """
-        Fórmula matemática exponencial CAPS2 de Chess.com:
+        Chess.com CAPS2 Exponential Accuracy Formula:
         Acc_i = max(0.0, 103.1668 * exp(-0.22 * lost_value * trophy_multiplier) - 3.1669)
         """
         raw = 103.1668 * math.exp(-0.22 * max(0.0, lost_value) * trophy_multiplier) - 3.1669
@@ -146,7 +146,7 @@ class ClashMatchReviewer:
         player_trophies = match_data.get("player_trophies", player_trophies)
         official_leaked = float(match_data.get("player_elixir_leaked", 0.0) or 0.0)
 
-        # Escala de rigor según trofeos
+        # Trophy-based analytical rigor multiplier
         if player_trophies < 4000:
             skill_factor = 0.70
         elif player_trophies < 7000:
@@ -156,7 +156,7 @@ class ClashMatchReviewer:
         else:
             skill_factor = 1.15
 
-        # Configurar ciclo inicial
+        # Configure initial card cycles
         user_deck = match_data.get("player_deck", [])
         opp_deck = match_data.get("opponent", {}).get("deck", []) if isinstance(match_data.get("opponent"), dict) else []
         cycle_tracker = CardCycleTracker(user_deck, opp_deck)
@@ -174,34 +174,34 @@ class ClashMatchReviewer:
         weighted_acc_sum = 0.0
         total_weight = 0.0
 
-        # Rastrear torres aliadas
+        # Track allied Princess Towers
         user_left_hp = 3052
         user_right_hp = 3052
 
-        # 1. Macro-Análisis por derrota extrema
+        # 1. Macro-analysis for extreme defeat
         is_hard_loss_3 = (player_crowns == 0 and opponent_crowns >= 3)
         is_hard_loss_2 = (player_crowns == 0 and opponent_crowns == 2)
         if is_hard_loss_3:
             blunders.append({
                 "time": duration,
                 "type": "DEFENSIVE_COLLAPSE",
-                "card_played": "Torre del Rey",
-                "description": "Colapso Defensivo Total (Derrota 0 - 3): Perdida de las tres torres sin conectar dano en torres rivales."
+                "card_played": "King Tower",
+                "description": "Total Defensive Collapse (0 - 3 Defeat): All three towers lost without scoring a single crown."
             })
         elif is_hard_loss_2:
             blunders.append({
                 "time": duration,
                 "type": "DEFENSIVE_FAILURE",
-                "card_played": "Torres de Princesa",
-                "description": "Fallo Defensivo Severo (Derrota 0 - 2): Doble torre concedida sin respuesta de contraataque."
+                "card_played": "Princess Towers",
+                "description": "Severe Defensive Failure (0 - 2 Defeat): Two towers conceded with zero counter-push crown response."
             })
 
-        # Procesar eventos cronológicamente
+        # Process events chronologically
         for ev in events:
             t = ev.get("time", ev.get("t", 0.0))
             cycle_tracker.advance_time(t)
 
-            # Rastrear daño a torres para criticidad
+            # Track tower damage for criticality weighting
             if ev.get("tower_damage"):
                 td = ev["tower_damage"]
                 if td.get("target") == "user_left":
@@ -217,7 +217,7 @@ class ClashMatchReviewer:
                 cycle_tracker.play_card("opponent", card_name, cost)
                 continue
 
-            # Jugada del usuario
+            # Player move
             total_decisions += 1
             hand = ev.get("hand") or list(cycle_tracker.user_hand)
             opp_hand = ev.get("opp_hand") or list(cycle_tracker.opp_hand)
@@ -227,11 +227,11 @@ class ClashMatchReviewer:
 
             cycle_tracker.play_card("user", card_name, cost)
 
-            # Criticidad de la jugada
+            # Decision criticality
             is_critical = (t >= 120.0) or (min(user_left_hp, user_right_hp) < 1000)
             weight = 1.5 if is_critical else 1.0
 
-            # 2. Fuga de Elixir
+            # 2. Elixir Leak
             time_at_cap = ev.get("seconds_at_cap", 0.0)
             leaked_elixir = ev.get("leaked_elixir", 0.0)
             if time_at_cap > 1.0 and leaked_elixir <= 0.0:
@@ -244,32 +244,32 @@ class ClashMatchReviewer:
                 leak_records.append({"time": t, "seconds_at_cap": time_at_cap, "leaked_elixir": leaked_elixir})
                 if is_critical_leak:
                     blunders.append({
-                        "time": t, "type": "ELIXIR_LEAK_BLUNDER", "card_played": "Barra de Elixir",
+                        "time": t, "type": "ELIXIR_LEAK_BLUNDER", "card_played": "Elixir Bar",
                         "lost_value": 3.0,
-                        "description": f"Fuga Masiva de Recursos ({leaked_elixir} gotas regaladas): Estuviste {time_at_cap}s a 10 de elixir sin defender."
+                        "description": f"Massive Resource Leak ({leaked_elixir} drops wasted): Sat at 10.0 elixir cap for {time_at_cap}s without defending."
                     })
                 elif leaked_elixir >= 1.5:
                     mistakes.append({
-                        "time": t, "type": "MISTAKE", "card_played": "Barra de Elixir",
+                        "time": t, "type": "MISTAKE", "card_played": "Elixir Bar",
                         "lost_value": round(leaked_elixir, 2),
-                        "description": f"Perdida Pasiva Severa: {leaked_elixir} gotas regaladas ({time_at_cap}s al tope)."
+                        "description": f"Severe Passive Leak: {leaked_elixir} drops wasted ({time_at_cap}s at max cap)."
                     })
                 elif leaked_elixir >= 0.8:
                     inaccuracies.append({
-                        "time": t, "type": "INACCURACY", "card_played": "Barra de Elixir",
+                        "time": t, "type": "INACCURACY", "card_played": "Elixir Bar",
                         "lost_value": round(leaked_elixir, 2),
-                        "description": f"Fuga leve de elixir: {leaked_elixir} gotas regaladas."
+                        "description": f"Minor elixir leak: {leaked_elixir} drops wasted."
                     })
 
-            # 3. Blunders Espaciales
-            # 3.1 Placement Blunder (> 5.5 casillas de atracción)
+            # 3. Spatial Blunders
+            # 3.1 Placement Blunder (> 5.5 tiles attraction radius)
             played_card_meta = get_card(self.db, card_name)
             is_building = played_card_meta and played_card_meta.get("type") == "building"
             dist_to_threat = math.hypot(tile[0] - enemy_x, tile[1] - 16.0)
             is_placement_blunder = is_building and target_enemy and (dist_to_threat > 5.5)
 
-            # 3.2 Spell-Value Blunder (< 2.5 casillas de Torre de Princesa)
-            # Torre izq: (3.5, 6.0), Torre der: (14.5, 6.0)
+            # 3.2 Spell-Value Blunder (< 2.5 tiles from Princess Tower)
+            # Left tower: (3.5, 6.0), Right tower: (14.5, 6.0)
             dist_left_tower = math.hypot(tile[0] - 3.5, tile[1] - 6.0)
             dist_right_tower = math.hypot(tile[0] - 14.5, tile[1] - 6.0)
             min_tower_dist = min(dist_left_tower, dist_right_tower)
@@ -281,7 +281,7 @@ class ClashMatchReviewer:
             wrong_lane = (enemy_x < 9 and tile[0] > 11) or (enemy_x > 9 and tile[0] < 7)
             is_lane_blunder = wrong_lane and target_enemy and (card_elixir >= 4) and not is_building
 
-            # 4. Evaluación de Valor Esperado vs Mano
+            # 4. Expected Value Evaluation vs In-Hand Alternatives
             is_win_condition = card_name in self.WIN_CONDITIONS
             is_out_of_cycle_punish = False
             is_elixir_punish = False
@@ -300,7 +300,7 @@ class ClashMatchReviewer:
 
             if is_placement_blunder:
                 lost_value = 2.8
-                desc_text = f"Estructura colocada a {round(dist_to_threat, 1)} casillas (fuera del radio de atraccion de 5.5). La amenaza rival ignoro el {card_name}."
+                desc_text = f"Building placed {round(dist_to_threat, 1)} tiles away (outside 5.5-tile sight radius). Threat bypassed {card_name}."
                 blunders.append({
                     "time": t, "type": "PLACEMENT_BLUNDER", "category": "PLACEMENT_BLUNDER", "card_played": card_name,
                     "distance": round(dist_to_threat, 1),
@@ -309,7 +309,7 @@ class ClashMatchReviewer:
             elif is_spell_value_blunder:
                 lost_value = 2.7
                 sp_name = opp_heavy_spells[0]
-                desc_text = f"Despliegue de '{card_name}' a {round(min_tower_dist, 1)} casillas de la Torre de la Princesa mientras el rival tenia '{sp_name}' en mano activa."
+                desc_text = f"Deployed '{card_name}' within {round(min_tower_dist, 1)} tiles of Princess Tower while opponent held '{sp_name}' in hand."
                 blunders.append({
                     "time": t, "type": "SPELL_VALUE_BLUNDER", "category": "SPELL_VALUE_BLUNDER", "card_played": card_name,
                     "distance": round(min_tower_dist, 1), "spell": sp_name,
@@ -317,7 +317,7 @@ class ClashMatchReviewer:
                 })
             elif is_lane_blunder:
                 lost_value = 2.6
-                desc_text = f"Despliegue en carril opuesto: gastaste {card_elixir} de elixir en el lado contrario mientras '{target_enemy}' avanzaba sin defensa."
+                desc_text = f"Opposite-lane deployment: spent {card_elixir} elixir on the wrong side while '{target_enemy}' pushed undefended."
                 blunders.append({
                     "time": t, "type": "LANE_BLUNDER", "category": "LANE_BLUNDER", "card_played": card_name,
                     "enemy_troop": target_enemy,
@@ -354,8 +354,8 @@ class ClashMatchReviewer:
                         elif c_alt_meta.get("type") == "spell":
                             spell_alt = self.engine.simulate_spell(alt_card, target_enemy)
                             if spell_alt:
-                                # Si un hechizo barato destruye la amenaza directa (ej: The Log vs Goblin Barrel)
-                                # el costo excesivo de usar una tropa cara cuenta como ineficiencia
+                                # If a cheap spell eliminates the direct threat (e.g., The Log vs Goblin Barrel),
+                                # spending an expensive troop counts as an elixir inefficiency
                                 alt_trade = spell_alt["elixir_trade"]
                                 if spell_alt.get("kills_outright") and card_elixir > c_alt_meta.get("elixir", 2):
                                     alt_trade += (card_elixir - c_alt_meta.get("elixir", 2))
@@ -365,35 +365,35 @@ class ClashMatchReviewer:
 
                     lost_value = round(max(0.0, best_hand_adv - adv_actual), 2)
 
-                # Clasificación táctica
+                # Tactical Classification
                 if lost_value >= 2.5:
                     blunders.append({
                         "time": t, "type": "TRADE_BLUNDER", "card_played": card_name,
                         "optimal_card": best_hand_card, "against": target_enemy, "lost_value": lost_value,
-                        "description": f"Jugaste '{card_name}' perdiendo {lost_value} gotas de valor relativo. La jugada optima disponible era '{best_hand_card}'."
+                        "description": f"Played '{card_name}' losing {lost_value} drops of expected value. Optimal play in hand was '{best_hand_card}'."
                     })
                 elif lost_value >= 1.5:
                     mistakes.append({
                         "time": t, "type": "MISTAKE", "card_played": card_name,
                         "optimal_card": best_hand_card, "against": target_enemy, "lost_value": lost_value,
-                        "description": f"Intercambio desfavorable con '{card_name}' (-{lost_value} gotas). '{best_hand_card}' ofrecia mejor control."
+                        "description": f"Unfavorable trade with '{card_name}' (-{lost_value} drops). '{best_hand_card}' offered tighter defense."
                     })
                 elif lost_value >= 0.8:
                     inaccuracies.append({
                         "time": t, "type": "INACCURACY", "card_played": card_name,
                         "optimal_card": best_hand_card, "against": target_enemy, "lost_value": lost_value,
-                        "description": f"Imprecision leve: '{best_hand_card}' ahorraba {lost_value} gotas de elixir."
+                        "description": f"Minor inaccuracy: '{best_hand_card}' saved {lost_value} elixir drops."
                     })
                 elif is_out_of_cycle_punish or is_elixir_punish:
                     brilliant_moves.append({
                         "time": t, "card": card_name,
-                        "description": f"Jugada Brillante: Castigo con '{card_name}' {'fuera de ciclo' if is_out_of_cycle_punish else 'por ventaja de elixir'}."
+                        "description": f"Brilliant Play: Punished with '{card_name}' ({'out of cycle' if is_out_of_cycle_punish else 'elixir advantage'})."
                     })
                 elif sim_actual and adv_actual >= 2.0 and sim_actual.get("residual_hp_pct", 0) >= 40.0:
                     great_moves.append({
                         "time": t, "card": card_name, "against": target_enemy,
                         "advantage": adv_actual, "residual_hp": sim_actual.get("residual_hp_pct", 0),
-                        "description": f"Gran Jugada (+{adv_actual} gotas): Defensa solida dejando contraataque vivo."
+                        "description": f"Great Play (+{adv_actual} drops): Clean defense preserving a live counter-push."
                     })
                 else:
                     best_moves.append({"time": t, "card": card_name})
@@ -401,17 +401,17 @@ class ClashMatchReviewer:
                 if is_out_of_cycle_punish or is_elixir_punish:
                     brilliant_moves.append({
                         "time": t, "card": card_name,
-                        "description": f"Jugada Brillante: Castigo con '{card_name}' {'fuera de ciclo del rival' if is_out_of_cycle_punish else 'rival con <= 2 de elixir'}."
+                        "description": f"Brilliant Play: Punished with '{card_name}' ({'opponent counter out of cycle' if is_out_of_cycle_punish else 'opponent <= 2 elixir'})."
                     })
                 else:
                     best_moves.append({"time": t, "card": card_name})
 
-            # Precisión individual con fórmula CAPS2
+            # Individual decision accuracy via CAPS2 formula
             decision_acc = self.calculate_caps2_accuracy(lost_value, trophy_multiplier=skill_factor)
             weighted_acc_sum += decision_acc * weight
             total_weight += weight
 
-            # Ventaja táctica delta_v para la gráfica continua
+            # Tactical advantage delta_v for continuous timeline graph
             is_bld = any(b["time"] == t for b in blunders)
             is_brl = any(br["time"] == t for br in brilliant_moves)
             delta_v = round(min(5.0, max(-5.0, (cycle_tracker.user_elixir - cycle_tracker.opp_elixir) * 0.5 + (1.5 if is_brl else (-2.5 if is_bld else 0.0)))), 2)
@@ -428,13 +428,13 @@ class ClashMatchReviewer:
                 "desc": f"{card_name} ({'BLUNDER' if is_bld else ('BRILLIANT' if is_brl else 'OK')})"
             })
 
-        # 5. Cálculo Final de Precisión Ponderada CAPS2
+        # 5. Final Weighted CAPS2 Accuracy
         if total_weight > 0.0:
             raw_acc = weighted_acc_sum / total_weight
         else:
             raw_acc = 88.0
 
-        # Factor de ajuste adaptativo por trofeos y coronas
+        # Adaptive adjustment by trophy bracket and crowns
         if is_hard_loss_3:
             tactical_accuracy = round(max(15.0, min(28.0, raw_acc * 0.35)), 1)
         elif is_hard_loss_2:
@@ -450,6 +450,7 @@ class ClashMatchReviewer:
             "caps2_accuracy": round(raw_acc, 1),
             "summary": {
                 "total_decisiones": total_decisions,
+                "total_decisions": total_decisions,
                 "brilliant_moves": len(brilliant_moves),
                 "great_moves": len(great_moves),
                 "best_moves": len(best_moves),

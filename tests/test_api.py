@@ -35,7 +35,7 @@ class TestClashAPI(unittest.TestCase):
         self.assertEqual(data["hp"], 721, "Mosquetera N11 debe tener 721 HP")
         self.assertIn("spell_interactions", data)
         self.assertIn("Fireball", data["spell_interactions"])
-        self.assertIn("1 TIRO DE TORRE", data["spell_interactions"]["Fireball"])
+        self.assertIn("1 TOWER SHOT", data["spell_interactions"]["Fireball"])
 
     def test_balance_watchlist(self):
         resp = self.client.get("/api/v1/balance/watchlist")

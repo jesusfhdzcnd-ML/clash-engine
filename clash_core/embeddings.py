@@ -5,35 +5,35 @@ import numpy as np
 
 class Card2VecEngine:
     """
-    Motor de Representacion Latente (Card2Vec), Clasificacion de Arquetipos de Mazos
-    y Evaluacion de Sinergias Tacticas para Clash Royale.
+    Latent Representation Engine (Card2Vec), Deck Archetype Classifier,
+    and Tactical Synergy Evaluator for Clash Royale.
 
-    Convierte cada carta en un vector denso de D=16 dimensiones en la hiperesfera unitaria (||v||_2 = 1.0),
-    capturando atributos funcionales, roles tacticos y patrones de co-ocurrencia competitiva:
+    Embeds each card as a dense vector in R^16 on the unit hypersphere (||v||_2 = 1.0),
+    capturing functional attributes, tactical roles, and competitive co-occurrence patterns:
 
-    Dimensiones del Espacio Latente:
-    d[0]: Win Condition / Dano a Torres
-    d[1]: Resistencia / Vida Tanque (HP)
-    d[2]: Dano por Segundo / Tank Killer (DPS)
-    d[3]: Rango / Alcance de Disparo (Range)
-    d[4]: Enjambre / Distraccion (Swarm)
-    d[5]: Dano de Area / Salpicadura (Splash)
-    d[6]: Estructura Defensiva / Atraccion (Building)
-    d[7]: Hechizo Ligero / Reseteo (Small Spell / Stun)
-    d[8]: Hechizo Pesado / Remate (Heavy Spell)
-    d[9]: Defensa Antiaerea (Air Defense)
-    d[10]: Tropa Voladora (Air Troop)
-    d[11]: Presion al Puente / Velocidad (Bridge Spam / Rush)
-    d[12]: Cebo de Hechizos (Spell Bait)
-    d[13]: Kiting / Coste Ultrabajo (Cycle / Cheap)
-    d[14]: Habilidad de Control / Ralentizacion (Slow / Freeze / Knockback)
-    d[15]: Escalado / Generador Pasivo (Investment / Spawner)
+    Latent Space Dimensions:
+    d[0]: Win Condition / Tower Damage
+    d[1]: Tankiness / Health Pool (HP)
+    d[2]: Damage Per Second / Tank Killer (DPS)
+    d[3]: Range / Attack Distance
+    d[4]: Swarm / Distraction
+    d[5]: Area Damage / Splash
+    d[6]: Defensive Building / Attraction
+    d[7]: Light Spell / Reset (Small Spell / Stun)
+    d[8]: Heavy Spell / Finisher
+    d[9]: Air Defense
+    d[10]: Flying Troop (Air Troop)
+    d[11]: Bridge Pressure / Speed (Bridge Spam / Rush)
+    d[12]: Spell Bait
+    d[13]: Kiting / Ultra-Low Cost (Cycle / Cheap)
+    d[14]: Crowd Control / Slowdown (Slow / Freeze / Knockback)
+    d[15]: Scaling / Passive Generator (Investment / Spawner)
     """
 
     DIMENSIONS = 16
 
-    # Perfiles vectoriales pre-calibrados para las cartas competitivas mas representativas
-    # (Los valores son luego normalizados a norma L2 = 1.0)
+    # Pre-calibrated vector profiles for representative competitive cards
+    # (Normalized to L2 norm = 1.0 upon lookup)
     CARD_PROFILES: Dict[str, List[float]] = {
         # Win Conditions
         "Hog Rider": [0.95, 0.40, 0.65, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.85, 0.10, 0.60, 0.0, 0.0],
@@ -135,31 +135,31 @@ class Card2VecEngine:
         "Little Prince": [0.0, 0.35, 0.85, 0.80, 0.0, 0.0, 0.0, 0.0, 0.0, 0.85, 0.0, 0.30, 0.20, 0.60, 0.60, 0.0]
     }
 
-    # Proyeccion de Arquetipos Competitivos en el Espacio Latente
-    # Cada arquetipo tiene un centroide empirico calibrado sobre mazos reales del Top Ladder
+    # Competitive Archetype Projections in Latent Space
+    # Each archetype holds an empirical centroid calibrated on Top Ladder decks
     ARCHETYPE_CENTROIDS: Dict[str, List[float]] = {
-        "Fast Cycle (2.6 / Ciclo Rapido)": [
+        "Fast Cycle (2.6 / Rapid Cycle)": [
             0.1104, 0.2228, 0.4585, 0.2836, 0.0897, 0.1692, 0.1033, 0.1236, 0.0735, 0.1983, 0.0, 0.1898, 0.08, 0.6697, 0.2219, 0.0
         ],
-        "Beatdown (Golem / Gigante / Lava)": [
+        "Beatdown (Golem / Giant / Lava)": [
             0.161, 0.3657, 0.4889, 0.2061, 0.042, 0.3536, 0.042, 0.1616, 0.1144, 0.3354, 0.2252, 0.2597, 0.042, 0.3301, 0.2131, 0.0651
         ],
-        "Log Bait / Spell Bait (Cebo)": [
+        "Log Bait / Spell Bait": [
             0.114, 0.2032, 0.4712, 0.3216, 0.1567, 0.2584, 0.0875, 0.1281, 0.0844, 0.318, 0.0, 0.179, 0.2667, 0.5137, 0.1719, 0.0
         ],
-        "Bridge Spam (Presion Rapida)": [
+        "Bridge Spam (Fast Pressure)": [
             0.1045, 0.2895, 0.5242, 0.29, 0.0219, 0.3021, 0.0, 0.1521, 0.0717, 0.264, 0.0, 0.3716, 0.0935, 0.4045, 0.2151, 0.0
         ],
-        "Control / Counter-Attack (Pekka / Minero)": [
+        "Control / Counter-Push (PEKKA / Miner)": [
             0.1006, 0.2283, 0.4827, 0.2627, 0.1535, 0.1445, 0.1038, 0.08, 0.0729, 0.2226, 0.0731, 0.1578, 0.1736, 0.665, 0.1288, 0.0
         ],
-        "Siege (Asedio Ballesta / Mortero)": [
+        "Siege (X-Bow / Mortar)": [
             0.0845, 0.2275, 0.4417, 0.3534, 0.1224, 0.1678, 0.1708, 0.1227, 0.0729, 0.3178, 0.0, 0.1012, 0.0697, 0.6032, 0.2201, 0.0
         ],
-        "Split-Lane (Doble Carril / Cerdos)": [
+        "Split-Lane (Dual Lane / Royal Hogs)": [
             0.1002, 0.255, 0.5184, 0.2074, 0.1223, 0.2919, 0.1069, 0.1649, 0.0757, 0.2761, 0.2421, 0.3199, 0.2152, 0.4093, 0.1325, 0.0
         ],
-        "Graveyard Control (Cementerio)": [
+        "Graveyard Control": [
             0.1051, 0.2608, 0.4042, 0.2761, 0.1772, 0.3748, 0.1003, 0.1579, 0.0755, 0.2813, 0.0931, 0.1117, 0.0733, 0.5461, 0.2466, 0.0645
         ]
     }
@@ -169,18 +169,18 @@ class Card2VecEngine:
     @classmethod
     def get_card_vector(cls, card_name: str) -> np.ndarray:
         """
-        Retorna el vector normalizado en R^16 para cualquier carta.
-        Si la carta no esta en CARD_PROFILES, computa un vector heuristico funcional.
+        Returns the normalized R^16 vector for any card.
+        If missing from CARD_PROFILES, builds a balanced functional fallback vector.
         """
         if card_name in cls._NORMALIZED_CACHE:
             return cls._NORMALIZED_CACHE[card_name]
 
-        # Limpiar prefijos de Heroes o Evoluciones para mapear a la carta base
+        # Strip Hero prefixes to map to base card
         clean_name = card_name.replace("Hero ", "").strip()
 
         raw_profile = cls.CARD_PROFILES.get(clean_name)
         if raw_profile is None:
-            # Fallback heuristico equilibrado
+            # Balanced heuristic fallback
             raw_profile = [0.20] * cls.DIMENSIONS
 
         vec = np.array(raw_profile, dtype=np.float32)
@@ -195,7 +195,7 @@ class Card2VecEngine:
 
     @classmethod
     def cosine_similarity(cls, card_a: str, card_b: str) -> float:
-        """Calcula la similitud coseno entre dos cartas en el espacio latente Card2Vec."""
+        """Computes cosine similarity between two cards in Card2Vec latent space."""
         v_a = cls.get_card_vector(card_a)
         v_b = cls.get_card_vector(card_b)
         return float(np.dot(v_a, v_b))
@@ -208,8 +208,8 @@ class Card2VecEngine:
         exclude_cards: Optional[List[str]] = None
     ) -> List[Dict[str, Any]]:
         """
-        Encuentra las cartas mas similares en el espacio latente (reemplazos directos
-        en caso de falta de nivel o adaptacion al metajuego).
+        Finds the closest substitutes in latent space (direct replacements
+        for missing card levels or meta adaptations).
         """
         clean_target = card_name.replace("Hero ", "").strip()
         excludes = set(exclude_cards or [])
@@ -232,7 +232,7 @@ class Card2VecEngine:
 
     @classmethod
     def get_deck_centroid(cls, deck: List[str]) -> np.ndarray:
-        """Calcula el centroide latente del mazo (promedio normalizado de los vectores de sus 8 cartas)."""
+        """Computes the latent deck centroid (L2-normalized average of its 8 cards)."""
         if not deck:
             return np.zeros(cls.DIMENSIONS, dtype=np.float32)
 
@@ -246,11 +246,11 @@ class Card2VecEngine:
     @classmethod
     def classify_deck_archetype(cls, deck: List[str]) -> Dict[str, Any]:
         """
-        Clasifica el mazo en uno de los 8 arquetipos competitivos mediante
-        la distancia y similitud coseno contra los centroides arquetipicos.
+        Classifies a deck across the 8 competitive archetypes using
+        cosine similarity against empirical archetype centroids.
         """
         deck_vec = cls.get_deck_centroid(deck)
-        best_archetype = "Control / Balanceado"
+        best_archetype = "Control / Balanced"
         best_sim = -1.0
         scores = {}
 
@@ -266,7 +266,7 @@ class Card2VecEngine:
                 best_sim = sim
                 best_archetype = arch_name
 
-        # Normalizar probabilidades usando softmax calibrado sobre las similitudes
+        # Normalize probabilities using calibrated softmax over similarities
         max_s = max(scores.values())
         exp_sims = {k: math.exp((v - max_s) * 18.0) for k, v in scores.items()}
         sum_exp = sum(exp_sims.values())
@@ -284,22 +284,22 @@ class Card2VecEngine:
     @classmethod
     def evaluate_deck_synergy(cls, deck: List[str]) -> Dict[str, Any]:
         """
-        Evalua la completitud funcional y sinergia del mazo en base a 6 roles criticos:
-        1. Condicion de Victoria (Win Condition)
-        2. Dano Masivo / Destructor de Tanques (Tank Killer)
-        3. Enjambre o Distraccion (Swarm / Distraction)
-        4. Defensa Antiaerea Solida (Air Defense)
-        5. Hechizo Pequeno / Reseteo (Small Spell)
-        6. Hechizo Pesado / Remate o Estructura (Heavy Spell / Structure)
+        Evaluates functional completeness and synergy across 6 critical competitive roles:
+        1. Win Condition
+        2. Heavy Damage / Tank Killer (DPS)
+        3. Swarm / Distraction
+        4. Solid Air Defense
+        5. Small Spell / Reset
+        6. Heavy Spell / Finisher or Defensive Structure
         """
         clean_deck = [c.replace("Hero ", "").strip() for c in deck[:8]]
         if not clean_deck:
             return {"synergy_score": 50.0, "missing_roles": [], "covered_roles": []}
 
-        # Matriz de cartas en mazo (8 x 16)
+        # Card matrix (8 x 16)
         matrix = np.array([cls.get_card_vector(c) for c in clean_deck])
 
-        # Dimensiones especificas
+        # Functional role dimensions
         win_con_strength = float(np.max(matrix[:, 0]))
         tank_killer_strength = float(np.max(matrix[:, 2]))
         swarm_strength = float(np.max(matrix[:, 4]))
@@ -308,12 +308,12 @@ class Card2VecEngine:
         heavy_or_bld_strength = float(np.max(np.maximum(matrix[:, 8], matrix[:, 6])))
 
         eval_criteria = [
-            ("Condición de Victoria", win_con_strength, 0.40, "Falta una condición de victoria clara para asegurar daño constante a torres."),
-            ("Destructor de Tanques (DPS)", tank_killer_strength, 0.38, "Careces de una respuesta de alto DPS contra tanques pesados (Pekka, Golem, Gigante)."),
-            ("Enjambre / Distracción", swarm_strength, 0.35, "Sin cartas de enjambre baratas para distraer unidades de objetivo único."),
-            ("Defensa Antiaérea", air_def_strength, 0.40, "Defensa aérea débil; el mazo es altamente vulnerable a Globo o Sabueso de Lava."),
-            ("Hechizo Pequeño / Reseteo", small_spell_strength, 0.38, "Sin hechizo ligero rápido para limpiar enjambres o reiniciar Chispitas/Torres Infernal."),
-            ("Hechizo Pesado / Estructura", heavy_or_bld_strength, 0.38, "Falta un hechizo grande para rematar torres o una estructura defensiva de atracción.")
+            ("Win Condition", win_con_strength, 0.40, "Missing a reliable win condition to ensure steady tower damage."),
+            ("Tank Killer (DPS)", tank_killer_strength, 0.38, "Lacks high-DPS anti-tank defense against heavy beatdown (PEKKA, Golem, Giant)."),
+            ("Swarm / Distraction", swarm_strength, 0.35, "Missing low-cost swarm cards to distract single-target threats."),
+            ("Air Defense", air_def_strength, 0.40, "Weak anti-air coverage; highly vulnerable to Balloon or Lava Hound decks."),
+            ("Small Spell / Reset", small_spell_strength, 0.38, "Missing a cheap reset or swarm-clearing spell against Sparky/Inferno Tower."),
+            ("Heavy Spell / Structure", heavy_or_bld_strength, 0.38, "Lacks a finisher heavy spell or defensive attraction building.")
         ]
 
         covered = []
@@ -328,7 +328,7 @@ class Card2VecEngine:
                 missing.append({"role": role_name, "current_score": round(val * 100.0, 1), "recommendation": warning})
                 total_pts += (val / threshold) * 5.0
 
-        # Penalización severa si faltan 2 o más roles esenciales
+        # Severe penalty if 2 or more core roles are missing
         missing_penalty = len(missing) * 10.0
         synergy_score = round(min(100.0, max(15.0, total_pts - missing_penalty)), 1)
 
@@ -342,9 +342,9 @@ class Card2VecEngine:
     @classmethod
     def project_deck_2d(cls, deck: List[str]) -> Tuple[float, float]:
         """
-        Proyecta el mazo a un espacio bidimensional (PCA 2D) para graficar el metajuego:
-        X: Ritmo de Juego (-1.0: Ciclo Ultrarrapido <---> +1.0: Beatdown Muy Pesado)
-        Y: Metodologia Táctica (-1.0: Enjambre / Cebo / Spam <---> +1.0: Control Estructurado / Asedio)
+        Projects the deck into a 2D metagame space (2D PCA):
+        X: Match Pace (-1.0: Ultra-Fast Cycle <---> +1.0: Heavy Beatdown)
+        Y: Tactical Methodology (-1.0: Swarm / Bait / Spam <---> +1.0: Control / Structure / Siege)
         """
         c = cls.get_deck_centroid(deck)
         # X: +HP +HeavySpell -Cycle -Swarm
@@ -352,7 +352,7 @@ class Card2VecEngine:
         # Y: +Building +AirDef +Slow -BridgeSpam -Bait
         y = float((c[6] * 1.3 + c[9] * 0.7 + c[14] * 0.8) - (c[11] * 1.2 + c[12] * 1.1))
 
-        # Normalizar a rango aproximado [-1.0, 1.0]
+        # Normalize to approximate [-1.0, 1.0] range
         x_norm = max(-1.0, min(1.0, round(x * 1.8, 2)))
         y_norm = max(-1.0, min(1.0, round(y * 1.8, 2)))
         return x_norm, y_norm

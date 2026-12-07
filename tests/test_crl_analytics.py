@@ -73,7 +73,7 @@ class TestCRLAnalytics(unittest.TestCase):
         )
         self.assertAlmostEqual(p_neutral, 0.5, delta=0.05)
 
-        # Condicion terminal de victoria (3 coronas a favor)
+        # Terminal win condition (3 crowns for)
         p_win = WinProbabilityEngine.calculate_win_probability(
             user_hp_total=5000.0,
             opp_hp_total=0.0,
@@ -85,7 +85,7 @@ class TestCRLAnalytics(unittest.TestCase):
         )
         self.assertEqual(p_win, 0.999)
 
-        # Condicion terminal de derrota (3 coronas en contra)
+        # Terminal loss condition (3 crowns against)
         p_loss = WinProbabilityEngine.calculate_win_probability(
             user_hp_total=0.0,
             opp_hp_total=8000.0,
@@ -155,7 +155,7 @@ class TestCRLAnalytics(unittest.TestCase):
             self.assertLessEqual(val, 100.0)
 
         # Validar benchmark asignado
-        self.assertEqual(radar["benchmark_label"], "Ligas Challenger (4000-6999)")
+        self.assertEqual(radar["benchmark_label"], "Challenger Leagues (4000-6999)")
         self.assertIn("strongest_pillar", radar)
         self.assertIn("weakest_pillar", radar)
 

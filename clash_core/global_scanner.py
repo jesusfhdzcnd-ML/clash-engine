@@ -16,7 +16,7 @@ from .tracker import resolve_api_key
 
 
 class _ThreadSafeRateLimiter:
-    """Limitador de tasa thread-safe para respetar la cuota oficial de la API de Supercell."""
+    """Thread-safe rate limiter respecting the official Supercell API quota."""
 
     def __init__(self, requests_per_sec: float = 16.0):
         self.min_interval = 1.0 / max(1.0, float(requests_per_sec))
@@ -38,17 +38,17 @@ class _ThreadSafeRateLimiter:
 
 class GlobalLeaderboardAIScanner:
     """
-    Escaner Forense Masivo del Top Mundial (Temporada Actual Path of Legends) para Supercell Fair Play.
+    Global Top Leaderboard Forensic Scanner (Current-Season Path of Legends) for Supercell Fair Play.
 
-    Evalua exclusivamente telemetria real verificada en los servidores de Supercell
-    correspondiente a la temporada competitiva en curso (/locations/global/pathoflegend/players,
-    /players/{tag} y /players/{tag}/battlelog), sin mezclar estadisticas vitalicias:
-    1. Precision robotica de elixirLeaked (media, desviacion, IQR y ventaja de fuga en PoL).
-    2. Automatizacion de cadencia entre partidas (cadenas back-to-back, re-cola post-derrota y derank).
-    3. Salto anomalo estacional (Elo/rango actual vs temporada previa y mejor historico PoL).
-    4. Rigidez mecanica de mazo y ausencia de tilt humano bajo racha negativa en PoL.
-    5. Win-Trading pareado y entregas fantasma 3-0/0-3 en cola rankeada PoL.
-    6. Consistencia entropica de fuga de elixir (IQR estrecho sin ruido humano).
+    Evaluates strictly verified server-side telemetry for the active competitive season
+    (/locations/global/pathoflegend/players, /players/{tag}, and /players/{tag}/battlelog),
+    without mixing lifetime stats:
+    1. Robotic elixirLeaked precision (mean, standard deviation, IQR, and leak advantage in PoL).
+    2. Inter-match cadence automation (back-to-back chains, post-loss instant requeue, and deranking).
+    3. Anomalous seasonal climb (current Elo/rank vs previous season and all-time PoL best).
+    4. Mechanical deck rigidity and absence of human tilt under losing streaks in PoL.
+    5. Pairwise Win-Trading and 3-0/0-3 ghost forfeits in ranked PoL matchmaking.
+    6. Entropic consistency of elixir leak (narrow IQR without human noise).
     """
 
     BASE_URL = "https://api.clashroyale.com/v1"
@@ -180,9 +180,9 @@ class GlobalLeaderboardAIScanner:
     @staticmethod
     def _get_current_season_start_utc(now_utc: Optional[datetime] = None) -> Tuple[str, float]:
         """
-        Calcula el inicio oficial de la temporada actual de Path of Legends
-        (primer lunes del mes a las 09:00:00 UTC). Si la fecha actual es anterior
-        al reinicio de este mes, retorna la temporada iniciada el mes previo.
+        Compute the official start of the active Path of Legends season
+        (first Monday of the month at 09:00:00 UTC). If the current timestamp precedes
+        this month's reset, returns the season started in the previous month.
         """
         ref = now_utc or datetime.now(timezone.utc)
         if ref.tzinfo is None:
@@ -237,8 +237,8 @@ class GlobalLeaderboardAIScanner:
         include_previous_season: bool = False
     ) -> List[Dict[str, Any]]:
         """
-        Obtiene los mejores jugadores globales de la temporada ACTUAL de Path of Legends.
-        Por defecto excluye temporadas pasadas para mantener pureza estacional.
+        Fetch top global players from the ACTIVE Path of Legends season.
+        By default excludes prior seasons to preserve seasonal purity.
         """
         players_by_tag: Dict[str, Dict[str, Any]] = {}
 
@@ -250,13 +250,15 @@ class GlobalLeaderboardAIScanner:
                 rank = int(it.get("rank") or (idx + 1))
                 elo = int(it.get("eloRating") or it.get("trophies") or 0)
                 if tag not in players_by_tag:
+                    raw_clan = (it.get("clan") or {}).get("name")
+                    clean_clan = "No Clan" if (not raw_clan or raw_clan == "Sin Clan") else raw_clan
                     players_by_tag[tag] = {
                         "tag": tag,
-                        "name": it.get("name", "Jugador"),
+                        "name": it.get("name", "Player"),
                         "rank": rank if source_label == "current_season" else (1000 + rank),
                         "elo_rating": elo,
                         "exp_level": int(it.get("expLevel") or 0),
-                        "clan_name": (it.get("clan") or {}).get("name", "Sin Clan"),
+                        "clan_name": clean_clan,
                         "source": source_label
                     }
 
@@ -306,15 +308,15 @@ class GlobalLeaderboardAIScanner:
         season_start_ts: Optional[float] = None
     ) -> Dict[str, Any]:
         """
-        Audita exclusivamente partidas de Path of Legends de la temporada en curso
-        y resultados estacionales de PoL sin sesgos por antiguedad ni donaciones vitalicias.
+        Audits strictly active-season Path of Legends matches and PoL seasonal results
+        without account-age or lifetime-donation bias.
         """
         season_id, default_start_ts = cls._get_current_season_start_utc()
         active_season_start_ts = float(season_start_ts if season_start_ts is not None else default_start_ts)
         season_start_utc = datetime.fromtimestamp(active_season_start_ts, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
         tag = cls._clean_tag(profile.get("tag") or rank_entry.get("tag", ""))
-        name = str(profile.get("name") or rank_entry.get("name") or "Jugador")
+        name = str(profile.get("name") or rank_entry.get("name") or "Player")
         rank = int(rank_entry.get("rank") or 0)
 
         cur_pol = profile.get("currentPathOfLegendSeasonResult") or {}
@@ -337,7 +339,7 @@ class GlobalLeaderboardAIScanner:
         elo_jump_vs_last = (elo_rating - last_season_elo) if (elo_rating > 0 and last_season_elo > 0) else (elo_rating if last_season_elo == 0 else 0)
         elo_jump_vs_best = (elo_rating - best_season_elo) if (elo_rating > 0 and best_season_elo > 0) else (elo_rating if best_season_elo == 0 else 0)
 
-        # Filtrar unicamente partidas 1c1 de Path of Legends de la temporada ACTUAL
+        # Filter strictly to 1v1 Path of Legends matches inside the ACTIVE season
         pol_matches: List[Dict[str, Any]] = []
         prior_season_ignored = 0
         non_pol_matches_ignored = 0
@@ -430,7 +432,7 @@ class GlobalLeaderboardAIScanner:
         battle_timestamps = [e[0] for e in chron_entries]
 
         # ------------------------------------------------------------------
-        # SENAL 1: Precision Robotica de elixirLeaked en PoL Temporada Actual
+        # SIGNAL 1: Robotic elixirLeaked Precision in Active-Season PoL
         # ------------------------------------------------------------------
         if leaks:
             mean_leaked = sum(leaks) / len(leaks)
@@ -463,7 +465,7 @@ class GlobalLeaderboardAIScanner:
                 season_elixir_precision_anomaly = 38.0
 
         # ------------------------------------------------------------------
-        # SENAL 2: Automatizacion de Cadencia Entre Partidas (dts Reales)
+        # SIGNAL 2: Inter-Match Cadence Automation (Real Inter-Match dts)
         # ------------------------------------------------------------------
         dts: List[float] = []
         longest_unbroken_chain = 1 if chron_entries else 0
@@ -484,13 +486,13 @@ class GlobalLeaderboardAIScanner:
             else:
                 cur_chain = 1
 
-            # Re-cola inmediata tras perder la partida previa
+            # Immediate requeue after losing the previous match
             if not prev_e[3]:
                 loss_transitions += 1
                 if dt <= 360.0:
                     loss_instant_requeues += 1
 
-            # Script de derank / farmeo rapido: derrota 0-3 en <= 105s entre inicios
+            # Auto-derank / rapid farming script: 0-3 loss within <= 105s between match starts
             if not curr_e[3] and curr_e[1] == 0 and curr_e[2] == 3 and dt <= 105.0:
                 rapid_sub90_losses += 1
 
@@ -534,7 +536,7 @@ class GlobalLeaderboardAIScanner:
                 season_cadence_automation_anomaly = 42.0
 
         # ------------------------------------------------------------------
-        # SENAL 3: Salto Anomalo Estacional PoL (Sin Metricas Vitalicias)
+        # SIGNAL 3: Anomalous Seasonal PoL Rank Spike (Zero Lifetime Metrics)
         # ------------------------------------------------------------------
         season_rank_spike_anomaly = 8.0
         if elo_rating >= 3000 and last_season_elo == 0 and best_season_elo == 0:
@@ -554,7 +556,7 @@ class GlobalLeaderboardAIScanner:
             season_rank_spike_anomaly = 56.0
 
         # ------------------------------------------------------------------
-        # SENAL 4: Rigidez Mecanica de Mazo y Ausencia de Tilt en PoL
+        # SIGNAL 4: Mechanical Deck Rigidity and Absence of Tilt in PoL
         # ------------------------------------------------------------------
         deck_counts: Dict[Tuple[str, ...], int] = {}
         for d in decks_seen:
@@ -617,7 +619,7 @@ class GlobalLeaderboardAIScanner:
             season_mechanical_rigidity_anomaly = 5.0
 
         # ------------------------------------------------------------------
-        # SENAL 5: Win-Trading Pareado en Cola Rankeada PoL
+        # SIGNAL 5: Pairwise Win-Trading in Ranked PoL Queue
         # ------------------------------------------------------------------
         max_same_opp = 0
         max_paired_ghosts = 0
@@ -648,7 +650,7 @@ class GlobalLeaderboardAIScanner:
             season_wintrading_anomaly = 64.0
 
         # ------------------------------------------------------------------
-        # SENAL 6: Consistencia Entropica (IQR Estrecho de Fuga de Elixir)
+        # SIGNAL 6: Entropic Consistency (Narrow Elixir Leak IQR)
         # ------------------------------------------------------------------
         season_consistency_entropy_anomaly = 10.0
         if len(leaks) >= 10 and iqr_leaked <= 0.45 and mean_leaked <= 1.20:
@@ -657,7 +659,7 @@ class GlobalLeaderboardAIScanner:
             season_consistency_entropy_anomaly = 54.0
 
         # ------------------------------------------------------------------
-        # VIOLACIONES DURAS Y CATEGORIA DE DETECCION (TEMPORADA ACTUAL)
+        # HARD VIOLATIONS AND DETECTION CATEGORY (ACTIVE SEASON)
         # ------------------------------------------------------------------
         hard_violation_tag = ""
         if active_hours_24h >= 18 and max_sleep_gap_hours <= 3.5 and matches_in_densest_24h >= 25:
@@ -691,41 +693,41 @@ class GlobalLeaderboardAIScanner:
         if season_elixir_precision_anomaly >= 60.0:
             red_flags_count += 1
             evidence_flags.append(
-                f"Precision IA PoL: fuga media={mean_leaked:.2f} gotas (std={std_leaked:.2f}, IQR={iqr_leaked:.2f}), ventaja vs rival={leak_advantage:+.2f} en n={len(leaks)}"
+                f"PoL AI precision: mean leak={mean_leaked:.2f} drops (std={std_leaked:.2f}, IQR={iqr_leaked:.2f}), vs opp adv={leak_advantage:+.2f} over n={len(leaks)}"
             )
         if season_cadence_automation_anomaly >= 60.0:
             red_flags_count += 1
             if rapid_sub90_losses >= 4:
                 evidence_flags.append(
-                    f"Script Auto-Derank: {rapid_sub90_losses} derrotas 0-3 separadas <=105s en PoL temporada actual"
+                    f"Auto-Derank Script: {rapid_sub90_losses} rapid 0-3 losses <=105s apart in current PoL season"
                 )
             else:
                 evidence_flags.append(
-                    f"Cadencia automatizada PoL: cadena={longest_unbroken_chain} partidas seguidas, re-cola B2B={round(b2b_requeue_ratio*100, 1)}%, post-derrota={round(post_loss_instant_requeue_pct*100, 1)}%"
+                    f"Automated PoL cadence: chain={longest_unbroken_chain} consecutive matches, B2B requeue={round(b2b_requeue_ratio*100, 1)}%, post-loss={round(post_loss_instant_requeue_pct*100, 1)}%"
                 )
         if season_rank_spike_anomaly >= 64.0:
             red_flags_count += 1
             evidence_flags.append(
-                f"Salto estacional PoL: Elo actual={elo_rating} (#{cur_rank or rank}) vs temp. previa={last_season_elo} / historico={best_season_elo}"
+                f"Seasonal PoL spike: current Elo={elo_rating} (#{cur_rank or rank}) vs prev season={last_season_elo} / all-time best={best_season_elo}"
             )
         if season_mechanical_rigidity_anomaly >= 60.0:
             red_flags_count += 1
             evidence_flags.append(
-                f"Rigidez mecanica PoL: {unique_decks} mazo(s) ({round(dominant_deck_share*100, 1)}%), WR={round(win_rate_pol*100, 1)}%, sin tilt (max racha derrotas={max_loss_streak_no_switch})"
+                f"PoL mechanical rigidity: {unique_decks} deck(s) ({round(dominant_deck_share*100, 1)}%), WR={round(win_rate_pol*100, 1)}%, zero tilt (max loss streak={max_loss_streak_no_switch})"
             )
         if season_wintrading_anomaly >= 60.0:
             red_flags_count += 1
             evidence_flags.append(
-                f"Win-Trade PoL pareado: rival {most_repeated_opp} enfrentado {max_same_opp} veces (en ultimas {len(recent_pol)}); fantasmas pareados={max_paired_ghosts}"
+                f"Pairwise PoL Win-Trade: opponent {most_repeated_opp} faced {max_same_opp} times (in last {len(recent_pol)}); paired ghosts={max_paired_ghosts}"
             )
         if season_consistency_entropy_anomaly >= 60.0:
             evidence_flags.append(
-                f"Entropia baja en fuga PoL: IQR={iqr_leaked:.2f} con fuga media {mean_leaked:.2f}"
+                f"Low PoL leak entropy: IQR={iqr_leaked:.2f} with mean leak {mean_leaked:.2f}"
             )
 
         if not evidence_flags:
             evidence_flags.append(
-                f"Patron organico temporada {season_id}: fuga media {mean_leaked:.2f} (PoL={len(recent_pol)}), cadena B2B={longest_unbroken_chain}, Elo previo={last_season_elo}"
+                f"Organic pattern season {season_id}: mean leak {mean_leaked:.2f} (PoL={len(recent_pol)}), B2B chain={longest_unbroken_chain}, prev Elo={last_season_elo}"
             )
 
         if hard_violation_tag == "PAIRWISE_WINTRADING_PROOF" or (
@@ -757,7 +759,7 @@ class GlobalLeaderboardAIScanner:
             "best_season_elo": best_season_elo,
             "elo_jump_vs_last": elo_jump_vs_last,
             "elo_jump_vs_best": elo_jump_vs_best,
-            "clan_name": (profile.get("clan") or {}).get("name", rank_entry.get("clan_name", "Sin Clan")),
+            "clan_name": ("No Clan" if (not ((profile.get("clan") or {}).get("name") or rank_entry.get("clan_name")) or ((profile.get("clan") or {}).get("name") or rank_entry.get("clan_name")) == "Sin Clan") else ((profile.get("clan") or {}).get("name") or rank_entry.get("clan_name"))),
             "source": rank_entry.get("source", "current_season"),
             "season_pol_matches": len(pol_matches),
             "matches_analyzed": len(recent_pol),
@@ -805,15 +807,15 @@ class GlobalLeaderboardAIScanner:
             "cohort_z_anomaly": 0.0,
             "final_ai_risk_score": rule_risk_score,
             "red_flags_count": red_flags_count,
-            "risk_tier": "LIMPIO",
+            "risk_tier": "CLEAN",
             "evidence_flags": evidence_flags
         }
 
     @classmethod
     def recalibrate_cohort_anomalies(cls, records: List[Dict[str, Any]]) -> Dict[str, Any]:
         """
-        Calibra puntajes estrictamente con distribuciones de la TEMPORADA ACTUAL (Mediana y MAD)
-        sin limites artificiales ni mezcla de estadisticas vitalicias.
+        Calibrates anomaly scores strictly against ACTIVE-SEASON distributions (Median and MAD)
+        without artificial caps or lifetime stat contamination.
         """
         if not records:
             return {"cohort_size": 0, "tier_counts": {}, "category_counts": {}, "baselines": {}}
@@ -835,7 +837,7 @@ class GlobalLeaderboardAIScanner:
         med_jump, mad_jump = cls._median_and_mad(jump_vals if jump_vals else [0.0])
         med_hrs, _ = cls._median_and_mad([float(r.get("active_hours_24h", 0)) for r in records])
 
-        tier_counts = {"CRITICO": 0, "SOSPECHOSO": 0, "MONITOREO": 0, "LIMPIO": 0}
+        tier_counts = {"CRITICAL": 0, "SUSPICIOUS": 0, "WATCHLIST": 0, "CLEAN": 0}
         category_counts: Dict[str, int] = {}
 
         for r in records:
@@ -863,13 +865,13 @@ class GlobalLeaderboardAIScanner:
 
             rf_cnt = int(r.get("red_flags_count", 0) or 0)
             if hard_tag or (final_score >= 64.0 and rf_cnt >= 2):
-                tier = "CRITICO"
+                tier = "CRITICAL"
             elif final_score >= 46.0 or (rf_cnt >= 2 and final_score >= 40.0):
-                tier = "SOSPECHOSO"
+                tier = "SUSPICIOUS"
             elif final_score >= 30.0 or rf_cnt >= 1:
-                tier = "MONITOREO"
+                tier = "WATCHLIST"
             else:
-                tier = "LIMPIO"
+                tier = "CLEAN"
 
             r["risk_tier"] = tier
             tier_counts[tier] += 1
@@ -938,8 +940,8 @@ class GlobalLeaderboardAIScanner:
         progress_callback: Optional[Callable[[int, int, Dict[str, int]], None]] = None
     ) -> Dict[str, Any]:
         """
-        Ejecuta el escaneo completo en vivo sobre el Top Global de la TEMPORADA ACTUAL
-        sin mezclar temporadas anteriores ni truncar resultados sospechosos.
+        Executes a full live scan over the Global Top Leaderboard for the ACTIVE SEASON
+        without mixing prior seasons or capping flagged player results.
         """
         start_time = time.time()
         season_id, season_start_ts = self._get_current_season_start_utc()
@@ -951,27 +953,27 @@ class GlobalLeaderboardAIScanner:
         )
         if not seed_players:
             return {
-                "error": "No se pudo obtener el ranking global actual de la API de Supercell (revisa token/IP).",
+                "error": "Could not retrieve the active global leaderboard from Supercell API (check token/IP).",
                 "cohort_size": 0,
                 "players": []
             }
 
         results_by_tag: Dict[str, Dict[str, Any]] = {}
-        tier_live_counts = {"CRITICO": 0, "SOSPECHOSO": 0, "MONITOREO": 0, "LIMPIO": 0}
+        tier_live_counts = {"CRITICAL": 0, "SUSPICIOUS": 0, "WATCHLIST": 0, "CLEAN": 0}
         discovered_opponents: Dict[str, Dict[str, Any]] = {}
 
         def _preliminary_tier(rec: Dict[str, Any]) -> str:
             if rec.get("hard_violation_tag"):
-                return "CRITICO"
+                return "CRITICAL"
             sc = float(rec["rule_risk_score"])
             rf = int(rec.get("red_flags_count", 0) or 0)
             if sc >= 64.0 and rf >= 2:
-                return "CRITICO"
+                return "CRITICAL"
             if sc >= 46.0 or (rf >= 2 and sc >= 40.0):
-                return "SOSPECHOSO"
+                return "SUSPICIOUS"
             if sc >= 30.0 or rf >= 1:
-                return "MONITOREO"
-            return "LIMPIO"
+                return "WATCHLIST"
+            return "CLEAN"
 
         with ThreadPoolExecutor(max_workers=max(1, min(12, workers))) as pool:
             future_map = {
@@ -1005,7 +1007,7 @@ class GlobalLeaderboardAIScanner:
                 if progress_callback and (done_cnt % 25 == 0 or done_cnt == total_target):
                     progress_callback(done_cnt, total_target, dict(tier_live_counts))
 
-        # Expansion de temporada actual usando rivales activos de Liga 7 (Ultimate Champion)
+        # Expand current-season coverage using active League 7 (Ultimate Champion) opponents
         if expand_opponents and len(results_by_tag) < max_players and discovered_opponents:
             needed = max_players - len(results_by_tag)
             extra_targets = [
@@ -1040,7 +1042,7 @@ class GlobalLeaderboardAIScanner:
     @classmethod
     def export_supercell_reports(cls, scan_summary: Dict[str, Any], output_dir: str = ".") -> Dict[str, str]:
         """
-        Genera los 3 archivos oficiales de entrega SIN TRUNCAR resultados:
+        Generates the 3 official submission files WITHOUT truncation:
         1. global_ai_scan_report.json
         2. supercell_fairplay_escalation.csv
         3. supercell_fairplay_report.md
@@ -1058,7 +1060,7 @@ class GlobalLeaderboardAIScanner:
         with open(json_path, "w", encoding="utf-8") as fj:
             json.dump(scan_summary, fj, indent=2, ensure_ascii=False)
 
-        flagged = [p for p in players if p.get("risk_tier") in ("CRITICO", "SOSPECHOSO", "MONITOREO")]
+        flagged = [p for p in players if p.get("risk_tier") in ("CRITICAL", "SUSPICIOUS", "WATCHLIST")]
         if not flagged:
             flagged = list(players)
 
@@ -1108,9 +1110,9 @@ class GlobalLeaderboardAIScanner:
                     "evidence_summary": " | ".join(p.get("evidence_flags", []))
                 })
 
-        criticos = [p for p in players if p.get("risk_tier") == "CRITICO"]
-        sospechosos = [p for p in players if p.get("risk_tier") == "SOSPECHOSO"]
-        monitoreo = [p for p in players if p.get("risk_tier") == "MONITOREO"]
+        criticals = [p for p in players if p.get("risk_tier") == "CRITICAL"]
+        suspicious = [p for p in players if p.get("risk_tier") == "SUSPICIOUS"]
+        watchlist = [p for p in players if p.get("risk_tier") == "WATCHLIST"]
 
         md_lines = [
             "# Supercell Fair Play Escalation Report -- Current-Season Path of Legends Telemetry Audit",
@@ -1123,10 +1125,10 @@ class GlobalLeaderboardAIScanner:
             "",
             "## 1. Executive Summary & Risk Distribution (Uncapped Current-Season Audit)",
             "- **Data Integrity Guarantee:** All risk scores are computed strictly from official Supercell API v1 Path of Legends endpoints (`/v1/locations/global/pathoflegend/players`, `/v1/players/{tag}`, `/v1/players/{tag}/battlelog`) filtered strictly to **current-season 1v1 `pathOfLegend` matches**. Zero lifetime profile stats (`YearsPlayed`, lifetime donations, badges) and zero simulated events are used.",
-            f"- **CRITICO (Hard AI/Script/Win-Trade Violation or >=2 Red Flags):** `{tier_counts.get('CRITICO', 0)}` accounts",
-            f"- **SOSPECHOSO (High-Priority AI / Rank-Spike / Automation Watchlist):** `{tier_counts.get('SOSPECHOSO', 0)}` accounts",
-            f"- **MONITOREO (Seasonal Outlier):** `{tier_counts.get('MONITOREO', 0)}` accounts",
-            f"- **LIMPIO (Organic Human Profile):** `{tier_counts.get('LIMPIO', 0)}` accounts",
+            f"- **CRITICAL (Hard AI/Script/Win-Trade Violation or >=2 Red Flags):** `{tier_counts.get('CRITICAL', 0)}` accounts",
+            f"- **SUSPICIOUS (High-Priority AI / Rank-Spike / Automation Watchlist):** `{tier_counts.get('SUSPICIOUS', 0)}` accounts",
+            f"- **WATCHLIST (Seasonal Outlier):** `{tier_counts.get('WATCHLIST', 0)}` accounts",
+            f"- **CLEAN (Organic Human Profile):** `{tier_counts.get('CLEAN', 0)}` accounts",
             f"- **Category Breakdown:** AI Bot Candidates=`{category_counts.get('AI_BOT_CANDIDATE', 0)}`, Auto-Derank Scripts=`{category_counts.get('AUTO_DERANK_OR_SCRIPT', 0)}`, Pairwise Win-Trading=`{category_counts.get('PAIRWISE_WINTRADING', 0)}`, Seasonal Spike Outliers=`{category_counts.get('SEASONAL_SPIKE_OUTLIER', 0)}`",
             "",
             "## 2. Current-Season Detection Methodology & Anti-False-Positive Controls",
@@ -1145,14 +1147,14 @@ class GlobalLeaderboardAIScanner:
             "",
             "---",
             "",
-            f"## 4. Priority Escalation Candidates -- CRITICO ({len(criticos)} Accounts, Uncapped)",
+            f"## 4. Priority Escalation Candidates -- CRITICAL ({len(criticals)} Accounts, Uncapped)",
             ""
         ]
 
-        if criticos:
+        if criticals:
             md_lines.append("| Rank | Tag | Player Name | Elo (Prev) | Category | Hard Trigger | Score | PoL N | Avg Leak (Std) | B2B Chain (Requeue %) | Evidence Summary |")
             md_lines.append("|---|---|---|---|---|---|---|---|---|---|---|")
-            for p in criticos:
+            for p in criticals:
                 ev_str = " ; ".join(p.get("evidence_flags", [])).replace("|", "/")
                 safe_name = str(p.get("name", "")).replace("|", "/")
                 h_tag = p.get("hard_violation_tag") or "-"
@@ -1164,17 +1166,17 @@ class GlobalLeaderboardAIScanner:
                     f"{p.get('longest_unbroken_chain', 0)} ({p.get('b2b_requeue_pct', 0.0)}%) | {ev_str} |"
                 )
         else:
-            md_lines.append("No accounts met the `CRITICO` threshold in this snapshot.")
+            md_lines.append("No accounts met the `CRITICAL` threshold in this snapshot.")
 
         md_lines.extend([
             "",
-            f"## 5. High-Priority Watchlist -- SOSPECHOSO ({len(sospechosos)} Accounts, Uncapped)",
+            f"## 5. High-Priority Watchlist -- SUSPICIOUS ({len(suspicious)} Accounts, Uncapped)",
             ""
         ])
-        if sospechosos:
+        if suspicious:
             md_lines.append("| Rank | Tag | Player Name | Elo (Prev) | Category | Score | PoL N | Avg Leak (Std) | B2B Chain (Requeue %) | Evidence Summary |")
             md_lines.append("|---|---|---|---|---|---|---|---|---|---|")
-            for p in sospechosos:
+            for p in suspicious:
                 ev_str = " ; ".join(p.get("evidence_flags", [])).replace("|", "/")
                 safe_name = str(p.get("name", "")).replace("|", "/")
                 cat = p.get("detection_category", "-")
@@ -1185,12 +1187,12 @@ class GlobalLeaderboardAIScanner:
                     f"{p.get('longest_unbroken_chain', 0)} ({p.get('b2b_requeue_pct', 0.0)}%) | {ev_str} |"
                 )
         else:
-            md_lines.append("No accounts met the `SOSPECHOSO` threshold in this snapshot.")
+            md_lines.append("No accounts met the `SUSPICIOUS` threshold in this snapshot.")
 
         md_lines.extend([
             "",
-            f"## 6. Secondary Watchlist -- MONITOREO ({len(monitoreo)} Accounts)",
-            f"All `{len(monitoreo)}` MONITOREO accounts are included in `supercell_fairplay_escalation.csv` without truncation."
+            f"## 6. Secondary Watchlist -- WATCHLIST ({len(watchlist)} Accounts)",
+            f"All `{len(watchlist)}` WATCHLIST accounts are included in `supercell_fairplay_escalation.csv` without truncation."
         ])
 
         with open(md_path, "w", encoding="utf-8") as fm:

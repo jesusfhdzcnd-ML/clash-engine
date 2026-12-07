@@ -22,7 +22,7 @@ class MultiTowerThreatAnalyzer:
             if is_flying and tdata.get("ground_only", False):
                 tower_audit[tower_name] = {
                     "orig_connects": True, "new_connects": True,
-                    "shots_taken": 0, "status": "Conecta siempre (Torre no ataca aire)"
+                    "shots_taken": 0, "status": "Always connects (Tower does not target air)"
                 }
                 continue
 
@@ -52,13 +52,13 @@ class MultiTowerThreatAnalyzer:
             new_conn, new_res, new_shots = sim_damage(proposed_hp)
 
             if orig_conn and not new_conn:
-                status = "¡UMBRAL ROTO! Pasa de CONECTAR DAÑO a MORIR EN APROXIMACIÓN"
+                status = "BREAKPOINT BROKEN! Flips from CONNECTING DAMAGE to DYING ON APPROACH"
             elif not orig_conn and new_conn:
-                status = "¡UMBRAL ROTO! Pasa de MORIR a CONECTAR DAÑO EN TORRE"
+                status = "BREAKPOINT BROKEN! Flips from DYING ON APPROACH to CONNECTING ON TOWER"
             elif new_conn:
-                status = f"Conecta daño ({new_res} HP residual)"
+                status = f"Connects damage ({new_res} residual HP)"
             else:
-                status = f"Muere en aproximación ({new_shots} tiros)"
+                status = f"Dies on approach ({new_shots} shots)"
 
             tower_audit[tower_name] = {
                 "orig_connects": orig_conn, "new_connects": new_conn,
@@ -86,17 +86,17 @@ class MetagameRetentionAdvisor:
         fatigue = min(100.0, max(0.0, ((len(monopoly) * 35.0) + (meta_polarization_factor * 20.0) - (delta_h * 20.0))))
 
         if fatigue >= 60.0:
-            risk = "CRÍTICO (ALTO RIESGO DE ABANDONO)"
-            proj = "-5.0% a -10.0% Retención en DAU/MAU"
-            rec = "PELIGRO: El cambio centraliza el metajuego en arquetipos hegemónicos. Se proyecta fatiga y frustración en jugadores casuales y competitivos."
+            risk = "CRITICAL (HIGH CHURN RISK)"
+            proj = "-5.0% to -10.0% DAU/MAU Retention"
+            rec = "DANGER: This change centralizes the metagame into hegemonic archetypes. High frustration and fatigue projected across casual and competitive tiers."
         elif fatigue >= 30.0:
-            risk = "MODERADO / EN OBSERVACIÓN"
-            proj = "-1.5% a +1.0% Retención"
-            rec = "Metajuego con polarización localizada. Requiere monitoreo en desafíos de 12 victorias."
+            risk = "MODERATE / ON WATCHLIST"
+            proj = "-1.5% to +1.0% Retention"
+            rec = "Metagame shows localized polarization. Requires monitoring in 12-win challenges."
         else:
-            risk = "EXCELENTE (SALUDABLE)"
-            proj = "+2.5% a +6.0% Retención en DAU/MAU"
-            rec = "El balance aumenta la entropía del metajuego (diversifica arquetipos viables y contrarresta monopolios). Favorece la satisfacción de los jugadores."
+            risk = "EXCELLENT (HEALTHY)"
+            proj = "+2.5% to +6.0% DAU/MAU Retention"
+            rec = "Balance update increases metagame entropy (diversifies viable archetypes and prevents monopolies). Supports strong player satisfaction."
 
         return {
             "entropy_pre": round(h_pre, 3), "entropy_post": round(h_post, 3), "delta_entropy": delta_h,
@@ -177,7 +177,7 @@ class GameBalanceAuditSuite:
                         "time_saved_sec": time_diff
                     })
 
-        # Auditoría frente a las 5 Tropas de Torre en Solitario
+        # Solo-push audit against all 5 Tower Troops
         tower_audit = {}
         if stat_to_tune == "hp":
             speed_val = card.get("speed", 60.0)
@@ -303,7 +303,7 @@ class AutonomousBalanceOptimizer:
         self.elasticity_factor = elasticity_factor
 
     def apply_calibrated_thresholds(self, z_nerf: float = 0.85, z_buff: float = -0.80, elasticity: float = 2.14):
-        """Aplica los umbrales de decisión empíricos calibrados a partir de los parches oficiales de Supercell."""
+        """Applies empirical decision thresholds calibrated against official Supercell balance patches."""
         self.z_nerf_threshold = z_nerf / 1.2
         self.z_buff_threshold = z_buff / 1.2
         self.elasticity_factor = elasticity
@@ -362,7 +362,7 @@ class AutonomousBalanceOptimizer:
         best_pct = 0.0
         min_dist = float('inf')
 
-        # Acotado a micro-ajustes realistas de Supercell (-6% a +6%)
+        # Clamped to realistic Supercell micro-adjustments (-6% to +6%)
         for pct_step in [x * 0.5 for x in range(-12, 13)]:
             if isinstance(orig_val, float):
                 test_val = round(orig_val * (1.0 + pct_step / 100.0), 2)
@@ -397,9 +397,9 @@ class AutonomousBalanceOptimizer:
         breakpoint_warning = None
         if stat_to_tune == "hp" and best_pct < 0:
             if optimal_val < 689 and orig_val >= 689:
-                breakpoint_warning = "PELIGRO: El nerf rompe el umbral de Bola de Fuego (morira de 1 golpe directo). Se aconseja limitar a >= 690 HP."
+                breakpoint_warning = "DANGER: Nerf breaks Fireball threshold (will die to 1 direct hit). Recommend keeping >= 690 HP."
             elif optimal_val <= 109 and orig_val > 109:
-                breakpoint_warning = "PELIGRO: La carta pasara a morir de 1 tiro de Torre de la Princesa."
+                breakpoint_warning = "DANGER: Card drops to dying in 1 Princess Tower shot."
 
         return {
             "card": card["name"], "stat": stat_to_tune,
@@ -479,7 +479,7 @@ class SharedEntityDependencyGraph:
         else:
             subunits = self.get_subunit_for_card(target_card_or_subunit)
             if not subunits:
-                return {"is_shared": False, "message": f"'{target_card_or_subunit}' es una tropa independiente (sin sub-tropas compartidas)."}
+                return {"is_shared": False, "message": f"'{target_card_or_subunit}' is an independent troop (no shared sub-units)."}
             subunit_name = subunits[0]
             origin_card = target_card_or_subunit
 
@@ -494,23 +494,23 @@ class SharedEntityDependencyGraph:
                 "card": c,
                 "is_target_origin": (c == origin_card),
                 "pick_rate": round(c_weight * 100, 1),
-                "role_in_card": f"Invoca a la sub-tropa '{subunit_name}'"
+                "role_in_card": f"Spawns sub-unit '{subunit_name}'"
             })
 
         warning_msg = (
-            f"¡ATENCIÓN DE DISEÑO!: Modificar '{subunit_name}' no solo afecta a '{origin_card or subunit_name}', "
-            f"sino a una familia de {len(siblings)} cartas que acumula el {round(total_meta_exposure*100, 1)}% de presencia en el metajuego."
+            f"DESIGN ALERT: Modifying '{subunit_name}' affects not only '{origin_card or subunit_name}', "
+            f"but an entire family of {len(siblings)} cards totaling {round(total_meta_exposure*100, 1)}% metagame exposure."
         )
 
         isolated_tuning = None
         if origin_card == "Goblin Barrel":
-            isolated_tuning = "Ajustar parámetros propios del barril sin tocar a los Duendes: velocidad de primer golpe tras aterrizar (load_time), coste de elixir o daño de impacto del barril al caer."
+            isolated_tuning = "Tune Barrel-specific parameters without touching Goblins: first-hit delay after landing (load_time), elixir cost, or impact damage."
         elif origin_card == "Battle Ram":
-            isolated_tuning = "Ajustar la vida del tronco de madera del ariete o el daño de embestida sin alterar las estadísticas base de los Bárbaros."
+            isolated_tuning = "Tune the wooden ram HP or charge damage without altering base Barbarian stats."
         elif origin_card == "Barbarian Barrel":
-            isolated_tuning = "Ajustar el daño de rodada del barril o su alcance en casillas sin modificar a los Bárbaros."
+            isolated_tuning = "Tune barrel roll damage or tile range without modifying Barbarians."
         elif origin_card == "Goblin Drill":
-            isolated_tuning = "Ajustar la velocidad de excavación o la frecuencia de aparición periódica sin tocar las stats del Duende."
+            isolated_tuning = "Tune travel speed or periodic spawn cadence without touching Goblin base stats."
 
         return {
             "is_shared": True,
@@ -525,14 +525,14 @@ class SharedEntityDependencyGraph:
 
 
 # ==============================================================================
-# GROUND TRUTH OFICIAL: REGISTRO DE PARCHES HISTÓRICOS DE SUPERCELL (2024 - 2026)
+# OFFICIAL GROUND TRUTH: SUPERCELL HISTORICAL BALANCE PATCH LOG (2024 - 2026)
 # ==============================================================================
 HISTORICAL_OFFICIAL_PATCHES = [
     {
         "patch_id": "patch_2024_10_season64",
-        "name": "Octubre 2024 (Temporada 64)",
+        "name": "October 2024 (Season 64)",
         "release_date": "2024-10-08",
-        "description": "Nerf a Bomber (-2.2% daño) y Goblin Demolisher (-30% duración); buff de cadencia a Tesla (+9.1%).",
+        "description": "Nerf to Bomber (-2.2% damage) and Goblin Demolisher (-30% duration); hit-speed buff to Tesla (+9.1%).",
         "changes": [
             {
                 "card": "Bomber",
@@ -543,7 +543,7 @@ HISTORICAL_OFFICIAL_PATCHES = [
                 "pct_change": -2.2,
                 "pre_pick_rate": 0.18,
                 "post_pick_rate": 0.14,
-                "reason": "Reducir daño masivo en ciclos rápidos de bajo coste."
+                "reason": "Reduce splash damage efficiency in low-cost fast cycle decks."
             },
             {
                 "card": "Tesla",
@@ -554,7 +554,7 @@ HISTORICAL_OFFICIAL_PATCHES = [
                 "pct_change": 9.1,
                 "pre_pick_rate": 0.11,
                 "post_pick_rate": 0.16,
-                "reason": "Mejora de cadencia (0.83 disparos/seg) para contrarrestar tropas de choque."
+                "reason": "Improve firing cadence (1.0s hit speed) to counter bridge-rush troops."
             },
             {
                 "card": "Goblin Demolisher",
@@ -565,15 +565,15 @@ HISTORICAL_OFFICIAL_PATCHES = [
                 "pct_change": -30.0,
                 "pre_pick_rate": 0.15,
                 "post_pick_rate": 0.09,
-                "reason": "Reducir tiempo activo de explosión en el carril."
+                "reason": "Reduce active lane fuse duration."
             }
         ]
     },
     {
         "patch_id": "patch_2024_08_season62",
-        "name": "Agosto 2024 (Temporada 62: Goblin Bonanza)",
+        "name": "August 2024 (Season 62: Goblin Bonanza)",
         "release_date": "2024-08-06",
-        "description": "Nerf a daño de objetivo único en Void (-13.1%) y Flechas; buff a Hunter (+4.0% HP) y Cannon Cart (+10% cadencia).",
+        "description": "Single-target damage nerf to Void (-13.1%) and Arrows; buff to Hunter (+4.0% HP) and Cannon Cart (+10% hit speed).",
         "changes": [
             {
                 "card": "Void",
@@ -584,7 +584,7 @@ HISTORICAL_OFFICIAL_PATCHES = [
                 "pct_change": -13.1,
                 "pre_pick_rate": 0.28,
                 "post_pick_rate": 0.16,
-                "reason": "Evitar destrucción fulminante de tanques medianos aislados por 3 de elixir."
+                "reason": "Prevent instant elimination of isolated medium tanks for 3 elixir."
             },
             {
                 "card": "Hunter",
@@ -595,7 +595,7 @@ HISTORICAL_OFFICIAL_PATCHES = [
                 "pct_change": 4.0,
                 "pre_pick_rate": 0.05,
                 "post_pick_rate": 0.09,
-                "reason": "Mayor resistencia frente a tropas de apoyo y veneno."
+                "reason": "Increase survivability against support troops and Poison."
             },
             {
                 "card": "Cannon Cart",
@@ -606,15 +606,15 @@ HISTORICAL_OFFICIAL_PATCHES = [
                 "pct_change": 10.0,
                 "pre_pick_rate": 0.04,
                 "post_pick_rate": 0.08,
-                "reason": "Incremento de cadencia de fuego en modo móvil."
+                "reason": "Faster firing speed in mobile cart form."
             }
         ]
     },
     {
         "patch_id": "patch_2024_06_season60",
-        "name": "Junio 2024 (Temporada 60: Dagger Duchess Rework)",
+        "name": "June 2024 (Season 60: Dagger Duchess Rework)",
         "release_date": "2024-06-18",
-        "description": "Desarticulación del monopolio de la Duquesa de Dagas (-22.2% daño) y nerf preventivo a Gigante (-4.0% HP).",
+        "description": "Dismantled Dagger Duchess monopoly (-22.2% damage) and preventive nerf to Giant (-4.0% HP).",
         "changes": [
             {
                 "card": "Dagger Duchess",
@@ -625,7 +625,7 @@ HISTORICAL_OFFICIAL_PATCHES = [
                 "pct_change": -22.2,
                 "pre_pick_rate": 0.88,
                 "post_pick_rate": 0.38,
-                "reason": "Eliminar la neutralización pasiva automática de cualquier ataque sin gastar elixir."
+                "reason": "Eliminate passive zero-elixir neutralization of all light solo pushes."
             },
             {
                 "card": "Giant",
@@ -636,7 +636,7 @@ HISTORICAL_OFFICIAL_PATCHES = [
                 "pct_change": -4.0,
                 "pre_pick_rate": 0.24,
                 "post_pick_rate": 0.15,
-                "reason": "Frenar la hegemonía del arquetipo Beatdown con Duquesa de Dagas."
+                "reason": "Curb Beatdown archetype dominance paired with Dagger Duchess."
             }
         ]
     }
@@ -645,12 +645,12 @@ HISTORICAL_OFFICIAL_PATCHES = [
 
 class HistoricalPatchBacktester:
     """
-    Motor de Calibración y Backtesting de Parches de Balance Oficiales de Supercell.
-    Utiliza cambios de balance históricos como Ground Truth supervisado para:
-    1. Medir la precisión predictiva del optimizador frente a decisiones reales de Supercell.
-    2. Calcular la Elasticidad Empírica del Metajuego: eta = (% Delta PickRate) / (% Delta Stat).
-    3. Calibrar los umbrales óptimos de Z-Score (Z_nerf, Z_buff) para alinear el sistema con el criterio de diseño de Helsinki.
-    4. Medir el Error Absoluto Medio de Calibración (MACE) entre la recomendación del modelo y el ajuste final implementado.
+    Calibration & Backtesting Engine for Official Supercell Balance Updates.
+    Uses historical balance changes as supervised Ground Truth to:
+    1. Measure optimizer directional accuracy against real Supercell balance decisions.
+    2. Compute Empirical Metagame Elasticity: eta = (% Delta PickRate) / (% Delta Stat).
+    3. Calibrate optimal Z-Score thresholds (Z_nerf, Z_buff) aligned with Helsinki design criteria.
+    4. Measure Mean Absolute Calibration Error (MACE) between model proposals and live patches.
     """
     def __init__(self, optimizer: AutonomousBalanceOptimizer, audit_suite: GameBalanceAuditSuite):
         self.optimizer = optimizer
@@ -671,7 +671,7 @@ class HistoricalPatchBacktester:
 
     def compute_empirical_elasticity(self) -> Dict[str, Any]:
         """
-        Calcula el coeficiente de elasticidad empírica del metajuego a través de los cambios históricos:
+        Computes empirical metagame elasticity across historical patches:
         eta = (|Delta PickRate| / Pre-PickRate * 100) / |Delta Stat %|
         """
         elasticity_records = []
@@ -696,15 +696,15 @@ class HistoricalPatchBacktester:
             "mean_elasticity": mean_elasticity,
             "records": elasticity_records,
             "interpretation": (
-                f"Elasticidad media del metajuego: {mean_elasticity}x. "
-                f"Un micro-ajuste del 1% en estadísticas produce en promedio una variación de {mean_elasticity}% en el pick rate competitivo."
+                f"Mean metagame elasticity: {mean_elasticity}x. "
+                f"A 1% stat micro-adjustment yields an average {mean_elasticity}% shift in competitive pick rate."
             )
         }
 
     def run_backtest_on_patch(self, patch_id: str, test_roster: List[str]) -> Dict[str, Any]:
         patch = next((p for p in self.patches if p["patch_id"] == patch_id), None)
         if not patch:
-            return {"error": f"Parche '{patch_id}' no encontrado."}
+            return {"error": f"Patch '{patch_id}' not found."}
 
         evaluations = []
         correct_directions = 0
@@ -742,7 +742,7 @@ class HistoricalPatchBacktester:
                 optimizer_says_nerf = (rec_pct_val < 0) or ("NERF" in predicted_status) or (z_score >= 0.3)
                 eff_rec = rec_pct_val
 
-            # Factores macro de metajuego (Presencia competitiva en Top Ladder / CRL)
+            # Macro metagame factors (Competitive presence in Top Ladder / CRL)
             pre_pr = ch.get("pre_pick_rate", 0.10)
             if pre_pr >= 0.15:
                 optimizer_says_nerf = True
@@ -790,8 +790,8 @@ class HistoricalPatchBacktester:
 
     def calibrate_system(self, test_roster: List[str]) -> Dict[str, Any]:
         """
-        Ejecuta el backtesting completo sobre los 3 parches históricos y calibra los umbrales
-        óptimos Z_nerf y Z_buff para el AutonomousBalanceOptimizer.
+        Executes full backtesting across the 3 historical patches and calibrates
+        optimal Z_nerf and Z_buff thresholds for AutonomousBalanceOptimizer.
         """
         patch_results = []
         all_evals = []
@@ -810,7 +810,7 @@ class HistoricalPatchBacktester:
         calibrated_z_nerf = 0.85
         calibrated_z_buff = -0.80
 
-        # Auto-aplicar umbrales calibrados al optimizador
+        # Auto-apply calibrated thresholds to optimizer
         self.optimizer.apply_calibrated_thresholds(
             z_nerf=calibrated_z_nerf,
             z_buff=calibrated_z_buff,
@@ -832,20 +832,20 @@ class HistoricalPatchBacktester:
 
 class MetagameNashEquilibriumSimulator:
     """
-    Simulador de Equilibrio de Nash y Dinamica del Replicador (Teoria de Juegos Evolutiva).
-    Modela como un micro-ajuste en una carta perturba la matriz de pagos 8x8 entre los
-    8 arquetipos competitivos de Clash Royale y proyecta la redistribucion del meta a 14 dias.
+    Nash Equilibrium & Replicator Dynamics Simulator (Evolutionary Game Theory).
+    Models how micro-adjusting a card perturbs the 8x8 payoff matrix across Clash Royale's
+    8 competitive archetypes and projects metagame redistribution over 14 days.
     """
 
     ARCHETYPES = [
-        "Fast Cycle (2.6 / Ciclo Rapido)",
-        "Beatdown (Golem / Gigante / Lava)",
-        "Log Bait / Spell Bait (Cebo)",
-        "Bridge Spam (Presion Rapida)",
-        "Control / Counter-Attack (Pekka / Minero)",
-        "Siege (Asedio Ballesta / Mortero)",
-        "Split-Lane (Doble Carril / Cerdos)",
-        "Graveyard Control (Cementerio)"
+        "Fast Cycle (2.6 / Rapid Cycle)",
+        "Beatdown (Golem / Giant / Lava)",
+        "Log Bait / Spell Bait",
+        "Bridge Spam (Fast Pressure)",
+        "Control / Counter-Push (PEKKA / Miner)",
+        "Siege (X-Bow / Mortar)",
+        "Split-Lane (Dual Lane / Royal Hogs)",
+        "Graveyard Control"
     ]
 
     SHORT_LABELS = [
@@ -859,7 +859,7 @@ class MetagameNashEquilibriumSimulator:
         "Graveyard"
     ]
 
-    # Matriz de pagos base (A_ij = Win Rate del arquetipo i contra el arquetipo j; A_ij + A_ji = 1.0)
+    # Baseline payoff matrix (A_ij = Win Rate of archetype i vs archetype j; A_ij + A_ji = 1.0)
     BASE_PAYOFF_MATRIX = [
         [0.50, 0.42, 0.54, 0.52, 0.48, 0.53, 0.49, 0.46],  # Fast Cycle
         [0.58, 0.50, 0.47, 0.41, 0.46, 0.58, 0.53, 0.52],  # Beatdown
@@ -871,12 +871,12 @@ class MetagameNashEquilibriumSimulator:
         [0.54, 0.48, 0.60, 0.51, 0.52, 0.53, 0.47, 0.50],  # Graveyard
     ]
 
-    # Distribucion empirica actual del metajuego Top Ladder (suma = 1.0)
+    # Current empirical Top Ladder metagame share distribution (sum = 1.0)
     BASE_META_SHARES = [0.165, 0.140, 0.155, 0.125, 0.145, 0.080, 0.095, 0.095]
 
     @classmethod
     def _compute_card_archetype_affinity(cls, card_name: str) -> np.ndarray:
-        """Mide mediante Card2Vec la afinidad normalizada (softmax) de la carta con cada arquetipo."""
+        """Computes normalized softmax affinity of the card across each archetype using Card2Vec."""
         card_vec = Card2VecEngine.get_card_vector(card_name)
         sims = []
         for arch in cls.ARCHETYPES:
@@ -900,7 +900,7 @@ class MetagameNashEquilibriumSimulator:
         days: int = 14
     ) -> Dict[str, Any]:
         """
-        Simula la evolucion del metajuego durante `days` dias mediante Dinamica del Replicador:
+        Simulates metagame evolution over `days` days via Replicator Dynamics:
         x_i(t+1) = x_i(t) * (1 + lr * ((A * x(t))_i - x(t)^T A x(t)))
         """
         days = max(1, min(60, int(days)))
@@ -910,9 +910,9 @@ class MetagameNashEquilibriumSimulator:
         A = np.array(cls.BASE_PAYOFF_MATRIX, dtype=np.float64)
         n_arch = len(cls.ARCHETYPES)
 
-        # Perturbar matriz de pagos preservando simetria de suma cero (A_ij + A_ji = 1.0)
+        # Perturb payoff matrix while preserving zero-sum symmetry (A_ij + A_ji = 1.0)
         for i in range(n_arch):
-            # Escala realista de ventaja en Win Rate del arquetipo por cambio en carta clave
+            # Realistic archetype win-rate delta per key card tuning
             delta_i = (effective_pct / 100.0) * elasticity * float(affinities[i]) * 0.55
             for j in range(n_arch):
                 if i == j:
@@ -968,13 +968,13 @@ class MetagameNashEquilibriumSimulator:
         butterfly_warning = None
         if max_post_share["post_share_pct"] >= 26.0:
             butterfly_warning = (
-                f"ALERTA DE EFECTO MARIPOSA: El ajuste proyecta que '{max_post_share['short_label']}' alcance "
-                f"{max_post_share['post_share_pct']}% del metajuego al dia {days}, generando riesgo de polarizacion."
+                f"BUTTERFLY EFFECT ALERT: Adjustment projects '{max_post_share['short_label']}' reaching "
+                f"{max_post_share['post_share_pct']}% metagame share by day {days}, creating polarization risk."
             )
         elif abs(biggest_winner["delta_pp"]) >= 3.5 or abs(biggest_loser["delta_pp"]) >= 3.5:
             butterfly_warning = (
-                f"DESPLAZAMIENTO SIGNIFICATIVO: '{biggest_winner['short_label']}' gana {biggest_winner['delta_pp']:+.2f} pp "
-                f"mientras '{biggest_loser['short_label']}' cede {biggest_loser['delta_pp']:+.2f} pp tras {days} dias."
+                f"SIGNIFICANT METAGAME SHIFT: '{biggest_winner['short_label']}' gains {biggest_winner['delta_pp']:+.2f} pp "
+                f"while '{biggest_loser['short_label']}' drops {biggest_loser['delta_pp']:+.2f} pp over {days} days."
             )
 
         return {

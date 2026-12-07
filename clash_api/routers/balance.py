@@ -35,8 +35,8 @@ optimizer = AutonomousBalanceOptimizer(physics, DEFAULT_META_WEIGHTS)
 @router.post("/simulate-patch", response_model=PatchSimulationResponse)
 def simulate_patch_endpoint(request: PatchSimulationRequest):
     """
-    Simula un parche de balance multi-carta de 6 a 12 modificaciones simultaneas.
-    Calcula efectos directos y dano o beneficio colateral en cartas no modificadas.
+    Simulates a multi-card balance patch with 6 to 12 simultaneous modifications.
+    Computes direct effects and collateral buffs/nerfs across untouched cards.
     """
     roster = request.meta_roster or DEFAULT_ROSTER
     report = patch_sim.simulate_balance_patch(
@@ -53,7 +53,7 @@ def simulate_patch_endpoint(request: PatchSimulationRequest):
         
     direct_count = sum(1 for d in impacts.values() if d.is_directly_patched)
     collateral_count = len(impacts) - direct_count
-    verdict = f"Parche evaluado con exito: {direct_count} cartas modificadas directamente y {collateral_count} cartas afectadas por daño/beneficio colateral en el meta."
+    verdict = f"Patch evaluated successfully: {direct_count} directly modified cards and {collateral_count} cards impacted via metagame collateral shifts."
 
     return PatchSimulationResponse(
         cards_impacted=impacts,
@@ -64,8 +64,8 @@ def simulate_patch_endpoint(request: PatchSimulationRequest):
 @router.get("/watchlist", response_model=WatchlistResponse)
 def get_watchlist_endpoint():
     """
-    Audita la salud del metajuego en vivo y devuelve el radar de cartas rotas (CRITICAL_NERF)
-    o inviables (CRITICAL_BUFF) con propuestas automaticas de ajuste acotadas por umbrales duros.
+    Audits live metagame health and returns flagged cards (CRITICAL_NERF / CRITICAL_BUFF)
+    with automated tuning proposals bounded by hard breakpoints.
     """
     watchlist_raw, mean_eff, std_eff = optimizer.scan_meta_health(DEFAULT_ROSTER)
     _, proposals = optimizer.generate_automated_patch_proposal(DEFAULT_ROSTER)
@@ -88,8 +88,8 @@ def get_watchlist_endpoint():
 @router.post("/nash-equilibrium", response_model=NashEquilibriumResponse)
 def simulate_nash_equilibrium_endpoint(request: NashEquilibriumRequest):
     """
-    Proyecta la redistribucion evolutiva de los 8 arquetipos del metajuego mediante
-    Dinamica del Replicador ante un cambio de balance en una carta especifica.
+    Projects evolutionary redistribution across all 8 metagame archetypes via
+    Replicator Dynamics following a single-card balance change.
     """
     result = MetagameNashEquilibriumSimulator.project_patch_nash_shift(
         target_card=request.target_card,

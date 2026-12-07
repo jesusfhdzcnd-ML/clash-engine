@@ -3,14 +3,14 @@ from typing import Dict, List, Optional, Any
 
 class SkillRadarEngine:
     """
-    Motor de Evaluacion Multidimensional de Habilidad para Clash Royale.
-    Descompone el desempeno de una partida en 5 dimensiones fundamentales de maestria competitiva:
+    Multidimensional Skill Evaluation Engine for Clash Royale.
+    Decomposes match performance across 5 core competitive mastery dimensions:
 
-    1. Gestion de Elixir (Elixir Management): Eficiencia frente a fugas pasivas en 10 de elixir y castigo de sobrecostes.
-    2. Dominio de Ciclo (Cycle Mastery): Velocidad y retencion tactica de win conditions y evoluciones.
-    3. Precision Espacial (Spatial Precision): Posicionamiento milimetrico de defensas y radio de atraccion.
-    4. Valor de Hechizo (Spell Value): Rendimiento de intercambios de elixir por hechizos y proteccion de torres aliadas.
-    5. Presion y Clutch (Clutch & Pressure): Precision de toma de decisiones en el ultimo minuto o con torres criticas.
+    1. Elixir Management: Efficiency against passive leaks at 10 elixir and punishing opponent over-commitments.
+    2. Cycle Mastery: Rotation speed and tactical retention of win conditions and evolutions.
+    3. Spatial Precision: Millimetric defensive building placement and attraction radius.
+    4. Spell Value: Spell trade efficiency and protecting allied towers from free spell value.
+    5. Clutch & Pressure: Decision accuracy in overtime or when defending critical-HP towers.
     """
 
     BENCHMARKS_BY_TROPHIES = {
@@ -28,7 +28,7 @@ class SkillRadarEngine:
             "spatial_precision": 70.0,
             "spell_value": 71.0,
             "clutch_pressure": 66.0,
-            "label": "Ligas Challenger (4000-6999)"
+            "label": "Challenger Leagues (4000-6999)"
         },
         "master": {  # 7000 - 8999
             "elixir_management": 84.0,
@@ -36,7 +36,7 @@ class SkillRadarEngine:
             "spatial_precision": 83.0,
             "spell_value": 82.0,
             "clutch_pressure": 80.0,
-            "label": "Ligas Master / Gran Campeon (7000-8999)"
+            "label": "Master / Grand Champion Leagues (7000-8999)"
         },
         "ultimate_champion": {  # 9000+
             "elixir_management": 94.0,
@@ -44,7 +44,7 @@ class SkillRadarEngine:
             "spatial_precision": 93.0,
             "spell_value": 91.0,
             "clutch_pressure": 90.0,
-            "label": "Campeon Definitivo CRL (9000+)"
+            "label": "CRL Ultimate Champion (9000+)"
         }
     }
 
@@ -66,8 +66,8 @@ class SkillRadarEngine:
         player_trophies: int = 6000
     ) -> dict:
         """
-        Calcula las puntuaciones [0 - 100] en las 5 dimensiones y las compara
-        con el benchmark de la arena del jugador.
+        Computes scores [0 - 100] across the 5 dimensions and compares them
+        against the player's competitive arena benchmark.
         """
         summary = analysis_dict.get("summary", {})
         blunders = analysis_dict.get("blunders", [])
@@ -78,40 +78,46 @@ class SkillRadarEngine:
         leaks = analysis_dict.get("leaks", [])
         eval_timeline = analysis_dict.get("eval_timeline", [])
 
-        total_decisions = max(1, summary.get("total_decisiones", len(eval_timeline)))
+        total_decisions = max(1, summary.get("total_decisiones", summary.get("total_decisions", len(eval_timeline))))
         official_leaked = float(match_data.get("player_elixir_leaked", 0.0) or 0.0)
 
-        # 1. Gestion de Elixir
-        # Base 100 menos penalizacion por fugas pasivas oficiales y tiempo a tope
+        # 1. Elixir Management
+        # Base 100 minus penalty for official passive leaks and capped-elixir duration
         elixir_penalty = (official_leaked * 5.0) + (len(leaks) * 4.0)
-        # Bonificacion por castigo cuando rival tenia <= 2 gotas
-        elixir_punish_count = sum(1 for m in brilliant_moves if "ventaja de elixir" in m.get("description", ""))
+        # Bonus for punishing opponent when opponent held <= 2 drops
+        elixir_punish_count = sum(
+            1 for m in brilliant_moves
+            if ("elixir advantage" in m.get("description", "").lower() or "ventaja de elixir" in m.get("description", "").lower())
+        )
         elixir_score = max(20.0, min(100.0, 100.0 - elixir_penalty + (elixir_punish_count * 6.0)))
 
-        # 2. Dominio de Ciclo
-        # Evalua uso de win conditions fuera de ciclo del rival y rotacion rapida
-        out_of_cycle_punishes = sum(1 for m in brilliant_moves if "fuera de ciclo" in m.get("description", ""))
+        # 2. Cycle Mastery
+        # Evaluates out-of-cycle win-condition punishes and rapid deck rotation
+        out_of_cycle_punishes = sum(
+            1 for m in brilliant_moves
+            if ("out of cycle" in m.get("description", "").lower() or "fuera de ciclo" in m.get("description", "").lower())
+        )
         cycle_base = 75.0
         cycle_bonus = (out_of_cycle_punishes * 8.0) + (len(great_moves) * 3.0)
         cycle_deduction = (len(mistakes) * 3.5) + (len(inaccuracies) * 1.5)
         cycle_score = max(25.0, min(100.0, cycle_base + cycle_bonus - cycle_deduction))
 
-        # 3. Precision Espacial
-        # Evalua blunders de colocacion (> 5.5 casillas) y carril opuesto
+        # 3. Spatial Precision
+        # Evaluates placement blunders (> 5.5 tiles) and opposite-lane neglect
         placement_blunders = sum(1 for b in blunders if b.get("type") in ["PLACEMENT_BLUNDER", "LANE_BLUNDER"])
         spatial_base = 92.0
         spatial_deduction = (placement_blunders * 22.0)
         spatial_score = max(20.0, min(100.0, spatial_base - spatial_deduction))
 
-        # 4. Valor de Hechizo
-        # Evalua blunders de regalar valor de hechizo al rival (< 2.5 de torre)
+        # 4. Spell Value
+        # Evaluates blunders gifting opponent free spell value (< 2.5 tiles from tower)
         spell_blunders = sum(1 for b in blunders if b.get("type") == "SPELL_VALUE_BLUNDER")
         spell_base = 90.0
         spell_deduction = (spell_blunders * 25.0)
         spell_score = max(20.0, min(100.0, spell_base - spell_deduction))
 
-        # 5. Presion y Clutch
-        # Evalua decisiones en fase critica (t >= 120s o torres con < 1000 HP)
+        # 5. Clutch & Pressure
+        # Evaluates decisions in critical late-game phases (t >= 120s or towers < 1000 HP)
         critical_decisions = [e for e in eval_timeline if e.get("t", e.get("time", 0.0)) >= 120.0]
         if critical_decisions:
             crit_blunders = sum(1 for e in critical_decisions if e.get("blunder"))
@@ -121,7 +127,7 @@ class SkillRadarEngine:
         else:
             clutch_score = analysis_dict.get("tactical_accuracy_pct", 75.0)
 
-        # Empaquetar scores del jugador
+        # Package player scores
         player_scores = {
             "elixir_management": round(elixir_score, 1),
             "cycle_mastery": round(cycle_score, 1),
@@ -130,19 +136,19 @@ class SkillRadarEngine:
             "clutch_pressure": round(clutch_score, 1)
         }
 
-        # Calcular media global del radar
+        # Compute overall radar mean
         overall_mastery = round(sum(player_scores.values()) / 5.0, 1)
 
-        # Obtener benchmark de trofeos
+        # Retrieve trophy benchmark
         benchmark = cls.get_benchmark(player_trophies)
 
-        # Identificar fortaleza principal y punto critico de mejora
+        # Identify primary strength and top priority improvement pillar
         labels_map = {
-            "elixir_management": "Gestion de Elixir",
-            "cycle_mastery": "Dominio de Ciclo",
-            "spatial_precision": "Precision Espacial",
-            "spell_value": "Valor de Hechizo",
-            "clutch_pressure": "Presion y Clutch"
+            "elixir_management": "Elixir Management",
+            "cycle_mastery": "Cycle Mastery",
+            "spatial_precision": "Spatial Precision",
+            "spell_value": "Spell Value",
+            "clutch_pressure": "Clutch & Pressure"
         }
 
         diffs = {k: player_scores[k] - benchmark[k] for k in player_scores}

@@ -28,13 +28,13 @@ PRIORITY_COUNTRY_CODES: List[str] = [
 
 class SeasonLongAITracker:
     """
-    Rastreador Longitudinal de Temporada Completa para el Top 10,000 Mundial (Sin Duplicados).
+    Full-Season Longitudinal Top 10,000 Global AI/Bot Tracker (Zero Duplicates).
 
-    Acumula todas las partidas unicas de Path of Legends durante toda la temporada en
-    SQLite WAL usando llave primaria compuesta deterministica:
+    Accumulates all unique Path of Legends matches across an active season in SQLite WAL
+    using a deterministic composite primary key:
         match_uid = "{season_id}|{player_tag}|{battle_time_sec_utc}|{opp_tag}"
-    De esta manera ninguna partida repetida vuelve a contarse entre barridos periodicos,
-    ni se mezclan partidas de temporadas previas o amistosas clanMate.
+    This ensures no repeated battle is ever double-counted across periodic sweeps,
+    and no prior-season or friendly clanMate matches contaminate the cohort.
     """
 
     BASE_URL = GlobalLeaderboardAIScanner.BASE_URL
@@ -144,14 +144,21 @@ class SeasonLongAITracker:
                         new_matches_inserted INTEGER DEFAULT 0,
                         duplicates_skipped INTEGER DEFAULT 0,
                         total_unique_matches INTEGER DEFAULT 0,
-                        critico_count INTEGER DEFAULT 0,
-                        sospechoso_count INTEGER DEFAULT 0,
+                        critical_count INTEGER DEFAULT 0,
+                        suspicious_count INTEGER DEFAULT 0,
                         ai_bot_count INTEGER DEFAULT 0,
                         status TEXT,
                         notes TEXT
                     )
                     """
                 )
+                run_cols = {
+                    r[1] for r in conn.execute("PRAGMA table_info(tracker_runs)").fetchall()
+                }
+                if "critico_count" in run_cols and "critical_count" not in run_cols:
+                    conn.execute("ALTER TABLE tracker_runs RENAME COLUMN critico_count TO critical_count")
+                if "sospechoso_count" in run_cols and "suspicious_count" not in run_cols:
+                    conn.execute("ALTER TABLE tracker_runs RENAME COLUMN sospechoso_count TO suspicious_count")
                 conn.commit()
 
     def _api_get_json(self, endpoint: str, max_retries: int = 4, timeout: int = 12) -> Optional[Any]:
@@ -195,6 +202,13 @@ class SeasonLongAITracker:
         self._country_id_cache = mapping
         return mapping
 
+    @staticmethod
+    def _norm_clan_name(raw_clan: Any) -> str:
+        c = str(raw_clan or "").strip()
+        if not c or c == "Sin Clan":
+            return "No Clan"
+        return c
+
     def discover_top_10k_players(
         self,
         max_players: int = 10000,
@@ -202,11 +216,11 @@ class SeasonLongAITracker:
         active_season_id: Optional[str] = None
     ) -> List[Dict[str, Any]]:
         """
-        Reconstruye hasta Top 10,000 jugadores activos de la temporada ACTUAL combinando
-        el ranking global oficial (1..1000) y los rankings nacionales de Path of Legends.
-        En Dia 1 tras un reinicio de temporada (rankings en 0), recurre automaticamente
-        a la cohorte previa en SQLite o a la ultima temporada archivada de Supercell
-        con elo_rating=0 y rank=0 para iniciar el rastreo sin perder partidas de subida.
+        Reconstructs up to 10,000 active players for the ACTIVE season by combining
+        the official global ranking (1..1000) and country Path of Legends boards.
+        On Day 1 after a monthly season reset (live rankings empty), falls back
+        automatically to the prior SQLite cohort or Supercell's latest archived season
+        with elo_rating=0 and rank=0 to track Day-1 climb matches without missing data.
         """
         players_by_tag: Dict[str, Dict[str, Any]] = {}
         cur_sid = active_season_id or GlobalLeaderboardAIScanner._get_current_season_start_utc()[0]
@@ -220,8 +234,8 @@ class SeasonLongAITracker:
             elo = int(it.get("eloRating") or it.get("trophies") or 0)
             players_by_tag[tag] = {
                 "tag": tag,
-                "name": str(it.get("name") or "Jugador"),
-                "clan_name": str((it.get("clan") or {}).get("name") or "Sin Clan"),
+                "name": str(it.get("name") or "Player"),
+                "clan_name": self._norm_clan_name((it.get("clan") or {}).get("name")),
                 "rank": rank,
                 "elo_rating": elo,
                 "is_global_top1000": True,
@@ -257,15 +271,15 @@ class SeasonLongAITracker:
                             else:
                                 players_by_tag[tag] = {
                                     "tag": tag,
-                                    "name": str(it.get("name") or "Jugador"),
-                                    "clan_name": str((it.get("clan") or {}).get("name") or "Sin Clan"),
+                                    "name": str(it.get("name") or "Player"),
+                                    "clan_name": self._norm_clan_name((it.get("clan") or {}).get("name")),
                                     "rank": 0,
                                     "elo_rating": elo,
                                     "is_global_top1000": False,
                                     "is_early_season_seed": False
                                 }
 
-        # Fallback A (Dia 1 tras reset): sembrar desde la temporada previa almacenada en SQLite sin copiar Elo viejo
+        # Fallback A (Day 1 after reset): seed from previous season stored in SQLite without copying old Elo
         if len(players_by_tag) < max_players:
             needed = max_players - len(players_by_tag)
             with self._db_lock:
@@ -292,8 +306,8 @@ class SeasonLongAITracker:
                             if tg not in players_by_tag:
                                 players_by_tag[tg] = {
                                     "tag": tg,
-                                    "name": str(nm or "Jugador"),
-                                    "clan_name": str(cn or "Sin Clan"),
+                                    "name": str(nm or "Player"),
+                                    "clan_name": self._norm_clan_name(cn),
                                     "rank": 0,
                                     "elo_rating": 0,
                                     "is_global_top1000": False,
@@ -302,7 +316,7 @@ class SeasonLongAITracker:
                                 if len(players_by_tag) >= max_players:
                                     break
 
-        # Fallback B (BD vacia en Dia 1): sembrar desde la ultima temporada global archivada de Supercell
+        # Fallback B (empty DB on Day 1): seed from latest Supercell archived global season
         if len(players_by_tag) < max_players and not self._auth_blocked:
             seasons_data = self._api_get_json("/locations/global/seasons")
             s_items = (seasons_data or {}).get("items", [])
@@ -318,8 +332,8 @@ class SeasonLongAITracker:
                             continue
                         players_by_tag[tg] = {
                             "tag": tg,
-                            "name": str(it.get("name") or "Jugador"),
-                            "clan_name": str((it.get("clan") or {}).get("name") or "Sin Clan"),
+                            "name": str(it.get("name") or "Player"),
+                            "clan_name": self._norm_clan_name((it.get("clan") or {}).get("name")),
                             "rank": 0,
                             "elo_rating": 0,
                             "is_global_top1000": False,
@@ -354,8 +368,8 @@ class SeasonLongAITracker:
         battlelog: List[Dict[str, Any]]
     ) -> Tuple[List[Tuple[Any, ...]], List[Tuple[str, int]]]:
         """
-        Convierte /battlelog crudo en filas unicas estrictamente filtradas a 1v1 PoL de
-        la temporada en curso, generando llave deterministica anti-duplicados al segundo UTC.
+        Converts raw /battlelog entries into unique rows strictly filtered to active-season 1v1 PoL,
+        generating a deterministic UTC-second deduplication key.
         """
         clean_p_tag = GlobalLeaderboardAIScanner._clean_tag(player_tag)
         recorded_now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -384,7 +398,7 @@ class SeasonLongAITracker:
                 continue
 
             league_num = int(rb.get("leagueNumber") or 7)
-            # Evitar filtrar partidas rezagadas de Liga 7 que iniciaron antes del reset y terminaron en los primeros 15 min
+            # Prevent delayed prior-season League 7 matches from leaking across the reset boundary within the first 15 min
             if league_num == 7 and (ts_parsed - season_start_ts) < 900.0:
                 continue
 
@@ -442,8 +456,8 @@ class SeasonLongAITracker:
         battlelog: List[Dict[str, Any]]
     ) -> Tuple[int, int, List[Tuple[str, int]]]:
         """
-        Inserta partidas PoL unicas en SQLite con INSERT OR IGNORE.
-        Retorna (nuevas_insertadas, duplicadas_omitidas, rivales_l7_descubiertos).
+        Inserts unique PoL matches into SQLite with INSERT OR IGNORE.
+        Returns (new_inserted, duplicates_skipped, discovered_l7_opponents).
         """
         rows, l7_opps = self._build_canonical_match_rows(
             season_id=season_id,
@@ -478,8 +492,8 @@ class SeasonLongAITracker:
     @staticmethod
     def _sliding_window_circadian(timestamps: List[float], window_sec: float) -> Tuple[int, int, float, str]:
         """
-        Barrido O(N) con dos punteros para obtener horas UTC activas maximas, volumen y pausa maxima
-        en una ventana de 24h u 48h sin duplicados.
+        O(N) two-pointer sliding sweep to compute peak active UTC hours, match volume,
+        and longest rest gap inside a deduplicated 24h or 48h window.
         """
         if len(timestamps) < 2:
             return (1 if timestamps else 0), len(timestamps), (24.0 if window_sec <= 86400.0 else 48.0), ""
@@ -521,15 +535,15 @@ class SeasonLongAITracker:
         max_24h_elo_gain: int = 0
     ) -> Dict[str, Any]:
         """
-        Evalua longitudinalmente TODAS las partidas unicas acumuladas en la temporada
-        para una cuenta en `season_ai_tracker.db` (desde decenas hasta miles de partidas).
-        `match_rows` ordenadas ASC por `battle_ts`:
+        Longitudinally evaluates ALL unique active-season matches accumulated for an account
+        in `season_ai_tracker.db` (from dozens to thousands of matches).
+        `match_rows` ordered ASC by `battle_ts`:
         (battle_ts, opp_tag, player_crowns, opp_crowns, is_win, player_elixir_leaked, opp_elixir_leaked, deck_hash, league_number)
         """
         season_id = str(player_meta.get("season_id") or "")
         tag = str(player_meta.get("tag") or "")
-        name = str(player_meta.get("name") or "Jugador")
-        clan_name = str(player_meta.get("clan_name") or "Sin Clan")
+        name = str(player_meta.get("name") or "Player")
+        clan_name = cls._norm_clan_name(player_meta.get("clan_name"))
         rank = int(player_meta.get("current_rank") or 0)
         elo_rating = int(player_meta.get("current_elo") or 0)
         peak_elo = max(elo_rating, int(player_meta.get("peak_elo") or 0))
@@ -650,7 +664,7 @@ class SeasonLongAITracker:
         mean_opp_leaked = (sum(opp_leaks) / len(opp_leaks)) if opp_leaks else mean_leaked
         leak_advantage = mean_opp_leaked - mean_leaked
 
-        # 1. Precision Robotica Longitudinal de elixirLeaked
+        # 1. Longitudinal Robotic elixirLeaked Precision
         season_elixir_precision_anomaly = 8.0
         if len(leaks) >= 6:
             if len(leaks) >= 40 and mean_leaked <= 0.70 and std_leaked <= 0.85:
@@ -668,7 +682,7 @@ class SeasonLongAITracker:
             elif mean_leaked <= 1.50 and std_leaked <= 1.30:
                 season_elixir_precision_anomaly = 38.0
 
-        # 2. Circadiano 24h + 48h Multidia + Cadencia Automática
+        # 2. 24h + 48h Multi-Day Circadian & Automated Cadence
         active_hours_24h, matches_24h, max_sleep_24h, start_24h_utc = cls._sliding_window_circadian(timestamps, 86400.0)
         active_hours_48h, matches_48h, max_sleep_48h, start_48h_utc = cls._sliding_window_circadian(timestamps, 172800.0)
 
@@ -692,7 +706,7 @@ class SeasonLongAITracker:
             elif longest_unbroken_chain >= 10 and b2b_requeue_ratio >= 0.70:
                 season_cadence_automation_anomaly = 42.0
 
-        # 3. Salto Estacional y Pico de Velocidad Elo
+        # 3. Seasonal Rank Spike & Peak Elo Velocity
         season_rank_spike_anomaly = 8.0
         if peak_elo >= 3000 and last_season_elo == 0 and best_season_elo == 0:
             season_rank_spike_anomaly = 88.0
@@ -711,7 +725,7 @@ class SeasonLongAITracker:
         elif peak_elo >= 3000 and last_season_elo > 0 and elo_jump_vs_last >= 650:
             season_rank_spike_anomaly = 56.0
 
-        # 4. Rigidez Mecanica & Anti-Tilt
+        # 4. Mechanical Rigidity & Anti-Tilt
         unique_decks = len(deck_counts)
         total_deck_entries = sum(deck_counts.values())
         dominant_deck_share = (max(deck_counts.values()) / total_deck_entries) if total_deck_entries else 0.0
@@ -742,7 +756,7 @@ class SeasonLongAITracker:
         elif tilt_detected:
             season_mechanical_rigidity_anomaly = 5.0
 
-        # 5. Win-Trading Longitudinal en Cola PoL
+        # 5. Longitudinal Pairwise Win-Trading in PoL Queue
         max_same_opp = 0
         max_paired_ghosts = 0
         max_onesided_same_opp = 0
@@ -771,14 +785,14 @@ class SeasonLongAITracker:
         elif max_same_opp == 2 and max_paired_ghosts >= 1:
             season_wintrading_anomaly = 64.0
 
-        # 6. Consistencia Entropica
+        # 6. Entropic Consistency
         season_consistency_entropy_anomaly = 10.0
         if len(leaks) >= 10 and iqr_leaked <= 0.45 and mean_leaked <= 1.20:
             season_consistency_entropy_anomaly = 80.0
         elif len(leaks) >= 8 and iqr_leaked <= 0.75 and mean_leaked <= 1.60:
             season_consistency_entropy_anomaly = 54.0
 
-        # Disparadores Duros Longitudinales
+        # Longitudinal Hard Triggers
         hard_violation_tag = ""
         if active_hours_48h >= 36 and max_sleep_48h <= 3.5 and matches_48h >= 50:
             hard_violation_tag = "MULTI_DAY_CIRCADIAN_BOT"
@@ -815,41 +829,41 @@ class SeasonLongAITracker:
         if season_elixir_precision_anomaly >= 60.0:
             red_flags_count += 1
             evidence_flags.append(
-                f"Precision IA sostenida: fuga media={mean_leaked:.2f} (std={std_leaked:.2f}, IQR={iqr_leaked:.2f}), ventaja={leak_advantage:+.2f} en n={len(leaks)} unicas"
+                f"Sustained AI precision: mean leak={mean_leaked:.2f} (std={std_leaked:.2f}, IQR={iqr_leaked:.2f}), adv={leak_advantage:+.2f} over n={len(leaks)} unique"
             )
         if season_cadence_automation_anomaly >= 60.0:
             red_flags_count += 1
             if active_hours_48h >= 36 and matches_48h >= 50:
                 evidence_flags.append(
-                    f"Maraton multidia 48h: {active_hours_48h}h activas / {matches_48h} partidas desde {start_48h_utc}, pausa max={max_sleep_48h:.2f}h"
+                    f"48h multi-day marathon: {active_hours_48h}h active / {matches_48h} matches since {start_48h_utc}, max gap={max_sleep_48h:.2f}h"
                 )
             elif rapid_sub90_losses >= 4:
                 evidence_flags.append(
-                    f"Script Auto-Derank: {rapid_sub90_losses} derrotas 0-3 <=105s en temporada {season_id}"
+                    f"Auto-Derank Script: {rapid_sub90_losses} rapid 0-3 losses <=105s apart in season {season_id}"
                 )
             else:
                 evidence_flags.append(
-                    f"Cadencia automatizada: cadena={longest_unbroken_chain}, B2B={round(b2b_requeue_ratio*100, 1)}%, 24h={active_hours_24h}h/{matches_24h}m"
+                    f"Automated cadence: chain={longest_unbroken_chain}, B2B={round(b2b_requeue_ratio*100, 1)}%, 24h={active_hours_24h}h/{matches_24h}m"
                 )
         if season_rank_spike_anomaly >= 64.0:
             red_flags_count += 1
             evidence_flags.append(
-                f"Salto estacional: pico={peak_elo} (#{rank}) vs prev={last_season_elo} / best={best_season_elo} (max24h=+{max_24h_elo_gain})"
+                f"Seasonal spike: peak={peak_elo} (#{rank}) vs prev={last_season_elo} / best={best_season_elo} (max24h=+{max_24h_elo_gain})"
             )
         if season_mechanical_rigidity_anomaly >= 60.0:
             red_flags_count += 1
             evidence_flags.append(
-                f"Rigidez mazo: {unique_decks} mazo ({round(dominant_deck_share*100, 1)}%), WR={round(win_rate_pol*100, 1)}%, sin tilt en {n_matches} PoL"
+                f"Deck rigidity: {unique_decks} deck(s) ({round(dominant_deck_share*100, 1)}%), WR={round(win_rate_pol*100, 1)}%, zero tilt over {n_matches} PoL"
             )
         if season_wintrading_anomaly >= 60.0:
             red_flags_count += 1
             evidence_flags.append(
-                f"Win-Trade pareado: rival {most_repeated_opp} ({max_same_opp}x en {n_matches} PoL), fantasmas={max_paired_ghosts}"
+                f"Pairwise Win-Trade: opponent {most_repeated_opp} ({max_same_opp}x in {n_matches} PoL), ghosts={max_paired_ghosts}"
             )
 
         if not evidence_flags:
             evidence_flags.append(
-                f"Patron organico ({n_matches} unicas): fuga={mean_leaked:.2f}, cadena={longest_unbroken_chain}, 24h={active_hours_24h}h"
+                f"Organic pattern ({n_matches} unique): leak={mean_leaked:.2f}, chain={longest_unbroken_chain}, 24h={active_hours_24h}h"
             )
 
         ai_triggers = (
@@ -928,14 +942,14 @@ class SeasonLongAITracker:
             "cohort_z_anomaly": 0.0,
             "final_ai_risk_score": rule_risk_score,
             "red_flags_count": red_flags_count,
-            "risk_tier": "LIMPIO",
+            "risk_tier": "CLEAN",
             "evidence_flags": evidence_flags
         }
 
     def evaluate_season_cohort(self, season_id: Optional[str] = None) -> Dict[str, Any]:
         """
-        Evalua todas las cuentas rastreadas en `season_id` leyendo las partidas unicas
-        acumuladas en SQLite y recalibrando puntajes contra las medianas reales de la cohorte.
+        Evaluates all tracked accounts in `season_id` by reading accumulated unique
+        SQLite matches and recalibrating scores against real cohort medians.
         """
         target_season = season_id or GlobalLeaderboardAIScanner._get_current_season_start_utc()[0]
         with self._db_lock:
@@ -1020,8 +1034,8 @@ class SeasonLongAITracker:
 
         cal = self._recalibrate_cohort(records)
 
-        # Marcar cuentas CRITICO / SOSPECHOSO como prioridad para barridos frecuentes
-        watch_tags = [r["tag"] for r in records if r["risk_tier"] in ("CRITICO", "SOSPECHOSO")]
+        # Mark CRITICAL / SUSPICIOUS accounts as priority targets for frequent sweeps
+        watch_tags = [r["tag"] for r in records if r["risk_tier"] in ("CRITICAL", "SUSPICIOUS")]
         if watch_tags:
             with self._db_lock:
                 with self._connect() as conn:
@@ -1058,7 +1072,7 @@ class SeasonLongAITracker:
         hrs_vals = [float(r.get("active_hours_24h", 0)) for r in records]
         med_hrs, _ = GlobalLeaderboardAIScanner._median_and_mad(hrs_vals)
 
-        tier_counts = {"CRITICO": 0, "SOSPECHOSO": 0, "MONITOREO": 0, "LIMPIO": 0}
+        tier_counts = {"CRITICAL": 0, "SUSPICIOUS": 0, "WATCHLIST": 0, "CLEAN": 0}
         category_counts: Dict[str, int] = {}
 
         for r in records:
@@ -1082,13 +1096,13 @@ class SeasonLongAITracker:
 
             rf_cnt = int(r.get("red_flags_count", 0) or 0)
             if hard_tag or (final_score >= 64.0 and rf_cnt >= 2):
-                tier = "CRITICO"
+                tier = "CRITICAL"
             elif final_score >= 46.0 or (rf_cnt >= 2 and final_score >= 40.0):
-                tier = "SOSPECHOSO"
+                tier = "SUSPICIOUS"
             elif final_score >= 30.0 or rf_cnt >= 1:
-                tier = "MONITOREO"
+                tier = "WATCHLIST"
             else:
-                tier = "LIMPIO"
+                tier = "CLEAN"
 
             r["risk_tier"] = tier
             tier_counts[tier] += 1
@@ -1117,8 +1131,8 @@ class SeasonLongAITracker:
         progress_callback: Optional[Callable[[int, int, int, int], None]] = None
     ) -> Dict[str, Any]:
         """
-        Ejecuta un barrido completo o prioritario sobre la temporada actual,
-        acumulando partidas PoL unicas en SQLite sin duplicar batallas ya vistas.
+        Executes a full or priority sweep across the active season, accumulating
+        unique PoL matches in SQLite without duplicating previously logged battles.
         """
         season_id, season_start_ts = GlobalLeaderboardAIScanner._get_current_season_start_utc()
         started_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -1164,11 +1178,11 @@ class SeasonLongAITracker:
             targets = self.discover_top_10k_players(max_players=max_players, workers=workers, active_season_id=season_id)
 
         if self._auth_blocked:
-            return {"error": "HTTP 403 desde la API de Supercell (revisa token/IP).", "season_id": season_id}
+            return {"error": "HTTP 403 from Supercell API (check token/IP allowlist).", "season_id": season_id}
         if not targets:
-            return {"error": "No se obtuvieron jugadores del ranking Path of Legends.", "season_id": season_id}
+            return {"error": "No Path of Legends leaderboard players were returned.", "season_id": season_id}
 
-        # Cargar ultima hora de refresh de perfiles existentes + registrar snapshots horarios
+        # Load last profile refresh timestamp for existing players + record hourly Elo snapshots
         with self._db_lock:
             with self._connect() as conn:
                 existing_meta = {
@@ -1293,7 +1307,7 @@ class SeasonLongAITracker:
                     if progress_callback and (polled % 100 == 0 or polled == total_t):
                         progress_callback(polled, total_t, total_new, total_dups)
 
-        # Evaluar toda la cohorte de temporada primero para obtener conteos finales reales
+        # Evaluate the entire season cohort first to obtain accurate final counts
         pre_report = self.evaluate_season_cohort(season_id=season_id)
         finished_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         status_str = "ABORTED_AUTH_403" if self._auth_blocked else "COMPLETED"
@@ -1307,7 +1321,7 @@ class SeasonLongAITracker:
                     INSERT INTO tracker_runs (
                         season_id, sweep_mode, started_utc, finished_utc, players_discovered,
                         players_polled, new_matches_inserted, duplicates_skipped, total_unique_matches,
-                        critico_count, sospechoso_count, ai_bot_count, status, notes
+                        critical_count, suspicious_count, ai_bot_count, status, notes
                     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
@@ -1320,8 +1334,8 @@ class SeasonLongAITracker:
                         total_new,
                         total_dups,
                         pre_report.get("total_unique_matches", 0),
-                        tc.get("CRITICO", 0),
-                        tc.get("SOSPECHOSO", 0),
+                        tc.get("CRITICAL", 0),
+                        tc.get("SUSPICIOUS", 0),
                         cc.get("AI_BOT_CANDIDATE", 0),
                         status_str,
                         f"polled={polled}/{len(targets)} new={total_new} dups_blocked={total_dups}"
@@ -1359,7 +1373,7 @@ class SeasonLongAITracker:
                 runs = conn.execute(
                     """
                     SELECT run_id, sweep_mode, started_utc, finished_utc, players_polled,
-                           new_matches_inserted, duplicates_skipped, critico_count, sospechoso_count, ai_bot_count, status
+                           new_matches_inserted, duplicates_skipped, critical_count, suspicious_count, ai_bot_count, status
                     FROM tracker_runs WHERE season_id = ? ORDER BY run_id DESC LIMIT 10
                     """,
                     (target_season,)
@@ -1378,7 +1392,7 @@ class SeasonLongAITracker:
                 {
                     "run_id": r[0], "mode": r[1], "started_utc": r[2], "finished_utc": r[3],
                     "polled": r[4], "new_matches": r[5], "duplicates_blocked": r[6],
-                    "critico": r[7], "sospechoso": r[8], "ai_bots": r[9], "status": r[10]
+                    "critical": r[7], "suspicious": r[8], "ai_bots": r[9], "status": r[10]
                 }
                 for r in runs
             ]
@@ -1391,10 +1405,10 @@ class SeasonLongAITracker:
         report: Optional[Dict[str, Any]] = None
     ) -> Dict[str, str]:
         """
-        Exporta el paquete completo de cierre de temporada SIN TRUNCAR para Supercell Fair Play:
-        - CSV uncapped de todos los CRITICO / SOSPECHOSO / MONITOREO
-        - Reporte Markdown ejecutivo con auditoria de cero duplicados
-        - JSON completo con todos los jugadores y corridas
+        Exports the UNCAPPED end-of-season Fair Play package for Supercell:
+        - Uncapped CSV of all CRITICAL / SUSPICIOUS / WATCHLIST accounts
+        - Executive Markdown report with zero-duplicate audit
+        - Complete cohort JSON with all players and sweep stats
         """
         rep = report or self.evaluate_season_cohort(season_id=season_id)
         sid = str(rep.get("season_id") or GlobalLeaderboardAIScanner._get_current_season_start_utc()[0])
@@ -1413,7 +1427,7 @@ class SeasonLongAITracker:
         with open(json_path, "w", encoding="utf-8") as fj:
             json.dump(rep, fj, indent=2, ensure_ascii=False)
 
-        flagged = [p for p in players if p.get("risk_tier") in ("CRITICO", "SOSPECHOSO", "MONITOREO")]
+        flagged = [p for p in players if p.get("risk_tier") in ("CRITICAL", "SUSPICIOUS", "WATCHLIST")]
         if not flagged:
             flagged = list(players)
 
@@ -1438,8 +1452,8 @@ class SeasonLongAITracker:
                 row_out["evidence_summary"] = " | ".join(p.get("evidence_flags", []))
                 writer.writerow(row_out)
 
-        criticos = [p for p in players if p.get("risk_tier") == "CRITICO"]
-        sospechosos = [p for p in players if p.get("risk_tier") == "SOSPECHOSO"]
+        criticals = [p for p in players if p.get("risk_tier") == "CRITICAL"]
+        suspicious = [p for p in players if p.get("risk_tier") == "SUSPICIOUS"]
 
         md_lines = [
             f"# Supercell Fair Play End-of-Season Forensic Report -- Season {sid} (Top 10,000 Longitudinal Audit)",
@@ -1454,7 +1468,7 @@ class SeasonLongAITracker:
             "## 1. Deduplication & Data Integrity Guarantee",
             "- **Zero-Duplicate Primary Key (`INSERT OR IGNORE`):** Every battle stored in `pol_matches` is keyed by `{season_id}|{player_tag}|{battle_time_sec_utc}|{opp_tag}`. Re-polling the Top 10,000 across the season strictly blocks duplicate insertions (`duplicates_blocked`).",
             "- **Strict Current-Season Isolation:** Only `pathOfLegend` 1v1 matches inside the active season window are recorded (`clanMate`, `friendly`, `2v2`, `TeamVsTeam`, and prior seasons are excluded).",
-            f"- **Tier Distribution (Uncapped):** `CRITICO={tc.get('CRITICO', 0)}` | `SOSPECHOSO={tc.get('SOSPECHOSO', 0)}` | `MONITOREO={tc.get('MONITOREO', 0)}` | `LIMPIO={tc.get('LIMPIO', 0)}`",
+            f"- **Tier Distribution (Uncapped):** `CRITICAL={tc.get('CRITICAL', 0)}` | `SUSPICIOUS={tc.get('SUSPICIOUS', 0)}` | `WATCHLIST={tc.get('WATCHLIST', 0)}` | `CLEAN={tc.get('CLEAN', 0)}`",
             f"- **Category Breakdown:** `AI_BOT_CANDIDATE={cc.get('AI_BOT_CANDIDATE', 0)}` | `AUTO_DERANK_OR_SCRIPT={cc.get('AUTO_DERANK_OR_SCRIPT', 0)}` | `PAIRWISE_WINTRADING={cc.get('PAIRWISE_WINTRADING', 0)}` | `SEASONAL_SPIKE_OUTLIER={cc.get('SEASONAL_SPIKE_OUTLIER', 0)}`",
             "",
             "## 2. Empirical Cohort Baselines (Medians)",
@@ -1463,14 +1477,14 @@ class SeasonLongAITracker:
             f"- **Median B2B Requeue Rate (<=360s):** `{bl.get('median_b2b_requeue_pct', 'N/A')}%`",
             f"- **Median Active Hours (24h Window):** `{bl.get('median_active_hours_24h', 'N/A')}h`",
             "",
-            f"## 3. CRITICO Escalations ({len(criticos)} Accounts, Uncapped)",
+            f"## 3. CRITICAL Escalations ({len(criticals)} Accounts, Uncapped)",
             ""
         ]
 
-        if criticos:
+        if criticals:
             md_lines.append("| Rank | Tag | Name | Peak Elo | Category | Trigger | Score | Unique Matches | Avg Leak (Std) | 24h / 48h Active | Evidence Summary |")
             md_lines.append("|---|---|---|---|---|---|---|---|---|---|---|")
-            for p in criticos:
+            for p in criticals:
                 ev_str = " ; ".join(p.get("evidence_flags", [])).replace("|", "/")
                 safe_name = str(p.get("name", "")).replace("|", "/")
                 md_lines.append(
@@ -1482,13 +1496,13 @@ class SeasonLongAITracker:
 
         md_lines.extend([
             "",
-            f"## 4. SOSPECHOSO Watchlist ({len(sospechosos)} Accounts, Uncapped)",
+            f"## 4. SUSPICIOUS Watchlist ({len(suspicious)} Accounts, Uncapped)",
             ""
         ])
-        if sospechosos:
+        if suspicious:
             md_lines.append("| Rank | Tag | Name | Peak Elo | Category | Score | Unique Matches | Avg Leak | B2B Chain | Evidence Summary |")
             md_lines.append("|---|---|---|---|---|---|---|---|---|---|")
-            for p in sospechosos:
+            for p in suspicious:
                 ev_str = " ; ".join(p.get("evidence_flags", [])).replace("|", "/")
                 safe_name = str(p.get("name", "")).replace("|", "/")
                 md_lines.append(

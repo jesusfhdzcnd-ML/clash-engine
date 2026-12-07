@@ -5,17 +5,17 @@ from typing import Dict, List, Optional, Any, Tuple
 
 class AICheatIntegrityDetector:
     """
-    Motor Forense de Integridad Competitiva, Deteccion de Bots (Agentes IA) y Asistentes Externos (Overlays).
+    Competitive Integrity Forensics Engine for Bot/AI Agents and External Overlays.
 
-    Evalua cinco vectores ortogonales de telemetria sobre perfiles y registros de batalla:
-    1. Regularidad Temporal de Despliegue (Coeficiente de Variacion CV de tiempos entre jugadas).
-    2. Entropia Espacial de Posicionamiento en Arena (Shannon Entropy sobre coordenadas X, Y).
-    3. Latencia y Varianza de Reaccion Defensiva frente a amenazas de carril.
-    4. Eficiencia Robotica de Elixir y Deteccion de Castigos Ciegos (Overlay de Conteo de Elixir).
-    5. Huella Social y Progresion Organica de la Cuenta (Donaciones, Clan, Insignias vs Volumen de Batallas).
+    Evaluates orthogonal telemetry vectors across player profiles and battle logs:
+    1. Deployment Temporal Regularity (Coefficient of Variation CV of inter-arrival times).
+    2. Spatial Positioning Entropy across the Arena (2D Shannon Entropy over X, Y coordinates).
+    3. Defensive Reaction Latency & Variance against incoming lane threats.
+    4. Robotic Elixir Efficiency & Blind Punish Detection (Elixir-counting overlay detection).
+    5. Organic Social & Account Progression Footprint (Donations, Clan, Badges vs Battle Volume).
     """
 
-    # Perfiles de referencia para pruebas de calibracion y demostracion forense
+    # Reference profiles for forensic calibration and demonstration
     BENCHMARK_SUSPECT_PROFILES: Dict[str, Dict[str, Any]] = {
         "RL_BOT_AGENT_V4": {
             "profile": {
@@ -32,16 +32,16 @@ class AICheatIntegrityDetector:
                 "totalDonations": 0,
                 "badgesCount": 2,
                 "hasClan": False,
-                "clan": {"name": "Sin Clan", "tag": "#", "role": "Ninguno"},
+                "clan": {"name": "No Clan", "tag": "#", "role": "None"},
                 "towerTroop": "Princess Tower",
                 "currentDeck": ["Giant", "Musketeer", "Mini P.E.K.K.A.", "Fireball", "Zap", "Archers", "Knight", "Minions"],
-                "source": "Simulacion Forense: Agente Autonomo IA / Bot de Ladder"
+                "source": "Forensic Simulation: Autonomous AI Agent / Ladder Bot"
             },
             "battles": [
                 {
                     "battle_id": "bot_sim_1",
                     "battle_time": "20261129T180000.000Z",
-                    "result": "DERROTA (0 - 1)",
+                    "result": "DEFEAT (0 - 1)",
                     "result_type": "loss",
                     "player_elixir_leaked": 0.0,
                     "opponent_elixir_leaked": 1.4,
@@ -63,7 +63,7 @@ class AICheatIntegrityDetector:
                 {
                     "battle_id": "bot_sim_2",
                     "battle_time": "20261129T180306.000Z",
-                    "result": "VICTORIA (1 - 0)",
+                    "result": "VICTORY (1 - 0)",
                     "result_type": "win",
                     "player_elixir_leaked": 0.0,
                     "opponent_elixir_leaked": 2.1,
@@ -78,7 +78,7 @@ class AICheatIntegrityDetector:
                 {
                     "battle_id": "bot_sim_3",
                     "battle_time": "20261129T180612.000Z",
-                    "result": "VICTORIA (1 - 0)",
+                    "result": "VICTORY (1 - 0)",
                     "result_type": "win",
                     "player_elixir_leaked": 0.0,
                     "opponent_elixir_leaked": 1.9,
@@ -106,16 +106,16 @@ class AICheatIntegrityDetector:
                 "totalDonations": 420,
                 "badgesCount": 6,
                 "hasClan": True,
-                "clan": {"name": "Ladder Grinders", "tag": "#LGR99", "role": "Miembro"},
+                "clan": {"name": "Ladder Grinders", "tag": "#LGR99", "role": "Member"},
                 "towerTroop": "Dagger Duchess",
                 "currentDeck": ["Hog Rider", "Earthquake", "Firecracker", "Tesla", "The Log", "Skeletons", "Ice Spirit", "Knight"],
-                "source": "Simulacion Forense: Sospechoso de Overlay de Elixir y Auto-Punish"
+                "source": "Forensic Simulation: Elixir Overlay & Auto-Punish Suspect"
             },
             "battles": [
                 {
                     "battle_id": "ovr_sim_1",
                     "battle_time": "20261129T180000.000Z",
-                    "result": "VICTORIA (2 - 0)",
+                    "result": "VICTORY (2 - 0)",
                     "result_type": "win",
                     "player_elixir_leaked": 0.05,
                     "opponent_elixir_leaked": 1.8,
@@ -147,7 +147,7 @@ class AICheatIntegrityDetector:
 
     @classmethod
     def _parse_supercell_battle_time(cls, raw_ts: Optional[str]) -> Optional[float]:
-        """Convierte timestamps oficiales de Supercell ('%Y%m%dT%H%M%S.%fZ') a segundos epoch UTC."""
+        """Converts official Supercell timestamps ('%Y%m%dT%H%M%S.%fZ') to UTC epoch seconds."""
         if not raw_ts or not isinstance(raw_ts, str):
             return None
         ts = raw_ts.strip()
@@ -162,10 +162,10 @@ class AICheatIntegrityDetector:
     @classmethod
     def analyze_session_queue_and_tilt(cls, battles: List[Dict[str, Any]]) -> Dict[str, Any]:
         """
-        Analiza los timestamps reales del servidor ('battle_time' / 'battleTime') para detectar:
-        1. Bots de farmeo 24/7 (re-colas automaticas constantes cada ~4-12s con baja varianza).
-        2. Sesiones maratonicas sin pausa humana.
-        3. Indice de Tilt / Fatiga Cognitiva humana (degradacion de rendimiento tras rachas de derrotas).
+        Analyzes server timestamps ('battle_time' / 'battleTime') to detect:
+        1. 24/7 farming bots (constant automated ~4-12s requeues with low variance).
+        2. Marathon sessions without human rest gaps.
+        3. Human Tilt / Cognitive Fatigue Index (performance degradation after losing streaks).
         """
         parsed_battles: List[Tuple[float, Dict[str, Any]]] = []
         for b in battles:
@@ -180,10 +180,10 @@ class AICheatIntegrityDetector:
             t_next, _ = parsed_battles[idx + 1]
             dur = float(b_curr.get("duration_seconds", 180.0) or 180.0)
             gap = max(0.0, (t_next - t_curr) - dur)
-            if gap <= 2700.0:  # Dentro de la misma sesion activa (<= 45 min entre partidas)
+            if gap <= 2700.0:  # Within the same active session (<= 45 min between matches)
                 queue_gaps.append(round(gap, 1))
 
-        # Evaluar Tilt / Fatiga humana sobre la secuencia cronologica de resultados
+        # Evaluate Human Tilt / Fatigue over chronological match sequence
         ordered_list = [x[1] for x in parsed_battles] if parsed_battles else list(reversed(battles))
         loss_streak = 0
         max_loss_streak = 0
@@ -192,7 +192,8 @@ class AICheatIntegrityDetector:
 
         for b in ordered_list:
             leak_val = float(b.get("player_elixir_leaked", 0.8) or 0.0)
-            is_loss = (b.get("result_type") == "loss") or ("derrota" in str(b.get("result", "")).lower())
+            res_low = str(b.get("result", "")).lower()
+            is_loss = (b.get("result_type") == "loss") or ("defeat" in res_low) or ("derrota" in res_low)
             if loss_streak >= 2:
                 post_loss_leaks.append(leak_val)
             else:
@@ -219,23 +220,23 @@ class AICheatIntegrityDetector:
 
             if avg_gap <= 12.0 and queue_cv < 0.20 and not tilt_detected:
                 queue_anomaly_score = 88.0
-                fatigue_note = f"Re-cola mecanica 24/7 detectada ({avg_gap:.1f}s promedio, CV={queue_cv:.2f}) sin signos de fatiga humana."
+                fatigue_note = f"Mechanical 24/7 requeue detected ({avg_gap:.1f}s avg, CV={queue_cv:.2f}) with no signs of human fatigue."
             elif avg_gap <= 22.0 and queue_cv < 0.32 and rapid_requeues >= 2:
                 queue_anomaly_score = 58.0
-                fatigue_note = f"Intervalos de cola muy uniformes ({avg_gap:.1f}s, CV={queue_cv:.2f}); posible macro de auto-cola."
+                fatigue_note = f"Highly uniform queue intervals ({avg_gap:.1f}s, CV={queue_cv:.2f}); possible auto-queue macro."
             else:
                 queue_anomaly_score = 14.0 if tilt_detected else 18.0
                 fatigue_note = (
-                    "Fatiga humana / Tilt natural detectado tras racha negativa (descarta bot)."
+                    "Natural human fatigue / tilt detected after losing streak (rules out bot)."
                     if tilt_detected
-                    else f"Ritmo de sesion organico ({avg_gap:.1f}s promedio entre partidas, CV={queue_cv:.2f})."
+                    else f"Organic session pace ({avg_gap:.1f}s average gap between matches, CV={queue_cv:.2f})."
                 )
         else:
             avg_gap = 0.0
             queue_cv = 0.0
             rapid_requeues = 0
             queue_anomaly_score = 15.0
-            fatigue_note = "Sin suficientes timestamps oficiales consecutivos en sesion activa para medir cola."
+            fatigue_note = "Insufficient consecutive official timestamps in active session to measure queue cadence."
 
         return {
             "has_official_timestamps": has_official_ts,
@@ -257,7 +258,7 @@ class AICheatIntegrityDetector:
         is_opponent_audit: bool,
         actor_label: str = "user"
     ) -> Dict[str, Any]:
-        """Extrae eventos de combate, filtra predicts humanos y calcula los 4 vectores puros de partida."""
+        """Extracts battle events, exempts human predicts, and computes the 4 pure match vectors."""
         inter_arrival_times: List[float] = []
         spatial_coords: List[Tuple[float, float]] = []
         reaction_latencies: List[float] = []
@@ -340,7 +341,7 @@ class AICheatIntegrityDetector:
                     last_enemy_t = t
                     last_enemy_elixir = float(ev.get("opp_elixir", 4.0) if not is_opponent_audit else ev.get("user_elixir", 4.0))
 
-        # VECTOR 1: REGULARIDAD TEMPORAL
+        # VECTOR 1: TEMPORAL REGULARITY
         if len(inter_arrival_times) >= 3:
             mean_dt = sum(inter_arrival_times) / len(inter_arrival_times)
             var_dt = sum((x - mean_dt) ** 2 for x in inter_arrival_times) / len(inter_arrival_times)
@@ -358,7 +359,7 @@ class AICheatIntegrityDetector:
         else:
             cadence_anomaly_score = max(5.0, round(30.0 * (1.0 - min(1.0, cv_dt / 0.65)), 1))
 
-        # VECTOR 2: ENTROPIA ESPACIAL
+        # VECTOR 2: SPATIAL ENTROPY
         if len(spatial_coords) >= 4:
             counts: Dict[Tuple[float, float], int] = {}
             for pt in spatial_coords:
@@ -380,7 +381,7 @@ class AICheatIntegrityDetector:
         else:
             spatial_anomaly_score = max(8.0, round((1.0 - norm_entropy) * 45.0, 1))
 
-        # VECTOR 3: LATENCIA DE REACCION MICRO-TACTICA
+        # VECTOR 3: MICRO-TACTICAL REACTION LATENCY
         if reaction_latencies:
             min_react = min(reaction_latencies)
             avg_react = sum(reaction_latencies) / len(reaction_latencies)
@@ -397,7 +398,7 @@ class AICheatIntegrityDetector:
         else:
             reaction_anomaly_score = max(10.0, round(max(0.0, (1.8 - avg_react) / 1.8) * 32.0, 1))
 
-        # VECTOR 4: GESTION ROBOTICA DE ELIXIR & OVERLAY PUNISH
+        # VECTOR 4: ROBOTIC ELIXIR MANAGEMENT & OVERLAY PUNISH
         avg_leak = sum(leaked_values) / max(1, len(leaked_values))
         if avg_leak <= 0.05 and len(leaked_values) >= 1:
             elixir_anomaly_score = 78.0
@@ -436,19 +437,19 @@ class AICheatIntegrityDetector:
     def _classify_verdict(cls, composite_score: float, spatial_score: float, social_score: float) -> Tuple[str, str, str]:
         if composite_score >= 65.0:
             return (
-                "ALTA PROBABILIDAD DE AGENTE IA / BOT AUTOMATIZADO",
-                "CRITICO",
+                "HIGH PROBABILITY OF AI AGENT / AUTOMATED BOT",
+                "CRITICAL",
                 "AI_BOT_AGENT" if (spatial_score >= 60 or social_score >= 50) else "EXTERNAL_OVERLAY_SCRIPT"
             )
         elif composite_score >= 38.0:
             return (
-                "SOSPECHA MODERADA (POSIBLE OVERLAY O MACRO ASISTIDO)",
-                "MODERADO",
+                "MODERATE SUSPICION (POSSIBLE OVERLAY OR ASSISTED MACRO)",
+                "MODERATE",
                 "SUSPECT_ASSISTED"
             )
         return (
-            "HUMANO VERIFICADO (PATRON BIOMETRICO Y SOCIAL ORGANICO)",
-            "LIMPIO",
+            "VERIFIED HUMAN (ORGANIC BIOMETRIC AND SOCIAL PATTERN)",
+            "CLEAN",
             "HUMAN_LEGITIMATE"
         )
 
@@ -464,25 +465,25 @@ class AICheatIntegrityDetector:
         avg_react = tm["avg_reaction_time_sec"]
 
         if cv_dt < 0.22:
-            findings.append(f"Cadencia metronomica detectada: Coeficiente de Variacion temporal CV = {cv_dt:.2f} (umbral humano >= 0.35).")
+            findings.append(f"Metronomic cadence detected: Inter-arrival Coefficient of Variation CV = {cv_dt:.2f} (human threshold >= 0.35).")
         else:
-            findings.append(f"Varianza temporal humana natural entre despliegues (CV = {cv_dt:.2f}, media = {mean_dt:.1f}s).")
+            findings.append(f"Natural human deployment timing variance (CV = {cv_dt:.2f}, mean = {mean_dt:.1f}s).")
 
         if norm_entropy < 0.58:
-            findings.append(f"Baja entropia espacial (H = {shannon_h:.2f} bits): repeticion mecanica de las mismas casillas de despliegue.")
+            findings.append(f"Low spatial entropy (H = {shannon_h:.2f} bits): mechanical repetition of identical deployment tiles.")
         else:
-            findings.append(f"Entropia espacial saludable (H = {shannon_h:.2f} bits, {round(unique_ratio*100, 1)}% de diversidad en casillas).")
+            findings.append(f"Healthy spatial entropy (H = {shannon_h:.2f} bits, {round(unique_ratio*100, 1)}% tile placement diversity).")
 
         if min_react_ms < 280:
-            findings.append(f"Latencia de respuesta sub-humana registrada ({min_react_ms:.0f} ms < limite fisiologico de 280 ms).")
+            findings.append(f"Sub-human reaction latency recorded ({min_react_ms:.0f} ms < 280 ms physiological floor).")
         else:
-            findings.append(f"Tiempo de reaccion defensivo compatible con reflejos humanos ({avg_react:.2f}s promedio).")
+            findings.append(f"Defensive reaction latency consistent with human reflexes ({avg_react:.2f}s average).")
 
         if tm["human_predicts_detected"] >= 1:
-            findings.append(f"Filtro de Predicts Activo: {tm['human_predicts_detected']} jugada(s) anticipada(s) (<280 ms con hechizo/ciclo) clasificada(s) como Predict Humano legitimo y exenta(s) de penalizacion.")
+            findings.append(f"Human Predict Filter Active: {tm['human_predicts_detected']} anticipated play(s) (<280 ms spell/cycle) classified as legitimate Human Predict and exempted from penalty.")
 
         if tm["blind_punish_detections"] >= 1:
-            findings.append(f"Alerta de Overlay: {tm['blind_punish_detections']} castigo(s) instantaneo(s) (<350 ms) exactamente cuando el rival cayo por debajo de 1.5 de elixir.")
+            findings.append(f"Overlay Alert: {tm['blind_punish_detections']} instant punish play(s) (<350 ms) triggered right as opponent dropped below 1.5 elixir.")
         return findings
 
     @classmethod
@@ -493,8 +494,8 @@ class AICheatIntegrityDetector:
         audit_target: str = "user"
     ) -> Dict[str, Any]:
         """
-        Ejecuta una auditoria forense multidimensional sobre el perfil y el historial de partidas.
-        Permite auditar tanto al jugador principal ('user') como al rival de la partida ('opponent').
+        Executes a multidimensional forensic audit across player profile and match history.
+        Supports auditing both the primary player ('user') and the match opponent ('opponent').
         """
         is_opponent_audit = (audit_target == "opponent")
         sample_battles = battles[:5]
@@ -506,41 +507,41 @@ class AICheatIntegrityDetector:
         elixir_anomaly_score = match_metrics["elixir_anomaly_score"]
         tm = match_metrics["telemetry_metrics"]
 
-        # VECTOR 5: HUELLA SOCIAL Y PROGRESION ORGANICA DE CUENTA
+        # VECTOR 5: SOCIAL FOOTPRINT AND ORGANIC ACCOUNT PROGRESSION
         social_flags: List[str] = []
         if is_opponent_audit:
             opp_info = battles[0].get("opponent", {}) if battles else {}
-            opp_clan = opp_info.get("clan", "Clan Rival")
-            has_clan = bool(opp_clan and opp_clan not in ["Sin Clan", "#", "Ninguno"])
+            opp_clan = opp_info.get("clan", "Opponent Clan")
+            has_clan = bool(opp_clan and opp_clan not in ["Sin Clan", "No Clan", "#", "Ninguno", "None"])
             social_anomaly_score = 18.0 if has_clan else 55.0
             if not has_clan:
-                social_flags.append("Cuenta rival sin afiliacion a clan activo.")
+                social_flags.append("Opponent account has no active clan affiliation.")
         else:
             donations = profile.get("totalDonations")
             battles_cnt = int(profile.get("battleCount", 5000) or 5000)
-            clan_name = profile.get("clan", {}).get("name", "Sin Clan")
-            has_clan = bool(clan_name and clan_name not in ["Sin Clan", "#", "Ninguno"])
+            clan_name = profile.get("clan", {}).get("name", "No Clan")
+            has_clan = bool(clan_name and clan_name not in ["Sin Clan", "No Clan", "#", "Ninguno", "None"])
             badges_cnt = profile.get("badgesCount")
 
             social_anomaly_score = 10.0
             if not has_clan:
                 social_anomaly_score += 32.0
-                social_flags.append("Sin afiliacion a Clan (patron frecuente en bots de farmeo).")
+                social_flags.append("No Clan affiliation (common pattern in automated farming accounts).")
 
             if donations is not None:
                 if int(donations) == 0 and battles_cnt > 500:
                     social_anomaly_score += 48.0
-                    social_flags.append(f"0 donaciones historicas con {battles_cnt} partidas jugadas (anormalidad critica de bot).")
+                    social_flags.append(f"0 career donations across {battles_cnt} battles played (critical bot anomaly).")
                 elif int(donations) < 250 and battles_cnt > 3000:
                     social_anomaly_score += 25.0
-                    social_flags.append(f"Volumen de donaciones extremadamente bajo ({donations}) para {battles_cnt} batallas.")
+                    social_flags.append(f"Extremely low donation volume ({donations}) for {battles_cnt} battles played.")
             if badges_cnt is not None and int(badges_cnt) <= 3 and battles_cnt > 2000:
                 social_anomaly_score += 18.0
-                social_flags.append(f"Cuenta con solo {badges_cnt} insignias pese a alto volumen de juego.")
+                social_flags.append(f"Account holds only {badges_cnt} badges despite high battle volume.")
 
             social_anomaly_score = min(98.0, social_anomaly_score)
 
-        # VECTOR 6: CADENCIA DE COLA Y DETECCION DE TILT POR battleTime
+        # VECTOR 6: QUEUE CADENCE AND TILT DETECTION VIA battleTime
         session_info = cls.analyze_session_queue_and_tilt(battles)
         queue_anomaly_score = session_info["queue_anomaly_score"]
 
@@ -570,22 +571,22 @@ class AICheatIntegrityDetector:
 
         findings: List[str] = list(social_flags) + cls._build_in_match_findings(tm)
         if session_info["has_official_timestamps"]:
-            findings.append(f"Telemetria de Sesion (battleTime): {session_info['session_fatigue_note']}")
+            findings.append(f"Session Telemetry (battleTime): {session_info['session_fatigue_note']}")
 
         return {
-            "target_name": (battles[0].get("opponent", {}).get("name", "Rival") if (is_opponent_audit and battles) else profile.get("name", "Jugador")),
+            "target_name": (battles[0].get("opponent", {}).get("name", "Opponent") if (is_opponent_audit and battles) else profile.get("name", "Player")),
             "target_tag": (battles[0].get("opponent", {}).get("tag", "#OPP") if (is_opponent_audit and battles) else profile.get("tag", "#TAG")),
             "bot_probability_pct": composite_score,
             "verdict": verdict,
             "verdict_type": verdict_type,
             "risk_level": risk_level,
             "vectors": {
-                "Regularidad de Cadencia (Bot Loop)": cadence_anomaly_score,
-                "Rigidez Espacial (Tile Script)": spatial_anomaly_score,
-                "Reaccion Sub-Humana (Packet Read)": reaction_anomaly_score,
-                "Lectura de Elixir (Overlay Punish)": elixir_anomaly_score,
-                "Anomalia de Huella Social": round(social_anomaly_score, 1),
-                "Cadencia de Cola (Bot 24/7)": queue_anomaly_score
+                "Cadence Regularity (Bot Loop)": cadence_anomaly_score,
+                "Spatial Rigidity (Tile Script)": spatial_anomaly_score,
+                "Sub-Human Reaction (Packet Read)": reaction_anomaly_score,
+                "Elixir Reading (Overlay Punish)": elixir_anomaly_score,
+                "Social Footprint Anomaly": round(social_anomaly_score, 1),
+                "Queue Cadence (24/7 Bot)": queue_anomaly_score
             },
             "telemetry_metrics": tm,
             "session_queue_telemetry": session_info,
@@ -600,8 +601,8 @@ class AICheatIntegrityDetector:
         player_name: Optional[str] = None
     ) -> Dict[str, Any]:
         """
-        Auditoria forense aislada de UNA SOLA PARTIDA (sin sesgo social de cuenta).
-        Evalua exclusivamente telemetria intra-partida para 'user', 'opponent' o 'both'.
+        Isolated forensic audit of a SINGLE MATCH (without account-level social bias).
+        Evaluates strictly in-match telemetry for 'user', 'opponent', or 'both'.
         """
         def _build_side_report(is_opp: bool) -> Dict[str, Any]:
             actor = "opponent" if is_opp else "user"
@@ -617,7 +618,7 @@ class AICheatIntegrityDetector:
                 c_score, m["spatial_anomaly_score"], 0.0
             )
             opp_info = battle.get("opponent", {}) if isinstance(battle.get("opponent"), dict) else {}
-            t_name = opp_info.get("name", "Rival") if is_opp else (player_name or battle.get("player_name", "Jugador Principal"))
+            t_name = opp_info.get("name", "Opponent") if is_opp else (player_name or battle.get("player_name", "Primary Player"))
             t_tag = opp_info.get("tag", "#OPP") if is_opp else "#USER"
             return {
                 "battle_id": battle.get("battle_id", "single_match"),
@@ -630,10 +631,10 @@ class AICheatIntegrityDetector:
                 "verdict_type": verdict_type,
                 "risk_level": risk_level,
                 "vectors": {
-                    "Regularidad de Cadencia (Bot Loop)": m["cadence_anomaly_score"],
-                    "Rigidez Espacial (Tile Script)": m["spatial_anomaly_score"],
-                    "Reaccion Sub-Humana (Packet Read)": m["reaction_anomaly_score"],
-                    "Lectura de Elixir (Overlay Punish)": m["elixir_anomaly_score"]
+                    "Cadence Regularity (Bot Loop)": m["cadence_anomaly_score"],
+                    "Spatial Rigidity (Tile Script)": m["spatial_anomaly_score"],
+                    "Sub-Human Reaction (Packet Read)": m["reaction_anomaly_score"],
+                    "Elixir Reading (Overlay Punish)": m["elixir_anomaly_score"]
                 },
                 "telemetry_metrics": m["telemetry_metrics"],
                 "forensic_findings": cls._build_in_match_findings(m["telemetry_metrics"]),
